@@ -1,7 +1,9 @@
 # ESP32 — Experiment 2
 
-**Status: NOT YET MEASURED.** `results/` is empty. Everything below is the
-procedure, not a report.
+**Status: MEASURED, 17 Aug 2026 — all five arms.** The report is
+`results/arms_2026-08-17.txt`, with five scope captures under `results/scope/`.
+Everything below is the procedure that produced it, kept in full so the run can
+be repeated or challenged.
 
 The ESP32 leg exists to answer the same question as the ESP8266 leg on a chip
 whose wait is a *genuine* blocking receive rather than a yielding delay. If the
@@ -30,11 +32,9 @@ pio run -e esp32 -t upload -t monitor
 Board `esp32dev` in `../../platformio.ini` — change it to your exact board if
 different.
 
-**One prerequisite is not met on this machine:** the `espressif32` platform is
-**not installed**. Only `espressif8266` and `ststm32` are present under
-`%USERPROFILE%\.platformio\platforms`. The first `pio run -e esp32` will
-download and install a toolchain of a few hundred megabytes. Allow for it, and
-do not mistake the download for a build failure.
+**On a machine without `espressif32` installed**, the first `pio run -e esp32`
+downloads a toolchain of a few hundred megabytes. Allow for it, and do not
+mistake the download for a build failure.
 
 Set `SSID` and `PASS` at the top of `../../firmware/main.cpp` first.
 
@@ -117,6 +117,25 @@ The comparisons that matter are 4-vs-2 and 5-vs-3.
    power-save flag. If this board shows only one regime, find out why before
    reporting it.
 
-Save the result here as `results/results_esp32_ackwait.txt`, in the same form as
-`../esp8266/results/arms_2026-08-17.txt` — arms, currents, verdict,
-caveats.
+The 17 Aug run is recorded in `results/arms_2026-08-17.txt`, in the same form as
+`../esp8266/results/arms_2026-08-17.txt` — arms, currents, verdict, caveats. A
+re-run goes beside it, named for its own date; nothing here is overwritten.
+
+## 5. What the run found
+
+All five arms completed. Node-level, 5.00 V into VIN, 1 Ω shunt:
+
+| Arm | State | Current |
+|---|---|---|
+| 1 | WiFi off | 50 mA, flat (PSU) |
+| 2 | associated idle, PS on | 51.55 mA mean (scope) |
+| 3 | associated idle, PS off | 127.92 mA mean (scope) |
+| 4 | send + 500 ms wait, PS on | 76.14 mA mean (scope, two runs 0.6 % apart) |
+| 5 | send + 500 ms wait, PS off | 128.83 mA mean (scope) |
+
+Both regimes appear on this chip too, selected by the power-save flag, which is
+the ESP8266 finding reproduced on a genuine blocking `recvfrom()` rather than a
+yielding `delay()`. Two lessons from the run are recorded in the results file
+and are worth reading before repeating it: the PSU display cannot be trusted on
+the bursty arms (2, 4, 5 — scope required), and this leg established the true
+beacon-wake period, which the ESP8266 captures had misreported.

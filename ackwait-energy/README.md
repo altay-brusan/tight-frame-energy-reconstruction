@@ -26,7 +26,7 @@ ackwait-energy/
   scope_capture.py    Rigol MSO8104 capture over USBTMC; same for every node
   devices/
     esp8266/          MEASURED. wiring, procedure, results
-    esp32/            not yet measured; procedure only
+    esp32/            wiring, procedure and the 17 Aug five-arm results
     wb55-802154/      not yet implemented; what would be needed
 ```
 
@@ -91,7 +91,7 @@ From this directory:
 
 ```
 pio run -e esp8266 -t upload -t monitor      # the board the paper's figures use
-pio run -e esp32   -t upload -t monitor      # not yet measured
+pio run -e esp32   -t upload -t monitor      # the second SoC leg
 ```
 
 1. Set `SSID` / `PASS` at the top of `firmware/main.cpp` (redacted in the
