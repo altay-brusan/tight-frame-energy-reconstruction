@@ -139,3 +139,30 @@ yielding `delay()`. Two lessons from the run are recorded in the results file
 and are worth reading before repeating it: the PSU display cannot be trusted on
 the bursty arms (2, 4, 5 — scope required), and this leg established the true
 beacon-wake period, which the ESP8266 captures had misreported.
+
+---
+
+## 6. Reproducing the measured run
+
+**Firmware: `../../firmware/main.cpp`, the only copy** — the same file the
+ESP8266 leg builds, which is the entire point of this leg. What differs on this
+chip is `#if`-bracketed inside it: the wait is a blocking `recvfrom()` with
+`SO_RCVTIMEO` set to the same 500 ms, power save is `esp_wifi_set_ps()`, and the
+marker pin is GPIO 4.
+
+**One arm per binary, selected at compile time.** Run from `ackwait-energy/`:
+
+| Arm | State | Build and flash |
+|---|---|---|
+| 1 | Wi-Fi off (floor) | `PLATFORMIO_BUILD_FLAGS="-D FIXED_ARM=1" pio run -e esp32 -t upload` |
+| 2 | associated idle, PS on | `PLATFORMIO_BUILD_FLAGS="-D FIXED_ARM=2" pio run -e esp32 -t upload` |
+| 3 | associated idle, PS off | `PLATFORMIO_BUILD_FLAGS="-D FIXED_ARM=3" pio run -e esp32 -t upload` |
+| 4 | send + 500 ms wait, PS on | `PLATFORMIO_BUILD_FLAGS="-D FIXED_ARM=4" pio run -e esp32 -t upload` |
+| 5 | send + 500 ms wait, PS off | `PLATFORMIO_BUILD_FLAGS="-D FIXED_ARM=5" pio run -e esp32 -t upload` |
+
+Add `--upload-port COMx` when more than one board is attached. This is the exact
+form the 17 Aug run used; its report is `results/arms_2026-08-17.txt` and its
+captures are in `results/scope/`.
+
+`pio` is not on PATH on the author's machine; invoke it as
+`~/.platformio/penv/Scripts/pio.exe`, or work in the PlatformIO IDE terminal.

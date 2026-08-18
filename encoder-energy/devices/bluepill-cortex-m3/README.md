@@ -261,3 +261,27 @@ firmware, so that the power and cycle measurements come from one session and one
 image. The codecs' *power* is not expected to move — the correction removed a
 checksum, not arithmetic the codecs perform — but measuring both together closes
 the last gap between the two halves of the number.
+
+---
+
+## 6. Reproducing the measured run
+
+**Firmware: `../../firmware/`, the only copy** — the same source the WB55 builds,
+so the M3 is a third target and not a third program.
+
+**One phase per binary, selected at compile time.** Run from `encoder-energy/`:
+
+| Phase | Codec | Build and flash |
+|---|---|---|
+| 1 | idle baseline (`nop`) | `PLATFORMIO_BUILD_FLAGS="-D FIXED_PHASE=1" pio run -e bluepill -t upload` |
+| 2 | `enc_frame_f32` | `PLATFORMIO_BUILD_FLAGS="-D FIXED_PHASE=2" pio run -e bluepill -t upload` |
+| 3 | `enc_frame_q15` | `PLATFORMIO_BUILD_FLAGS="-D FIXED_PHASE=3" pio run -e bluepill -t upload` |
+| 4 | `enc_rs_8_4` | `PLATFORMIO_BUILD_FLAGS="-D FIXED_PHASE=4" pio run -e bluepill -t upload` |
+| 5 | `enc_repeat` | `PLATFORMIO_BUILD_FLAGS="-D FIXED_PHASE=5" pio run -e bluepill -t upload` |
+| 6 | `enc_rs_8_4_32b` | `PLATFORMIO_BUILD_FLAGS="-D FIXED_PHASE=6" pio run -e bluepill -t upload` |
+
+Phase 1 is the idle baseline every net figure is measured against. Results:
+`results/cycles_2026-08-17.txt` and `results/energy_2026-08-17.txt`.
+
+`pio` is not on PATH on the author's machine; invoke it as
+`~/.platformio/penv/Scripts/pio.exe`, or work in the PlatformIO IDE terminal.

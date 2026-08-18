@@ -192,3 +192,34 @@ number in the table above.
 wake-interval detector reports 1.4-6.5 ms against a ~100 ms beacon period, so it
 is latching onto intra-burst structure rather than onto wakes. Not load-bearing
 for any claim in the paper.
+
+---
+
+## 5. Reproducing the measured run
+
+**Firmware: `../../firmware/main.cpp`, the only copy.** There is none in this
+folder and there must not be; the ESP8266 and ESP32 legs are comparable only
+because they are one source. What differs on this chip is `#if`-bracketed inside
+that file: the wait is `WiFiUDP` send plus a yielding `delay(500)` (no Berkeley
+socket layer in this build), power save is `WiFi.setSleepMode()`, the marker pin
+is GPIO 5 (D1), and `WiFi.forceSleepBegin()` is needed in arm 1 because
+`WIFI_OFF` alone leaves the RF powered.
+
+**One arm per binary, selected at compile time.** Run from
+`ackwait-energy/`, one line per arm, reading the plateau before flashing the
+next:
+
+| Arm | State | Build and flash |
+|---|---|---|
+| 1 | Wi-Fi off (floor) | `PLATFORMIO_BUILD_FLAGS="-D FIXED_ARM=1" pio run -e esp8266 -t upload` |
+| 2 | associated idle, PS on | `PLATFORMIO_BUILD_FLAGS="-D FIXED_ARM=2" pio run -e esp8266 -t upload` |
+| 3 | associated idle, PS off | `PLATFORMIO_BUILD_FLAGS="-D FIXED_ARM=3" pio run -e esp8266 -t upload` |
+| 4 | send + 500 ms wait, PS on | `PLATFORMIO_BUILD_FLAGS="-D FIXED_ARM=4" pio run -e esp8266 -t upload` |
+| 5 | send + 500 ms wait, PS off | `PLATFORMIO_BUILD_FLAGS="-D FIXED_ARM=5" pio run -e esp8266 -t upload` |
+
+Add `--upload-port COMx` if more than one board is attached — mixing arms across
+boards is exactly the failure this table exists to prevent. The 17 Aug run is in
+`results/arms_2026-08-17.txt`, its captures in `results/scope/`.
+
+`pio` is not on PATH on the author's machine; invoke it as
+`~/.platformio/penv/Scripts/pio.exe`, or work in the PlatformIO IDE terminal.

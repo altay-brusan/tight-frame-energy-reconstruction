@@ -230,3 +230,34 @@ target. Device folders describe devices. If you ever find yourself copying a
 
 The same applies to `../../cubeide/`, which holds only the HAL-free driver its
 route needs and instructs you to copy the codecs in from `../../firmware/`.
+
+---
+
+## 6. Reproducing the measured run
+
+**Firmware: `../../firmware/`, the only copy.** Both builds on this board come
+from it unchanged — that is what makes A1 against A2 a controlled comparison, and
+it is not negotiable: a round was already voided by two builds that had drifted
+apart in source.
+
+**One phase per binary, selected at compile time**, so the shunt voltage is
+constant and a DMM reading replaces a scope session. Run from `encoder-energy/`,
+once with `-e wb55` (A1, hardware FPU) and again with `-e wb55_softfloat` (A2,
+software float, the same silicon and clock):
+
+| Phase | Codec | Build and flash |
+|---|---|---|
+| 1 | idle baseline (`nop`) | `PLATFORMIO_BUILD_FLAGS="-D FIXED_PHASE=1" pio run -e wb55 -t upload` |
+| 2 | `enc_frame_f32` | `PLATFORMIO_BUILD_FLAGS="-D FIXED_PHASE=2" pio run -e wb55 -t upload` |
+| 3 | `enc_frame_q15` | `PLATFORMIO_BUILD_FLAGS="-D FIXED_PHASE=3" pio run -e wb55 -t upload` |
+| 4 | `enc_rs_8_4` | `PLATFORMIO_BUILD_FLAGS="-D FIXED_PHASE=4" pio run -e wb55 -t upload` |
+| 5 | `enc_repeat` | `PLATFORMIO_BUILD_FLAGS="-D FIXED_PHASE=5" pio run -e wb55 -t upload` |
+| 6 | `enc_rs_8_4_32b` | `PLATFORMIO_BUILD_FLAGS="-D FIXED_PHASE=6" pio run -e wb55 -t upload` |
+
+Phase 1 is mandatory, not optional: every net figure is measured against it. Free
+running without `FIXED_PHASE`, the same firmware walks all six as a marked
+staircase and prints the cycle table. Results: `results/cycles_2026-08-17.txt`
+and `results/energy_2026-08-17.txt`.
+
+`pio` is not on PATH on the author's machine; invoke it as
+`~/.platformio/penv/Scripts/pio.exe`, or work in the PlatformIO IDE terminal.
