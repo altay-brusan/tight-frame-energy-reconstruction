@@ -1,30 +1,47 @@
 # `figures/` — the paper's figure renderers
 
-Three scripts that draw figures for the manuscript. **They compute nothing.**
+Six scripts that draw figures for the manuscript. **They compute nothing.**
 Every number they place on a page comes from a measurement or a validation run
-that lives elsewhere in `code/`, and that separation is the point: a figure
-script that recomputes its own data can drift away from the result it claims to
-depict.
+that lives elsewhere in this artifact, and that separation is the point: a
+figure script that recomputes its own data can drift away from the result it
+claims to depict.
 
-| Script | Renders | Reads |
-|---|---|---|
-| `make_fig1_system.py` | `paper/v4_figures/F1_system.png` (Fig. 1, system diagram) | nothing — hand-laid diagram |
-| `make_v8_figures.py` | `paper/v8_figures/{frame_matrix, subframe_erasure, packetisation, survival, error_vs_survivors}.png` (Figs. 2–4) | `../estimator-validation/results/claim3_parseval_results.json` and the shipped frame via `../frame-library/c/frame_table_gen.py` |
-| `make_graphical_abstract.py` | `paper/v8_figures/graphical_abstract.png` and `..._300dpi.png` (mandatory for IEEE Sensors) | nothing programmatically — see the caveat below |
+| Script | Renders | Figure | Reads |
+|---|---|---|---|
+| `make_fig1_conventional.py` | `F1_conventional.png` | Fig. 1 | nothing — hand-laid diagram |
+| `make_fig2_system.py` | `F2_system.png` | Fig. 2 | nothing — hand-laid diagram |
+| `make_v8_figures.py` | `frame_matrix.png`, `subframe_erasure.png`, `packetisation.png`, `error_vs_survivors.png`, `survival.png` | Figs. 3–5 | `../estimator-validation/results/claim3_parseval_results.json`, and the shipped frame via `../frame-library/c/frame_table_gen.py` |
+| `make_fig7_encoder_energy.py` | `F7_encoder_energy.png` | Fig. 7 | `../encoder-energy/devices/*/results/energy_2026-08-17.txt` |
+| `make_fig8_ackwait_arms.py` | `F8_ackwait_arms.png` | Fig. 8 | `../ackwait-energy/devices/*/results/arms_2026-08-17.txt` |
+| `make_graphical_abstract.py` | `graphical_abstract.png`, `graphical_abstract_300dpi.png` | — | nothing programmatically — see the caveat below |
 
 Two more figures are rendered by the scripts that produce their data, because
 they are those experiments' own figures rather than paper diagrams:
 
-- `../estimator-validation/claim3_parseval_validation.py` → `paper/v4_figures/F6_parseval.png`
-- `../estimator-validation/make_family_figure.py` → `paper/v8_figures/error_vs_survivors_families.png`
+- `../estimator-validation/make_family_figure.py` → `error_vs_survivors_families.png`, **Fig. 6**
+- `../estimator-validation/claim3_parseval_validation.py` → `parseval_validation.png`, not a
+  manuscript figure — it is the validation run's own diagnostic plot
+
+`survival.png` is rendered by `make_v8_figures.py` and is likewise not a
+manuscript figure; it is kept because it is the clearest single picture of what
+the estimator does as survivors fall away.
+
+**A figure's file name carries its manuscript number, and the two must agree.**
+They did not once: Fig. 1 was inserted ahead of the system diagram, every later
+figure shifted by one, and three files kept their old numbers for four drafts
+while the builder quietly went on finding them. If a figure is renumbered,
+rename its file, its script, and its `FIGMAP` entry in the same commit.
 
 ---
 
 ## Running them
 
 ```
-py -3 make_fig1_system.py
+py -3 make_fig1_conventional.py
+py -3 make_fig2_system.py
 py -3 make_v8_figures.py
+py -3 make_fig7_encoder_energy.py
+py -3 make_fig8_ackwait_arms.py
 py -3 make_graphical_abstract.py
 ```
 
@@ -37,11 +54,17 @@ to exist. If it does not, run
 
 ## Where the output goes, and why it goes there
 
-All of them write into **`paper/v4_figures/` and `paper/v8_figures/`** at the
-repository root — not into this folder. `paper/build_v8.py` assembles the
-manuscript by looking up each figure number in a `FIGMAP` table pointing at those
-two directories, so that is where a figure has to land to appear in the paper.
-Rebuild the manuscript afterwards with `py -3 paper/build_v8.py`.
+In the author's tree the manuscript sits beside this artifact, and every script
+writes into **`paper/v4_figures/` or `paper/v8_figures/`** there. `build_v8.py`
+assembles the manuscript by looking each figure number up in a `FIGMAP` table
+pointing at those two directories, so that is where a figure has to land to
+appear in the paper.
+
+**In a standalone checkout of this repository there is no such manuscript
+directory.** Each script detects that — it looks for `build_v8.py` where the
+paper would be — and writes to `figures-out/` at the root of the checkout
+instead, so the scripts run to completion from a clean clone and drop nothing
+outside the tree.
 
 ## The one thing to keep in step by hand
 
@@ -52,11 +75,10 @@ Rebuild the manuscript afterwards with `py -3 paper/build_v8.py`.
 "one avoided ACK wait:  42 – 195 mJ"
 ```
 
-They come from `../encoder-energy/devices/*/results/*runB_energy.txt` and
-`../ackwait-energy/devices/esp8266/results/results_esp8266_ackwait.txt`
-respectively. Nothing enforces the correspondence, so if either experiment is
-re-measured, edit those strings. (The encoder figure in particular is due to
-change: the Blue Pill arm is awaiting a re-run with the corrected firmware.)
+They come from the 17 Aug measurement round, in
+`../encoder-energy/devices/*/results/energy_2026-08-17.txt` and
+`../ackwait-energy/devices/*/results/arms_2026-08-17.txt`. Nothing enforces the
+correspondence, so if either experiment is re-measured, edit those strings.
 
 ## Palette
 

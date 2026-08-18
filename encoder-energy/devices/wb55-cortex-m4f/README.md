@@ -177,10 +177,16 @@ In `results/`:
 
 | File | What it holds |
 |---|---|
-| `results_wb55_REMEASURED_2026-08-17.txt` | **The definitive table.** Both builds from identical source with the zero-cost barrier, plus the `rs_8_4_32b` control arm, plus the full post-mortem of what went wrong on 14 Aug. Read this one first. |
-| `results_wb55_hardfpu_arduino.txt` | A1, 14 Aug — **superseded**, kept because the post-mortem refers to it |
-| `results_wb55_softfpu_arduino.txt` | A2, 14 Aug — **superseded**, same reason |
-| `results_wb55_runB_energy.txt` | Run B, the current staircase and the energy figures, 14 Aug. Includes the probe-fault lesson: an early 7.1 mV plateau reading was spurious, and two independent shunt values (1 Ω and 99.2 Ω) were used to cross-validate 0.69 mA. |
+| `cycles_2026-08-17.txt` | **The definitive table.** Both builds from identical source with the zero-cost barrier, plus the `rs_8_4_32b` control arm, plus the full post-mortem of what went wrong on 14 Aug. Read this one first. |
+| `energy_2026-08-17.txt` | **The current energy figures.** Shunt method, both float ABIs, E = P x t against the cycles above. This is the file Fig. 7 reads |
+
+The 14 Aug records (`results_wb55_hardfpu_arduino.txt`,
+`results_wb55_softfpu_arduino.txt`, `results_wb55_runB_energy.txt`) are **VOID**
+— that round multiplied a valid power reading by cycle counts from a different
+build, and had no equal-bytes control arm — and are not shipped with this
+artifact. Both 17 Aug files open with the post-mortem, including the probe-fault
+lesson: an early 7.1 mV plateau reading was spurious, and two independent shunt
+values (1 Ω and 99.2 Ω) were used to cross-validate 0.69 mA.
 
 The definitive cycle table (identical source, zero-cost barrier, 17 Aug):
 

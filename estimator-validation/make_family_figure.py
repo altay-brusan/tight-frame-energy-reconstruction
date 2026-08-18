@@ -28,7 +28,7 @@ Input:   results/claim3_parseval_results*.json -- one per signal family, produce
              ... (smooth, step, ar1)
              py -3 claim3_parseval_validation.py --signals cwru --family all
              ... (normal, inner_race, ball, outer_race)
-Output:  ../../paper/v8_figures/error_vs_survivors_families.png  (Fig. 5 of the
+Output:  ../../paper/v8_figures/error_vs_survivors_families.png  (Fig. 6 of the
          manuscript; paper/build_v8.py picks it up from there).
 Invoke:  py -3 make_family_figure.py
 """

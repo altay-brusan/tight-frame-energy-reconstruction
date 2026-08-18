@@ -158,8 +158,12 @@ In `results/`:
 | File | What it holds |
 |---|---|
 | `cycles_2026-08-17.txt` | **The current cycle counts.** Barrier-guarded firmware, includes the `rs_8_4_32b` arm, plus a second-board reproduction. Read this one first — it supersedes the 14 Aug figures entirely |
-| `results_bluepill.txt` | 14 Aug cycle counts — **superseded**, kept because the post-mortem refers to them |
-| `results_bluepill_runB_energy.txt` | 14 Aug current staircase and energy, plus the grand summary table. The **power** measurements here are still the ones in use; the cycle counts in it are not |
+| `energy_2026-08-17.txt` | **The current energy figures.** Per-phase current staircase, power, and E = P x t recomputed against the 17 Aug cycles. This is the file Fig. 7 reads |
+
+The 14 Aug records (`results_bluepill.txt`, `results_bluepill_runB_energy.txt`)
+are **VOID** — they multiplied valid power readings by cycle counts from a
+different build — and are not shipped with this artifact. `energy_2026-08-17.txt`
+opens with the full post-mortem of why.
 
 ### Cycle counts — 17 Aug 2026, barrier-guarded firmware, 72 MHz, `-O2`
 
@@ -224,14 +228,13 @@ of which involves the FPU.
 | `rs_8_4` | 34.1 mV | 34.1 mA | 99.9 mW (+9.3%; GF table lookups are bus traffic) |
 | `repeat` | 35.1 mV | 35.1 mA | 102.8 mW (+12.5%; pure memory streaming) |
 
-⚠ The energy figures in `results_bluepill_runB_energy.txt` (`frame_f32` 108.3 µJ,
-`frame_q15` 12.5 µJ, `rs_8_4` 10.0 µJ, `repeat` 1.57 µJ) were computed as
-`P × t` from the **14 Aug cycle counts**, which are superseded. The per-phase
-*power* readings above are unaffected — they are a direct measurement of the
-same five phases — but **the energy column has to be recomputed** from the
-17 Aug cycles before it is published. That recomputation has not been done here,
-deliberately: it is a numerical claim in the paper and belongs to the author, not
-to a file-reorganisation pass.
+⚠ The 14 Aug energy figures (`frame_f32` 108.3 µJ, `frame_q15` 12.5 µJ,
+`rs_8_4` 10.0 µJ, `repeat` 1.57 µJ) were computed as `P × t` from the **14 Aug
+cycle counts**, which are superseded, so every one of them is void. The per-phase
+*power* readings above were never in doubt — they are a direct measurement of the
+same five phases — and the energy column was recomputed from the 17 Aug cycles
+on 17 Aug. Those recomputed figures, not these, are what the paper publishes;
+they are in `results/energy_2026-08-17.txt`.
 
 Two findings from the power data are robust either way: the platform gap dwarfs
 every codec-vs-codec difference (the same encode costs about two orders of

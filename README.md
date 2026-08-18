@@ -112,8 +112,9 @@ write PNGs for the manuscript.
 | Item | Draws |
 |---|---|
 | `make_fig1_conventional.py` | Fig. 1 — the conventional pipeline, the baseline this study replaces |
-| `make_fig1_system.py` | Fig. 2 — the decode-free pipeline (the filename keeps an earlier figure order) |
+| `make_fig2_system.py` | Fig. 2 — the decode-free pipeline |
 | `make_v8_figures.py` | Figs. 3–5 — the frame table, the packetisation, the survival plot, and the error law against the enumerated loss patterns |
+| `../estimator-validation/make_family_figure.py` | Fig. 6 — the same law across all ten signal families |
 | `make_fig7_encoder_energy.py` | Fig. 7 — encoder energy per block, five codecs on three builds |
 | `make_fig8_ackwait_arms.py` | Fig. 8 — the five acknowledgement-wait arms on both chips |
 | `make_graphical_abstract.py` | the graphical abstract |
@@ -175,7 +176,7 @@ cd ../ackwait-energy && pio run -e esp8266
 # figures
 py -3 figures/make_v8_figures.py
 py -3 figures/make_fig1_conventional.py
-py -3 figures/make_fig1_system.py
+py -3 figures/make_fig2_system.py
 py -3 figures/make_fig7_encoder_energy.py
 py -3 figures/make_fig8_ackwait_arms.py
 ```
@@ -198,7 +199,7 @@ only in the floating-point ABI. That comparison means something only if the
 source is byte-identical. On 14 Aug 2026 it was not — the two builds carried
 different dead-code-elimination guards — and a table published as a controlled
 FPU comparison was nothing of the kind. The fault is documented in full in
-`encoder-energy/devices/wb55-cortex-m4f/results/results_wb55_REMEASURED_2026-08-17.txt`
+`encoder-energy/devices/wb55-cortex-m4f/results/cycles_2026-08-17.txt`
 and in the `SINK` comment in `encoder-energy/firmware/codecs.c`.
 
 The standing defence is the **integer-codec control**: codecs that use no

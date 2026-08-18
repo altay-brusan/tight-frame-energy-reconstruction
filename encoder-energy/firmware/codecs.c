@@ -86,7 +86,7 @@ void codecs_init(void)
  * whether floats are done in hardware, differed by up to 63 percent across the
  * two builds -- and it was published as an unexplained "anomaly" instead of
  * being chased.  See ../devices/wb55-cortex-m4f/results/
- * results_wb55_REMEASURED_2026-08-17.txt for the full post-mortem.
+ * cycles_2026-08-17.txt for the full post-mortem.
  *
  * The standing consequence: the integer codecs are reported as a CONTROL.  They
  * must come out identical across the two float-ABI builds, and stating that they

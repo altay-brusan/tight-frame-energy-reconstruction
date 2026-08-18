@@ -13,7 +13,7 @@ table again.  A chip whose five arms do not all parse is a hard failure.
 
 Input:   ../ackwait-energy/devices/esp8266/results/arms_2026-08-17.txt
          ../ackwait-energy/devices/esp32/results/arms_2026-08-17.txt
-Output:  ../../paper/v4_figures/F5_ackwait_arms.png   (where FIGMAP looks)
+Output:  ../../paper/v4_figures/F8_ackwait_arms.png   (where FIGMAP looks)
 Invoke:  py -3 make_fig8_ackwait_arms.py
 """
 import pathlib
@@ -124,7 +124,7 @@ ax.legend(loc="upper right", frameon=False, fontsize=6.2, ncol=1,
           handlelength=1.2, handletextpad=0.5, labelspacing=0.28,
           borderaxespad=0.2)
 
-path = OUT / "F5_ackwait_arms.png"
+path = OUT / "F8_ackwait_arms.png"
 fig.savefig(path, dpi=300, facecolor=SURF)
 plt.close(fig)
 

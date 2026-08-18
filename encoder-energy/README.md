@@ -36,7 +36,7 @@ that claim is true only if the source is byte-identical. On 14 Aug 2026 it was
 not — the two builds carried different dead-code-elimination guards — and a
 published table described as a controlled FPU comparison was nothing of the
 kind. The fault is documented in
-`devices/wb55-cortex-m4f/results/results_wb55_REMEASURED_2026-08-17.txt` and in
+`devices/wb55-cortex-m4f/results/cycles_2026-08-17.txt` and in
 the `SINK` comment in `firmware/codecs.c`. Do not reintroduce a second copy of
 the encoder under any circumstances.
 

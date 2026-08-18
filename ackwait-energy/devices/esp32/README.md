@@ -118,5 +118,5 @@ The comparisons that matter are 4-vs-2 and 5-vs-3.
    reporting it.
 
 Save the result here as `results/results_esp32_ackwait.txt`, in the same form as
-`../esp8266/results/results_esp8266_ackwait.txt` — arms, currents, verdict,
+`../esp8266/results/arms_2026-08-17.txt` — arms, currents, verdict,
 caveats.

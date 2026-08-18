@@ -1,4 +1,4 @@
-"""Figure 1: system diagram for paper v6.
+"""Figure 2: system diagram, the decode-free pipeline this study meters.
 
 The v5 figure drew only the reconstruct path. In the reframed paper the
 decode-free estimator is the headline, so the gateway now shows BOTH branches:
@@ -9,8 +9,8 @@ Artifact component: code/figures/.
 Input:   none -- this is a hand-laid diagram, no data is read.  It is the one
          figure script that computes nothing; the labels are prose about the
          system, and the numbers they quote are stated in the manuscript.
-Output:  ../../paper/v4_figures/F1_system.png  (Fig. 1; paper/build_v8.py FIGMAP)
-Invoke:  py -3 make_fig1_system.py     (needs matplotlib only)
+Output:  ../../paper/v4_figures/F2_system.png  (Fig. 2; paper/build_v8.py FIGMAP)
+Invoke:  py -3 make_fig2_system.py     (needs matplotlib only)
 """
 import pathlib
 
@@ -99,7 +99,7 @@ plt.tight_layout()
 _MS = pathlib.Path(__file__).resolve().parents[2] / "paper"
 _OUTDIR = _MS / "v4_figures" if (_MS / "build_v8.py").exists() else pathlib.Path(__file__).resolve().parent.parent / "figures-out"
 _OUTDIR.mkdir(parents=True, exist_ok=True)
-out = _OUTDIR / "F1_system.png"
+out = _OUTDIR / "F2_system.png"
 out.parent.mkdir(parents=True, exist_ok=True)
 plt.savefig(out, dpi=300, bbox_inches="tight", facecolor="white")
 print("wrote", out)

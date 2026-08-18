@@ -54,15 +54,15 @@ FIGMAP = {
     # Fig. 1 is the CONVENTIONAL pipeline, added so the contribution is read
     # against the arrangement it replaces; everything below it shifted by one.
     1: [PAPER / 'v4_figures' / 'F1_conventional.png'],
-    2: [PAPER / 'v4_figures' / 'F1_system.png'],
+    2: [PAPER / 'v4_figures' / 'F2_system.png'],
     3: [PAPER / 'v8_figures' / 'frame_matrix.png',
         PAPER / 'v8_figures' / 'subframe_erasure.png'],
     # packetisation now carries panel (b), the byte layout of one packet
     4: [PAPER / 'v8_figures' / 'packetisation.png'],
     5: [PAPER / 'v8_figures' / 'error_vs_survivors.png'],
     6: [PAPER / 'v8_figures' / 'error_vs_survivors_families.png'],
-    7: [PAPER / 'v4_figures' / 'F4_encoder_energy.png'],
-    8: [PAPER / 'v4_figures' / 'F5_ackwait_arms.png'],
+    7: [PAPER / 'v4_figures' / 'F7_encoder_energy.png'],
+    8: [PAPER / 'v4_figures' / 'F8_ackwait_arms.png'],
 }
 
 ROMAN = re.compile(r'^(?:[IVXLC]+|S\d+(?:\.\d+)?)\.\s+')

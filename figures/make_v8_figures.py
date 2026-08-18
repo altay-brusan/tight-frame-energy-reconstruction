@@ -32,7 +32,7 @@ Figures 1-4 are drawn in a single axes whose data unit IS one inch measured from
 the top-left corner, so cells are square by construction and nothing needs a
 tight bounding box (which would silently rescale the fonts).
 
-Palette follows make_fig1_system.py in this directory. Categorical pairs were checked with
+Palette follows make_fig2_system.py in this directory. Categorical pairs were checked with
 the dataviz palette validator: green-vs-red and green-vs-mid-grey both fail the
 CVD / normal-vision floors, so neither pair ever carries meaning by hue alone.
 Erasure is marked by hatch plus a strike glyph, and the reconstruction path by a

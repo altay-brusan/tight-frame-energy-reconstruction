@@ -16,7 +16,7 @@ parsed the script fails loudly rather than drawing something plausible.
 
 Input:   ../encoder-energy/devices/wb55-cortex-m4f/results/energy_2026-08-17.txt
          ../encoder-energy/devices/bluepill-cortex-m3/results/energy_2026-08-17.txt
-Output:  ../../paper/v4_figures/F4_encoder_energy.png   (where FIGMAP looks)
+Output:  ../../paper/v4_figures/F7_encoder_energy.png   (where FIGMAP looks)
 Invoke:  py -3 make_fig7_encoder_energy.py
 """
 import pathlib
@@ -142,7 +142,7 @@ ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=1,
           frameon=False, fontsize=6.0, labelspacing=0.26,
           handlelength=1.25, handletextpad=0.5, borderaxespad=0.0)
 
-path = OUT / "F4_encoder_energy.png"
+path = OUT / "F7_encoder_energy.png"
 fig.savefig(path, dpi=300, facecolor=SURF)
 plt.close(fig)
 

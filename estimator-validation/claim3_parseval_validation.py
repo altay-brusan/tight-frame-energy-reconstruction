@@ -81,7 +81,7 @@ Inputs
 Outputs
   * results/claim3_parseval_results.json                  (--signals gaussian)
     results/claim3_parseval_results_<source>_<family>.json (every other mode)
-  * ../../paper/v4_figures/F6_parseval.png                (gaussian mode only)
+  * ../../paper/v4_figures/parseval_validation.png                (gaussian mode only)
   The JSONs are read, never recomputed, by make_family_figure.py (this folder)
   and by ../figures/make_v8_figures.py.
 
@@ -691,7 +691,7 @@ fig.tight_layout()
 _MS = REPO / "paper"
 _OUTDIR = _MS / "v4_figures" if (_MS / "build_v8.py").exists() else pathlib.Path(__file__).resolve().parent.parent / "figures-out"
 _OUTDIR.mkdir(parents=True, exist_ok=True)
-figpath = _OUTDIR / "F6_parseval.png"
+figpath = _OUTDIR / "parseval_validation.png"
 figpath.parent.mkdir(parents=True, exist_ok=True)
 fig.savefig(figpath, dpi=300, facecolor="white")
 print("wrote", figpath)

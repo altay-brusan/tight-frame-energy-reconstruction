@@ -117,7 +117,7 @@ predicted RRMS curve against `s`, the exhaustive packet-erasure curve, the alarm
 accuracy table, the quantisation bias with and without correction, the parity-
 code contrast, and the MAC counts.
 
-`gaussian` mode additionally renders **`../../paper/v4_figures/F6_parseval.png`**.
+`gaussian` mode additionally renders **`../../paper/v4_figures/parseval_validation.png`**.
 Other modes skip the figure so they cannot clobber the paper's gaussian one.
 
 Once all ten JSONs exist:
