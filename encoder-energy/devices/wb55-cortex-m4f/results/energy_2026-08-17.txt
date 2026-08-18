@@ -1,0 +1,166 @@
+WB55 encoder-plane ENERGY — barrier build, both float ABIs
+==========================================================
+Date:        17 Aug 2026
+Supersedes:  results_wb55_runB_energy.txt (14 Aug) — VOID, see why below
+Firmware:    barrier-2026-08-17 (SINK() asm barrier; encoders return 0)
+Cycles from: cycles table in results_wb55_REMEASURED_2026-08-17.txt
+Analysis:    ../../../analysis/staircase_energy.py  (do not hand-multiply)
+
+WHY 14 AUG WAS VOID
+-------------------
+That table multiplied a valid power reading by cycle counts taken from a
+DIFFERENT BUILD (the word-XOR checksum firmware). Both halves were individually
+fine; the product was not. It also had no phase 6 at all, because the
+equal-bytes control did not exist yet. Every ratio derived from it was wrong.
+
+METHOD
+------
+Shunt 99.2 ohm (MEASURED, not nominal) in the JP3 / VDD_MCU IDD path, which
+isolates MCU current from the ST-Link and the board LEDs. Fluke 179, DC mV
+across the shunt. V_mcu 3.25 V at the board side. Serial terminal closed
+throughout. f_clk 32 MHz.
+
+Readings were taken in MANUAL FIXED_PHASE mode, new this session: the firmware
+is built with -D FIXED_PHASE=n so the board runs codec n and nothing else,
+continuously, from reset. The shunt voltage is then a constant and is simply
+read off — no oscilloscope, no counting marker blips, no risk of attributing a
+plateau to the wrong phase. Six flashes per build replace one scope session.
+FIXED_PHASE mode executes the identical call and inner loop as power_window(),
+so the two modes measure the same quantity and can be cross-checked.
+
+PLATEAU VOLTAGES (mV across 99.2 ohm)
+-------------------------------------
+phase           A1 hard-FPU   A2 soft-float   note
+1 idle              68.4          68.3
+2 frame_f32         70.3          68.5        +1.9 mV only when the FPU runs
+3 frame_q15         69.2          69.1        CONTROL
+4 rs_8_4            68.2          68.2        CONTROL
+5 repeat            68.4          68.5        CONTROL
+6 rs_8_4_32b        68.2          68.2        CONTROL — first ever reading
+
+CONTROL PASSED. The four codecs containing no floating point read within
+0.1 mV across the two builds, as they must: changing the float ABI cannot
+alter what integer code executes. Only frame_f32 was free to move, and it did.
+
+Cross-session: every phase shared with 14 Aug reproduces to <=0.1 mV,
+including the +1.9 mV FPU signature. The rig is stable across three days.
+
+NOISE FLOOR, measured not assumed: rs_8_4 and rs_8_4_32b read 0.2 mV BELOW
+idle, which cannot be real work. So the floor is +/-0.2 mV, and any codec
+within that of idle is indistinguishable from it. This is why energy is
+reported GROSS (full plateau x time) and not NET (codec minus idle): a net
+figure for rs_8_4 would come out negative. Gross is also the honest battery
+number — a real node cannot switch off its regulator to encode.
+
+ENERGY PER ENCODE, E = P x (cycles / 32 MHz)
+--------------------------------------------
+                 A1 hard-FPU              A2 soft-float
+codec         cycles   t(us)   E(uJ)   cycles   t(us)    E(uJ)
+frame_f32       4708  147.12  0.3389   52462  1639.44   3.6792
+frame_q15       5141  160.66  0.3642    5141   160.66   0.3637
+rs_8_4          7957  248.66  0.5556    7959   248.72   0.5557
+repeat           422   13.19  0.0296     421    13.16   0.0295
+rs_8_4_32b      4022  125.69  0.2808    4023   125.72   0.2809
+
+THE FPU CELL — same silicon, same clock, only -mfloat-abi changes
+----------------------------------------------------------------
+frame_f32: 0.3389 uJ -> 3.6792 uJ = 10.86x ENERGY BLOWUP.
+The mechanism is time, not power: soft-float draws idle current (+0.2 mV,
+noise) and pays 11.1x in cycles. Hardware float draws +1.9 mV but finishes
+11.1x sooner. Power varies by 3%; energy by 986%.
+(14 Aug claimed 5.8x. That figure was built on void cycles.)
+
+THE HEADLINE, AND WHY IT DEPENDS ON THE COMPARATOR
+--------------------------------------------------
+                                 A1 hard-FPU      A2 soft-float
+frame_f32 vs rs_8_4              1.64x CHEAPER    6.62x dearer
+frame_q15 vs rs_8_4              1.53x cheaper    1.53x cheaper
+frame_f32 vs rs_8_4_32b (=bytes) 1.21x dearer     13.10x dearer
+frame_q15 vs rs_8_4_32b (=bytes) 1.30x dearer     1.29x dearer
+
+These two comparisons DISAGREE, and the disagreement is the result.
+
+Against rs_8_4 the float frame wins by 1.64x with an FPU — a sign flip from
+the 14 Aug table, which had it 1.07x DEARER. But rs_8_4 and the frame do not
+transmit the same number of bytes, so that ranking is not a like-for-like
+answer to "what does redundancy cost on the encoder plane".
+
+rs_8_4_32b fixes the payload at the frame's 32 B. On that footing RS wins
+everywhere: 1.21x on the float frame with an FPU, 1.30x on the fixed-point
+frame, 13.10x without an FPU. The equal-bytes control the referee asked for
+REVERSES the headline.
+
+Consequence for the manuscript: Claim 2 cannot be stated as "the frame
+encoder is cheaper than Reed-Solomon" without naming the byte budget, and at
+equal bytes that statement is false on this MCU. The defensible statements are
+(i) the FPU inversion, 10.86x on identical silicon, which is comparator-
+independent, and (ii) frame_q15 beating rs_8_4 by 1.53x on both ABIs. The
+frame's case at equal bytes must rest on graceful degradation and decode-free
+statistics, not on encoder energy.
+
+SCALE CAVEAT — state this plainly rather than burying it
+--------------------------------------------------------
+Idle is 2.24 mW; the largest codec-induced power difference is 0.06 mW. On
+this MCU class the encoder plane costs microjoules and the platform costs
+milliwatts, so every ratio above is a ratio between small numbers. They are
+real and reproducible, but a system designer should be told that encoder
+choice is not where this node's energy goes.
+
+DOES JP3 ACTUALLY CARRY CORE CURRENT? — tested, yes
+---------------------------------------------------
+Concern raised: idle draws 0.689 mA at 32 MHz, about 21 uA/MHz, which is low by
+a factor of several for a Cortex-M4F running from flash. 32 MHz is above the
+16 MHz ceiling for Range 2, so the earlier "Range-2 voltage scaling" guess in
+the 14 Aug file cannot be the explanation. The worry was that the WB55's several
+supply domains (VDD, VDDA, VDDRF, VDDSMPS) might route core current around the
+jumper, which would understate every absolute figure by an unknown factor.
+
+Test: hold NRST low and read the shunt.
+Result: 14.1 mV = 0.142 mA in reset, against 0.689 mA running — a 79% DROP when
+the CPU stops. JP3 carries core current. The domain-bypass suspicion is
+withdrawn.
+
+The absolute scale remains lower than a first estimate suggests, and the likely
+reason is the SMPS: if STM32duino enables it, the core is fed through a
+step-down converter, so current drawn on the measured 3.3 V rail is only about
+(V_core/3.3)/efficiency of the core's own — a factor of two or more on its own.
+This affects no ratio, since it scales every phase identically.
+
+CROSS-DEVICE COMPARISON — licensed by the above
+-----------------------------------------------
+With JP3 shown to track the core here, and the Blue Pill's parasitic load shown
+to be below instrument resolution there, the two devices' energies measure the
+same physical quantity and may be compared. Run:
+
+    py -3 analysis/staircase_energy.py --cross
+
+                        M3 (uJ)   WB55 soft (uJ)   ratio
+  rs_8_4_32b             8.2294       0.2809       29.3x
+  frame_f32            108.7227       3.6792       29.6x
+  rs_8_4                16.6911       0.5557       30.0x
+  repeat                 1.0106       0.0295       34.2x
+  frame_q15             13.6705       0.3637       37.6x
+
+Three codecs with different arithmetic and different memory behaviour agree on
+a platform factor of 29.3-30.0x, a 2.5% spread. Nothing forces them to cluster,
+so the agreement is itself evidence that the two measurements are commensurate.
+
+The two outliers are the readings already known to be weak: frame_q15 is the
+codec whose Blue Pill current moved 27->29 mA between runs, and repeat is the
+630-cycle case where timing resolution is thinnest. They are flagged as weak
+readings, not as platform behaviour.
+
+Each codec is compared against the WB55 build in the SAME arithmetic situation:
+frame_f32 against soft-float (both emulate), integer codecs against either
+(identical across ABIs). The often-quoted "321x" for M3 frame_f32 against the
+hard-FPU build is the PRODUCT of the platform factor and the FPU factor by
+construction — arithmetic, not an independent measurement, and it must not be
+cited as confirmation of either.
+
+PROVENANCE
+----------
+Cycles:  DWT, min of 5 trials x 200 reps, both boards where applicable
+Power:   as above, FIXED_PHASE manual mode
+Shunt:   99.2 ohm measured; cross-validated against 1 ohm on 14 Aug
+Rule after the 14 Aug probe fault: measure every shunt before use, and never
+combine a cycle count with a power reading from a different build.

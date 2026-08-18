@@ -1,0 +1,19 @@
+# impl/host requirements.
+#
+# Core (everything offline: frame generation, codec, RS baseline, ARQ simulator,
+# energy model, offline experiment, all self-tests):
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.6
+
+# Optional -- live MQTT only (receiver.py --broker ..., node_sim.py without --dry-run).
+# Offline work needs none of it: node_sim.py --dry-run --capture and
+# receiver.py --replay cover the whole pipeline without a broker.
+paho-mqtt>=1.6
+
+# Optional -- independent cross-check of the GF(256) arithmetic in rs_baseline.py.
+# rs_baseline.py does NOT depend on it: the Cauchy-RS erasure code is self-contained and
+# self-validating (MDS verified over all survivor patterns).  When reedsolo is installed,
+# `python3 rs_baseline.py --cross-check` compares all 65536 GF(256) products against an
+# independent implementation, which is the one place a silent field bug could hide.
+reedsolo>=1.7

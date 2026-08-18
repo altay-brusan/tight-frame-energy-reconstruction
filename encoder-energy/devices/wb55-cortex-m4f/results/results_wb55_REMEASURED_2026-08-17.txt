@@ -1,0 +1,138 @@
+WB55 encoder cycles — RE-MEASUREMENT, 17 Aug 2026
+Includes the new equal-bytes control arm rs_8_4_32b (phase 6).
+Both builds from IDENTICAL source; only the float ABI differs.
+Deterministic: identical to the digit across repeated flash and reset cycles.
+
+                    hard-FPU      soft-float     ratio
+frame_f32              4942           53213      10.77x   <- FPU-bound, as expected
+frame_q15              5265            5266       1.000   <- control
+rs_8_4                 8081            8081       1.000   <- control
+repeat                  656             655       0.998   <- control
+rs_8_4_32b             4090            4088       1.000   <- control (NEW ARM)
+
+THE CONTROL PASSES. Integer codecs are identical across the two builds to within
+1-2 cycles, which is what physics requires: integer code cannot know whether floats
+are done in hardware or software.
+
+=== THIS CONTRADICTS THE PUBLISHED TABLE ===
+Paper A1 (hard) / A2 (soft) as currently written:
+                    A1 hard       A2 soft
+frame_f32              8762          52696
+frame_q15              5551           5256      <- differ by 5.6%
+rs_8_4                 8494           5945      <- differ by 43%
+repeat                 1048            643      <- differ by 63%
+
+In the paper the integer codecs differ across float ABI by up to 63 percent. That is
+physically impossible for identical integer code, and it is the "anomaly" recorded in
+the paper's own limitations but never chased. Today's build passes that control; the
+published one fails it. Today's numbers are therefore the trustworthy set.
+
+Partial explanation: A2 soft-float reproduces today almost exactly (52696 vs 53213,
++1.0%, consistent with a byte-wise checksum that was later replaced by a word-wise
+one). A1 hard-float does NOT (8762 vs 4942, +77%), so the A1 build alone carried an
+additional ~3300-cycle penalty on the float path whose origin is not established.
+
+=== CONSEQUENCE 1: THE PRE-REGISTERED INVERSION ACTUALLY HAPPENS ===
+The pre-registered question was whether the frame / Reed-Solomon ordering inverts with
+the floating-point unit. The paper reports it ANSWERED IN THE NEGATIVE. With the
+corrected numbers it is answered in the AFFIRMATIVE:
+
+  with hardware float : frame_f32 4942  vs  rs_8_4 8081  -> frame is 1.64x FASTER
+  with software float : frame_f32 53213 vs  rs_8_4 8081  -> frame is 6.58x SLOWER
+
+The ordering inverts. The paper's headline "1.07x RS with the FPU, 8.8x without, no
+sign change" becomes "0.61x with the FPU, 6.58x without, sign changes".
+
+=== CONSEQUENCE 2: THE WITHHELD RANKING RESOLVES ===
+rs_8_4_32b protects the same 32 B payload at the same 2x redundancy as frame_q15,
+so the equal-bytes comparison the paper withholds is now available:
+
+  frame_q15   5265 cycles   (32 B in, 64 B out, 512 int16 MACs)
+  rs_8_4_32b  4090 cycles   (32 B in, 64 B out, 128 GF(256) MACs)
+
+Reed-Solomon is 1.29x cheaper than the fixed-point frame encoder at equal bytes on
+air, on both builds. The ranking goes to Reed-Solomon, and it does not depend on the
+FPU because neither codec uses it.
+
+=== STATUS ===
+The Blue Pill M3 arm has NOT been re-measured and its published numbers are therefore
+also suspect. Nothing in the paper's encoder-plane table should be trusted until the
+M3 is re-run with this firmware.
+
+=== ROOT CAUSE ESTABLISHED (checksum experiment, 17 Aug) ===
+The dead-code-elimination guard was changed between the two builds of the 14 Aug
+session. Rebuilding today with the ORIGINAL byte-wise s*31+b hash, hard float:
+
+                 14 Aug A1   14 Aug A2   today byte-hash   today word-XOR
+frame_q15             5551        5256              5653             5265
+rs_8_4                8494        5945              8406             8081
+repeat                1048         643              1510              656
+
+14 Aug A1 tracks the BYTE-HASH build; 14 Aug A2 tracks the WORD-XOR build. The two
+builds the paper compares as "same silicon, only the float ABI changes" were therefore
+compiled from DIFFERENT SOURCE, and the comparison between them was never valid.
+(14 Aug A2's rs_8_4 = 5945 matches neither of today's builds, so at least one further
+uncontrolled difference existed in that session which cannot now be reconstructed.)
+
+Effect of ADDING the rs_8_4_32b arm, tested separately by removing its case from the
+measurement switch: frame_f32 4973 without it against 4942 with it, i.e. 0.6 percent.
+Adding the arm does NOT perturb the other codecs. The perturbation was the checksum.
+
+=== THE DEFINITIVE TABLE (both builds, identical source, word-XOR guard) ===
+                    hard-FPU      soft-float
+frame_f32              4942           53213
+frame_q15              5265            5266
+rs_8_4                 8081            8081
+repeat                  656             655
+rs_8_4_32b             4090            4088
+Reproduced exactly across repeated flash and reset cycles.
+
+=== METHOD FIX FOR THE PAPER ===
+Report the integer codecs as a CONTROL. They must be identical across float ABI, and
+stating that they are is the evidence that the two builds differ only as claimed. Had
+this control been reported on 14 Aug the fault would have been visible immediately.
+
+=== FINAL TABLE — ZERO-COST BARRIER GUARD (17 Aug, supersedes everything above) ===
+The dead-code guard is now an empty asm barrier, __asm__ volatile("" :: "r"(p) : "memory"),
+which emits NO instructions. The previous word-XOR checksum was arithmetic the algorithm
+does not perform, costing ~1.9 cycles per output byte.
+
+                    hard-FPU      soft-float     ratio     cycles/op
+frame_f32              4708           52462      11.14        9.20 -> 102.5
+frame_q15              5141            5141       1.000      10.04
+rs_8_4                 7957            7959       1.000      31.08
+repeat                  422             421       0.998       3.30
+rs_8_4_32b             4022            4023       1.000      31.42
+
+Control passes: every integer codec identical across float ABI to within 2 cycles.
+Sanity: every cycles/call >> 50, so nothing was optimised away.
+
+Checksum removal saved exactly in proportion to output size, confirming the saving was
+purely guard overhead and not algorithm:
+   frame_f32 128 B out  -234 cycles      repeat     128 B out  -234 cycles
+   frame_q15  64 B out  -124             rs_8_4      64 B out  -124
+   rs_8_4_32b 32 B out   -68
+i.e. 1.83-2.13 cycles per output byte in every case.
+
+IMPACT ON THE FLOOR: repeat drops 656 -> 422, so the previous guard was inflating the
+reference codec by 55 percent. Every ratio taken against repeat in the paper is wrong by
+that factor.
+
+=== CONCLUSIONS FROM THE FINAL TABLE ===
+1. FPU worth 11.14x on the float frame encoder (4708 vs 52462).
+2. Hardware float (9.20 cyc/op) is CHEAPER than the fixed-point path (10.04 cyc/op), so on
+   a Cortex-M4F there is no arithmetic reason to quantise; quantise to halve bytes on air.
+3. ORDERING INVERSION CONFIRMED (the pre-registered hypothesis, reported in the manuscript
+   as negative, is positive):
+      with FPU    frame 4708  vs  RS 7957   -> frame 1.69x CHEAPER
+      without FPU frame 52462 vs  RS 7959   -> frame 6.59x DEARER
+   Mechanism: the frame does 2x the operations (512 vs 256) but a GF(256) multiply costs
+   31.1 cycles against 9.2 for a hardware float MAC, a 3.4x unit-cost gap that reverses to
+   102.5 vs 31.1 without the FPU. Two crossing lines, not a quirk.
+4. EQUAL-BYTES RANKING (the withheld one): at 64 B on air, rs_8_4_32b 4022 vs frame_q15
+   5141 -> Reed-Solomon 1.28x cheaper, on both builds, since neither uses the FPU.
+5. Energy follows cycles directly, active power being codec-invariant, so every ratio above
+   is also an energy ratio.
+
+STILL OUTSTANDING: Blue Pill M3 must be re-measured with this firmware before the
+encoder-plane table can be published.

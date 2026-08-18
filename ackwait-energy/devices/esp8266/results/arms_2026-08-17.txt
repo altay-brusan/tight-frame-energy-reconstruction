@@ -1,0 +1,272 @@
+ESP8266 ACK-wait arms — 17 Aug 2026 (COMPLETE: all five arms)
+============================================================
+Supersedes results_esp8266_ackwait.txt (14 Aug) for every arm.
+
+Node:      ESP8266 NodeMCU, board 2 of 2. MAC fc:f5:c4:96:80:97.
+           (Board 1's MAC was not recorded before it was swapped out — the same
+           provenance gap as the Blue Pill's UID. MACs are logged from now on.)
+Firmware:  FIXED_ARM build — one arm per binary, selected at COMPILE time.
+Supply:    bench PSU, 5.00 V into Vin. Readings from the PSU's own display.
+Metric:    NODE-LEVEL current, i.e. including the NodeMCU's regulator, CP2102
+           bridge and power LED. That is what joules-per-signal-at-the-node
+           asks for, and the overhead is constant across arms so it cancels in
+           every arm-to-arm difference. But it must be stated: an ESP8266 module
+           in modem-sleep draws 1-2 mA, so most of the ~20 mA floor below is
+           BOARD, not radio. A bare module would sit far lower.
+
+ACCESS POINT — and why it changed
+---------------------------------
+Windows Mobile Hotspot on the measurement PC, SSID "<redacted>", band FORCED
+to 2.4 GHz via the tethering API (it defaults to "Auto").
+
+The 14 Aug phone hotspot could not be used. An Android hotspot forces itself
+onto the same radio channel as its own upstream Wi-Fi connection; with the phone
+joined to eduroam (5 GHz, ch 56) the hotspot came up on 5 GHz ch 56, where an
+ESP8266 -- which has no 5 GHz radio -- cannot see it at all.
+
+That failure cost most of an afternoon because it is INDISTINGUISHABLE, from the
+node's side, from a switched-off AP or a wrong passphrase. What finally settled
+it was scanning from the HOST, whose adapter is 5 GHz-capable:
+
+    netsh wlan show networks mode=bssid
+    -> SSID 2 : <redacted> / Band : 5 GHz / Channel : 56
+
+Use that first, next time. Ruled out along the way, all of it unnecessary work:
+firmware, flash integrity, credential compilation (verified in the .bin), the
+ESP8266 channel-1-11 region restriction (widened to 1-13, no effect), PSU
+current limit, and the board itself (a second ESP8266 behaved identically, and
+a 15-line minimal sketch with none of the experiment code also failed —
+reporting status=1, WL_NO_SSID_AVAIL, the ESP's own verdict that the network
+is not there).
+
+ASSOCIATION IS NOW PROVEN, NOT ASSUMED
+--------------------------------------
+Two independent checks, both added because an unassociated station still draws a
+plausible current that would otherwise be written down as a result:
+
+  1. Firmware retries association indefinitely and only then signals the arm
+     number on the LED. Steady lit = not associated, never measure. N blinks
+     then dark = arm N, associated, running. (An earlier version blinked twice
+     per failed attempt, which collided with arm 2's own two-blink signal —
+     the two states must not share a pattern.)
+  2. The PC is now the AP, so the node is pingable from the host. Every capture
+     is bracketed by a ping. 3/3 replies, RTT 41-259 ms — and that spread is
+     itself the station dozing between beacons.
+
+MEASURED ARMS (node-level, 5.00 V)
+----------------------------------
+arm  state                        current              note
+1    WiFi off                     20 mA                floor
+2    associated idle, PS ON       25.25 mA MEAN        SCOPE. PSU showed 21-23 mA
+                                  (median 23.3, floor   baseline with brief
+                                  21.3, peak 176.5)     excursions to 46 and 78;
+                                                        decayed from ~78 mA as
+                                                        modem-sleep engaged
+3    associated idle, PS OFF      74 mA, FLAT          PSU. No doze at all
+4    send + 500 ms wait, PS ON    40.84 mA MEAN        SCOPE, two runs
+                                  (median 23.3, floor   <- THE ARM CLAIM 1
+                                  21.3, peak ~190)         TURNS ON
+5    send + 500 ms wait, PS OFF   75.26 mA MEAN        SCOPE, two runs.
+                                  (median 75.6, floor   PSU read 77-78.
+                                  73.7, peak ~171)      Flat: no doze at all
+
+ARM 4 — THE MEASUREMENT CLAIM 1 TURNS ON
+----------------------------------------
+Scope capture, 1M points over 20 s, 1 ohm shunt, 1x probe, every gate passed
+(full-span record, no clipping, correct polarity, 111 distinct levels).
+File: scope/arm4_20260817_141753.npz
+
+  MEAN     41.08 mA   = 205.4 mW at 5 V   <- the figure that integrates
+  median   23.27 mA
+  floor    21.33 mA   (p10)
+  peak    195.88 mA   (p99.9) — the TX burst of each publish
+
+THE SHAPE IS THE RESULT. The median and floor sit ON arm 2's 21-23 mA doze
+baseline, so for roughly half the record the radio genuinely is dozing. The mean
+is pulled to 41 mA by the elevated listening periods between wakes and by one TX
+burst per cycle. So the answer is neither of the two regimes the pre-registration
+anticipated:
+
+    NOT A-doze   — waiting is not free; it costs 2x idle
+    NOT A-listen — waiting does not cost full continuous receive (74 mA)
+    PARTIAL LISTEN — the radio dozes between wakes but keeps returning to
+                     listen through the ACK timeout, and transmits once per cycle
+
+THE PAIR — SAME BOARD, SAME RESISTOR, SAME PROBE, SAME PROCEDURE
+---------------------------------------------------------------
+  arm 2  scope/arm2_20260817_143217.npz   25.25 mA   126.3 mW
+  arm 4  scope/arm4_20260817_141753.npz   41.08 mA   205.4 mW
+         scope/arm4_20260817_142544.npz   40.59 mA   202.9 mW
+         -> arm 4 = 40.84 mA mean of two runs, 204.2 mW
+
+  RATIO arm4/arm2 = 1.62x
+  COST OF WAITING = +15.6 mA = +78 mW = ~39 mJ per 500 ms publish-and-wait
+
+A CORRECTION, recorded because the wrong figure was briefly believed: an earlier
+pairing gave 2.05x by comparing this arm 4 against the 13:20 arm-2 capture. Those
+two records STRADDLED A SHUNT CHANGE — the 13:20 one used the resistor called
+"1.5 ohm" (which the PSU cross-check showed was really ~0.93 ohm), while arm 4
+used the ~1 ohm one fitted later. A ratio across two imprecisely-known resistors
+is not shunt-independent, whatever it looks like. 1.62x is the figure measured on
+one resistor and is the one to use.
+
+TWO INTERNAL CHECKS THAT PASSED
+-------------------------------
+1. THE DOZE FLOOR IS IDENTICAL ACROSS ARMS. Median 23.27 mA and floor (p10)
+   21.33 mA in BOTH arm 2 and arm 4, agreeing to the last digit. Same radio,
+   same AP, same sleep state — the arms differ only in how much time they spend
+   ABOVE that floor, which is exactly what the mechanism predicts. Nothing in the
+   analysis forces those numbers to match.
+2. ARM 4 REPEATS. Two independent 20 s records: means 41.08 and 40.59 mA (1.2%
+   apart) with median and floor identical. The p99.9 peak differs by 6%, which is
+   expected — it samples the tail of the TX bursts, the least reproducible part
+   of the waveform and the least important to an integral.
+
+Arm 2 also shows TX bursts (p99.9 = 176 mA). That is correct, not contamination:
+an associated station transmits null-data frames for power-save signalling and
+must acknowledge what it receives. Arm 4 adds one publish per cycle on top.
+
+Arm 2 capture files, in order taken:
+  arm2_20260817_130503  FAILED, 6.9 mV  — clipped (probe declared 1x, was 10x)
+  arm2_20260817_130930  FAILED, 5.8 mV  — pinned at the window edge, same cause
+  arm2_20260817_132022  VALID but on the earlier ~0.93 ohm resistor (20.06 mV)
+  arm2_20260817_134239  FAILED, 0.69 mV — probe not across the shunt
+  arm2_20260817_143217  VALID, THE ONE TO USE — same resistor as arm 4
+The failed records are kept because they are trivially distinguishable from the
+valid ones, which is the gates working rather than clutter.
+
+CROSS-SESSION AGREEMENT ON THE QUANTITY THAT MATTERS
+----------------------------------------------------
+                        14 Aug              17 Aug
+  arm 4                 ~45 mA (by eye)     40.84 mA (two 1M-sample means)
+  arm 2                 28 mA               25.25 mA
+  COST OF WAITING       +17 mA, ~42 mJ      +15.6 mA, ~39 mJ
+
+Different APs, different DTIM, different firmware, one read off a rotating
+display and one from million-sample records — agreeing to 8% on the difference,
+and both firmly nonzero. The mechanism reproduces. (The discarded 2.05x pairing
+had made this agreement look WORSE than it is.)
+
+WHAT THIS MEANS FOR CLAIM 1
+---------------------------
+The cost of waiting is REGIME-DEPENDENT, and only visible where the node could
+otherwise have dozed:
+
+  PS ON   idle 25.25 mA -> waiting 40.84 mA   cost +15.6 mA  (1.62x)
+  PS OFF  idle 74 mA    -> waiting 75.26 mA   cost + 1.3 mA  (1.02x) — i.e. FREE
+
+Arm 5 MEASURED, not assumed: 75.20 and 75.31 mA across two runs, medians and
+floors identical to the last digit, and the PSU independently read 77-78 mA.
+It confirms the prediction rather than surprising us, which is what a control
+should do. With power-save off the radio is already in continuous receive, so
+the ACK timeout adds nothing detectable — and equally, fire-and-forget saves
+nothing there.
+
+A PSU DISPLAY ARTEFACT, worth recording: during arm 5 the PSU briefly showed
+13-14 mA, below even the WiFi-off floor and impossible with the radio in
+continuous receive. A scope capture taken in that state returned 75.31 mA,
+identical to the first run, and the node answered 3/3 pings throughout. The
+reading was spurious. Had the set been taken on the PSU alone it would have
+entered the table as a real number. This is the case for the scope.
+
+So the frame arm's advantage cannot come from the PS-off case, where the radio
+listens continuously whether it waits or not. It comes from the PS-on case: a
+fire-and-forget sender can drop to the 21 mA floor, while an ARQ sender pays
+41 mA through every ACK timeout. That is a stronger and more honest framing than
+a single crossover point, and it is what arms 2-5 jointly establish.
+
+NOT to be trusted in the output: the "wake interval" line. It reported 1.4-6.5 ms
+with an IQR spanning two orders of magnitude. Beacon intervals are ~100 ms, so
+the detector is latching onto intra-burst structure rather than wakes. It needs a
+proper burst/wake separation. Not load-bearing for Claim 1; the DTIM interval
+remains unmeasured.
+
+Arm 2's three levels are the doze cycle: ~22 mA with the radio down between
+beacons, 46 mA partial wake, 78 mA full receive while listening for a beacon.
+
+THE CONTROL PASSED — and it is the premise Claim 1 rests on
+-----------------------------------------------------------
+Arms 2 and 3 differ in ONE stack parameter (WiFi power-save) and behave
+completely differently: 21-23 mA dozing versus 74 mA flat. So both regimes
+exist on the same silicon, selected by software:
+
+    PS off -> A-LISTEN   : radio in continuous RX, ~74 mA
+    PS on  -> DOZE       : radio down between beacons, ~22 mA
+
+This also validates set_powersave() (it demonstrably does something) and
+confirms arm 2's 78 mA excursions are the radio at full receive.
+
+Cross-session: 14 Aug gave arm 1 = 26 mA, arm 3 = 78 mA against 20 mA and 74 mA
+here. Different AP and quieter firmware (no serial), same structure and the same
+78-to-baseline decay in arm 2. The mechanism reproduces; the absolute values are
+not interchangeable between sessions.
+
+WHAT IS STILL MISSING, AND WHY IT MATTERS
+-----------------------------------------
+Arm 4 decides Claim 1. The question is whether WAITING for an ACK costs
+meaningfully more than merely idling, in the doze regime — i.e. arm 4 vs arm 2.
+14 Aug estimated arm 4 at "26-70 mA oscillating, avg ~45 mA" by eye, giving
+~+17 mA over PS-on idle. That estimate is what needs replacing with a real mean.
+
+Note the shunt value CANCELS in the arm4/arm2 ratio, so the crossover question
+does not depend on it. Only absolute mJ figures do.
+
+Arm 5 should track arm 3 closely: with power-save off the radio listens
+continuously whether it is waiting or not. Useful for completeness, not
+load-bearing.
+
+Blocked at the end of this session by a hardware fault: the NodeMCU's CP2102
+bridge stopped enumerating (Windows: "Unknown USB Device (Device Descriptor
+Request Failed)"), so no further arm could be flashed. A cable swap did not fix
+it. Prime suspect is the PSU back-feeding VBUS — on a NodeMCU, Vin and the USB
+connector's VBUS are the same net, and Windows often refuses to enumerate a
+device whose VBUS is externally driven. Disconnect the PSU fully before
+plugging USB.
+
+IF THE BOARD IS CHANGED, RE-RUN ALL FIVE ARMS
+---------------------------------------------
+Arms 1-3 above are board 2. Measuring arm 4 on a different board would be a
+confound: board-to-board variation in module and regulator is a few mA, the same
+order as the differences being read. A mixed-hardware table is not worth the ten
+minutes saved.
+
+SCOPE CAPTURE — still wanted, still not obtained
+------------------------------------------------
+The scope path (Rigol MSO8104, scope_capture.py --arm N) now works end to end
+and produced one valid 1M-point/20 s record, but no usable arm figure. Faults
+found and fixed, recorded here because each cost real time:
+
+  - PROBE ATTENUATION. The script declared 1x while a 10x probe was fitted.
+    That scales the OFFSET as well as the gain, so the acquisition window landed
+    nowhere near the signal — producing a fully clipped record that looked like
+    a wiring fault. Now an explicit --probe argument.
+  - 16-BIT TRANSFER WEDGES THE INSTRUMENT. :WAV:FORM WORD hangs every
+    :WAV:DATA? under pyvisa-py and leaves the USBTMC endpoint unresponsive until
+    the USB cable is replugged. Reproduced at 10M and 1M depth. Use BYTE.
+  - HIGH-RES ACQUISITION crashed the scope during a deep read, and delivered
+    nothing anyway: its extra bits only survive a WORD transfer, and the
+    measured step with HRES on was 2.578 mA/code, i.e. plain 8-bit. Abandoned.
+  - THE SCOPE CAN LIE ABOUT MEMORY DEPTH. It accepted :ACQ:MDEP 1M, reported 1M
+    when queried, and returned exactly 100k points -- one tenth of the window --
+    at every timebase. No command sequence recovered it; a bare sequence that
+    had worked minutes earlier failed identically. *RST restored full depth
+    immediately. The reset is now unconditional, and the record is verified on
+    npts*dt because :ACQ:MDEP? agrees with the request regardless.
+
+Resolution was never the limiting factor: quantisation contributes
+LSB/sqrt(12N) ~ 0.0008 mA to a mean over 10^6 samples. BIAS is the enemy, which
+is why the clipping detector and the span gate are the checks worth having.
+
+Last capture attempt read ~0 V with median exactly 0 and spikes to 17 mA —
+channel config verified correct (DC, 1x, 50 mV/div, -0.15 V offset, not
+inverted), so the probe is no longer across the shunt. Not chased further; the
+PSU route was the better use of remaining time.
+
+CROSS-INSTRUMENT CHECK, worth keeping
+-------------------------------------
+The shunt value is the one quantity in the scope chain that no gate can verify,
+because any value yields a plausible current. It was caught only because the PSU
+provided an independent reference: with the shunt declared as 1.5 ohm the scope
+read 13.37 mA against the PSU's 20-23 mA — a ratio of 1.53, i.e. exactly the
+declared value, which is what a 1.0 ohm resistor would produce. Always
+cross-check the scope's mean against the PSU display.

@@ -1,0 +1,198 @@
+Blue Pill (STM32F103C8, Cortex-M3) encoder-plane ENERGY — barrier build
+=======================================================================
+Date:        17 Aug 2026 (second run; first run same day, superseded)
+Supersedes:  results_bluepill_runB_energy.txt (14 Aug) — VOID
+Firmware:    barrier-2026-08-17, FIXED_PHASE with quiet_peripherals()
+Cycles from: cycles_2026-08-17.txt (two boards, identical to the digit)
+Analysis:    ../../../analysis/staircase_energy.py
+
+WHY 14 AUG WAS VOID
+-------------------
+Valid power readings multiplied by cycle counts from the checksum build. Phase
+6 (the equal-bytes control) did not exist yet either.
+
+WHY THE FIRST RUN TODAY WAS ALSO DISCARDED
+------------------------------------------
+The F407 Discovery's SWD 3.3 V line was still attached while the bench PSU also
+fed the 3V3 rail. Two supplies on one node share the load in a ratio set by
+their relative output voltages and impedances, so the PSU's readout showed only
+its own share. The operator caught this after the run.
+
+RIG — AND WHY THERE IS NO SHUNT
+-------------------------------
+The Blue Pill has no IDD jumper: unlike the Nucleo's JP3 there is nowhere to
+break the MCU rail. Inserting a shunt by hand forces the board onto USB for
+serial, which puts a SECOND supply on the rail that bypasses the shunt and also
+back-feeds the regulator's output. Both problems were removed instead:
+
+  1. FIXED_PHASE mode selects the codec at COMPILE time, so nothing needs to be
+     read back over serial and USB can stay unplugged.
+  2. The bench PSU's own current readout replaces the shunt: one supply, no
+     rail sag, and V is a clean 3.3 V rather than 2.93 V.
+
+  PSU 3V3 -> Blue Pill 3V3      the ONLY supply
+  PSU GND -> Blue Pill GND
+  Discovery: SWCLK, SWDIO, GND  (3.3 V deliberately NOT connected)
+  USB: disconnected
+
+The Discovery contributes nothing: VDD_TARGET on its SWD header is a sense
+input, not a supply — which is precisely why the Blue Pill was unreachable in
+earlier sessions until its own USB was plugged in.
+
+FIRMWARE QUIESCING (new this run)
+---------------------------------
+FIXED_PHASE mode now measures as close to CPU-only as a board without an IDD
+jumper allows. It disables serial entirely (no UART, no USB CDC), puts every
+GPIO except SWD into analog mode (lowest-power pin state; this also kills the
+USB D+ pull-up path since PA12 no longer sinks), turns off the USB peripheral
+clock, and suspends SysTick so no 1 kHz interrupt fires during the plateau.
+
+Deliberately untouched: SWD, and the clock tree and flash latency. The latter
+two set instruction timing, and this energy figure multiplies cycle counts
+taken under the stock configuration — changing them would silently invalidate
+the multiplication. For the same reason USBCON was left IN the build and the
+USB clock disabled at runtime instead: dropping the flag risks the Arduino core
+configuring the clock tree differently.
+
+Board topology confirmed against the schematic by the operator: the external
+3V3 feeds the MCU directly and only one LED is lit. So the parasitic load is
+LED + MCU quiescent, nothing else.
+
+MEASURED CURRENT (whole board, 3.3 V, 72 MHz)
+---------------------------------------------
+phase            run 2 (clean)   run 1 (2 supplies)   over idle
+1 idle              26 mA              26 mA             —
+2 frame_f32         28 mA              28 mA            +2
+3 frame_q15         29 mA              27 mA            +3
+4 rs_8_4            30 mA              29 mA            +4
+5 repeat            35 mA              33 mA            +9
+6 rs_8_4_32b        30 mA              28 mA            +4
+
+UNCERTAINTY: +/-1 to 2 mA, established BY MEASUREMENT rather than assumed from
+the 1 mA display step. Across the two runs idle and frame_f32 held exactly,
+while frame_q15 moved 27 -> 29 with both readings reported steady. That shift
+is unexplained and is recorded as unexplained.
+
+Consequence, stated plainly: gaps below ~3 mA are NOT resolved on this rig, so
+the frame_f32 / frame_q15 / rs_8_4 orderings BY CURRENT carry no weight. The
+repeat step (+9 mA) is far outside the uncertainty and is real.
+
+This costs the study little, because energy on this board is dominated by
+CYCLES, not current: frame_f32 is 84719 cycles against rs_8_4's 12139. Every
+ratio below survives treating all the middle currents as one flat value.
+
+Note that disabling USB, SysTick and the GPIOs changed idle not at all (26 mA
+both runs). Those peripherals together were drawing under 1 mA. The quiescing
+is still correct practice, but it was not where the current was going.
+
+WHAT IS BEING MEASURED — and why it turned out comparable after all
+------------------------------------------------------------------
+This is nominally WHOLE-BOARD current (there is no IDD jumper to isolate the
+MCU), while the WB55 figures are MCU-only via JP3. That asymmetry was initially
+recorded here as making absolute energies NON-comparable across the two devices.
+
+The NRST measurements below overturned that, in both directions: the Blue Pill's
+non-MCU load is below instrument resolution, and the WB55's JP3 was shown to
+carry core current. So both columns measure MCU supply energy and the comparison
+stands. The earlier caution in this file was wrong and is corrected, not hedged.
+
+Within-device ratios were never in doubt: any constant offset cancels in a
+difference or a ratio.
+
+MEASURED, and it turns out not to matter: with NRST held low (CPU stopped,
+everything else as-is) the PSU reads 0 mA — i.e. the whole parasitic load is
+BELOW the 1 mA display resolution, and far below the +/-1-2 mA uncertainty
+already carried on these readings.
+
+So there is no LED term worth subtracting: the whole-board figures ARE MCU
+current to within the measurement's own uncertainty. The likely reason it is so
+small is that on many Blue Pill builds the power LED hangs off the USB 5 V input
+AHEAD of the regulator; with USB unplugged and VCC3_3V fed directly, that LED is
+not lit at all. (If it is on the 3.3 V rail, a 4.7k series resistor puts it near
+0.3 mA, which also displays as zero.)
+
+Operator confirmed against the schematic that VCC3_3V feeds the MCU supply pins
+plus one LED, with only the BOOT jumper pull-downs (100k, tens of microamps) and
+the USB D+ pull-up besides — and the latter draws nothing now that PA12 sits in
+analog mode.
+  https://stm32-base.org/assets/pdf/boards/original-schematic-STM32F103C8T6-Blue_Pill.pdf
+
+CONSEQUENCE: cross-device comparison with the WB55 IS legitimate, because the
+WB55's JP3 was separately shown to carry core current (0.689 mA running ->
+0.142 mA in reset, a 79% drop). Both columns measure MCU supply energy.
+Run `py -3 analysis/staircase_energy.py --cross`. Three codecs agree on a
+platform factor of 29.3-30.0x (2.5% spread); frame_q15 (37.6x) and repeat
+(34.2x) sit outside it and are the two readings already known to be weak.
+
+ENERGY PER ENCODE, E = P x (cycles / 72 MHz)
+--------------------------------------------
+codec         cycles    t (us)    P (mW)      E (uJ)
+frame_f32      84719   1176.65    92.400    108.7227
+frame_q15      10285    142.85    95.700     13.6705
+rs_8_4         12139    168.60    99.000     16.6911
+repeat           630      8.75   115.500      1.0106
+rs_8_4_32b      5985     83.12    99.000      8.2294
+
+THE POWER/ENERGY INVERSION — worth stating in the manuscript
+------------------------------------------------------------
+`repeat` draws the MOST current of any phase (115.5 mW, +9 mA over idle) and
+costs the LEAST energy (1.01 uJ), because it finishes in 630 cycles. Ranking
+codecs by current inverts the ranking that matters.
+
+Leading explanation, still a hypothesis: `repeat` is a tight load/store loop
+running at full bus bandwidth, which is the peak switching-activity condition,
+whereas the arithmetic codecs stall on dependencies. This was briefly dismissed
+when the two-supply fault was found and a simpler cause looked available; the
+corrected rig removed that cause and the effect grew from +7 to +9 mA, so it
+stands. Testable by rebuilding the checksum firmware and re-reading phase 5.
+
+RANKINGS (within device)
+------------------------
+frame_f32 vs rs_8_4                  6.51x DEARER
+frame_q15 vs rs_8_4                  1.22x cheaper
+frame_f32 vs rs_8_4_32b (=bytes)    13.21x dearer
+frame_q15 vs rs_8_4_32b (=bytes)     1.66x dearer
+
+CROSS-PLATFORM VALIDATION — the strongest thing in this file
+------------------------------------------------------------
+The M3 has no FPU. The WB55 soft-float build has one it is forbidden to use.
+Physically different cores, different clocks (72 vs 32 MHz), different
+instruments (whole-board PSU vs MCU-only shunt), different board designs — but
+the same arithmetic situation, so they should agree on the RATIO:
+
+                                   M3 @ 72 MHz   WB55 soft @ 32 MHz   spread
+frame_f32 vs rs_8_4                   6.51x            6.62x           1.7%
+frame_f32 vs rs_8_4_32b (=bytes)     13.21x           13.10x           0.8%
+
+Correcting the rig TIGHTENED this agreement: the equal-bytes row was 8.1% apart
+on the two-supply run and is 0.8% apart now. That improvement is independent
+evidence that the corrected measurement is the better one — it was not a target
+of the correction, and no parameter was tuned to achieve it.
+
+CLAIM 2 — WHAT THIS SUPPORTS
+----------------------------
+The FPU inversion, which is comparator-independent:
+  frame_f32 vs rs_8_4 is 1.64x CHEAPER with hardware float (WB55 A1)
+                     and 6.5-6.6x DEARER without it (M3 and WB55 A2)
+  A ~10.7x swing in the ranking, from the float ABI alone.
+
+What this does NOT support: "the frame encoder is cheaper than Reed-Solomon."
+At EQUAL BYTES the frame loses on every platform measured — 1.21x on the M4F
+with an FPU, 13.21x on the M3. The equal-bytes control the referee asked for
+reverses the headline, and the manuscript must name the byte budget whenever it
+states a ranking.
+
+SCALE CAVEAT
+------------
+Idle is 85.8 mW; the largest codec-induced difference is 30 mW. Unlike the
+WB55, codec choice IS visible here — but the F103 is also far less efficient
+per MHz overall, so a designer choosing this part has already paid more than
+any codec decision can recover.
+
+OPEN ITEMS
+----------
+- LED share not yet measured (NRST method above). Affects absolute values only.
+- Board 1's chip UID was never recorded, so the two-board agreement in
+  cycles_2026-08-17.txt cannot retroactively be proven to be different silicon.
+  Board 2 UID: 066B0033 36375930 43052836. UIDs logged from now on.
+- The frame_q15 shift between runs (27 -> 29) is unexplained.

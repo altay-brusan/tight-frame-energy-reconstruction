@@ -1,0 +1,41 @@
+Blue Pill STM32F103C8 (Cortex-M3, 72 MHz, no FPU) — barrier-guarded firmware
+Measured 17 Aug 2026. Flashed through the F407 Discovery ST-Link; printed over
+the board's own USB CDC (COM9). Supersedes the 14 Aug figures entirely.
+
+codec        cycles/call   us/call   ops   cycles/op
+frame_f32         84719   1176.65    512      165.47
+frame_q15         10285    142.85    512       20.09
+rs_8_4            12139    168.60    256       47.42
+repeat              630      8.75    128        4.92
+rs_8_4_32b         5985     83.12    128       46.76
+
+Sanity: every count >> 50, so nothing was optimised away.
+Note: the M3 has no floating-point unit, so the cross-ABI control does not apply
+here; it applies to the WB55 pair, where it passes.
+
+14 Aug figures for comparison, NOT to be used: frame_f32 85027, frame_q15 9492,
+rs_8_4 7217, repeat 1096. Those came from a session in which the two WB55 builds
+had drifted apart in source and the dead-code guard was a checksum; rs_8_4 in
+particular is 68 percent adrift from today's value.
+
+=== SECOND BOARD, SAME DAY ===
+A second Blue Pill was flashed from the same firmware and measured the same way
+(USB CDC readout, identical procedure, to keep the comparison free of the
+readout-method confound that voided an earlier round).
+
+Result: IDENTICAL on every codec, to the digit —
+frame_f32 84719, frame_q15 10285, rs_8_4 12139, repeat 630, rs_8_4_32b 5985.
+
+This is the expected outcome rather than a surprise. Cycle counts are
+deterministic for one binary on one core at one clock: the F103 has no cache and
+no frequency scaling, so there is no mechanism by which two parts of the same
+device could differ. The agreement therefore says the measurement is a property
+of the PART, not of an individual board, and it doubles as a check that the
+procedure is repeatable across a full disconnect, rewire and reflash.
+
+Provenance: the second board's 96-bit unique device ID, read from 0x1FFFF7E8, is
+  066B0033 36375930 43052836
+The first board's UID was NOT recorded, so these two runs cannot be proven to
+come from different silicon after the fact. PROTOCOL FIX: read and log the UID
+with every board measurement from now on. It costs one command:
+  STM32_Programmer_CLI -c port=SWD sn=<probe> mode=UR -r32 0x1FFFF7E8 0x0C

@@ -1,0 +1,124 @@
+{
+  "generated_utc": "2026-08-18T16:24:41+00:00",
+  "generator": "frame_table_gen.py",
+  "numpy_version": "2.4.2",
+  "kind": "eqnorm",
+  "seed": 20260810,
+  "m": 64,
+  "n": 32,
+  "R": 2.0,
+  "P": 8,
+  "c": 8,
+  "map_mode": "stride",
+  "frame_bound_convention": "A^T A = (m/n) I_n",
+  "tightness_residual": 1.5619166015711845e-07,
+  "row_norm_min": 0.9999999829295521,
+  "row_norm_max": 1.000000020383526,
+  "packet_erasure": {
+    "by_s": {
+      "4": {
+        "cond": 778.1443623587367,
+        "eta": 9471.680595024232,
+        "pattern": [
+          0,
+          2,
+          4,
+          5
+        ],
+        "n_patterns": 70,
+        "n_singular": 0
+      },
+      "5": {
+        "cond": 17.423660353656388,
+        "eta": 7.766620855356767,
+        "pattern": [
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "n_patterns": 56,
+        "n_singular": 0
+      },
+      "6": {
+        "cond": 5.063525252190075,
+        "eta": 1.8701094758087755,
+        "pattern": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          6
+        ],
+        "n_patterns": 28,
+        "n_singular": 0
+      },
+      "7": {
+        "cond": 2.3178949710358294,
+        "eta": 1.17752589073097,
+        "pattern": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          7
+        ],
+        "n_patterns": 8,
+        "n_singular": 0
+      },
+      "8": {
+        "cond": 1.0000000522078252,
+        "eta": 0.9999999976654177,
+        "pattern": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "n_patterns": 1,
+        "n_singular": 0
+      }
+    },
+    "cond": 778.1443623587367,
+    "eta": 9471.680595024232,
+    "pattern": [
+      0,
+      2,
+      4,
+      5
+    ],
+    "s_pkts": 4,
+    "n_patterns_checked": 163,
+    "n_singular": 0,
+    "min_surviving_packets": 4,
+    "usable_surviving_packets": 5,
+    "cond_at_s_min": 778.1443623587367,
+    "cond_at_s_usable": 17.423660353656388,
+    "n_singular_at_s_min": 0
+  },
+  "random_subsets": {
+    "worst_cond": Infinity,
+    "median_cond": 54.019157438779665,
+    "p90_cond": 289.80453979673945,
+    "p99_cond": 2787.488083873421,
+    "frac_cond_gt_1e3": 0.02975,
+    "n_singular": 1,
+    "n_subsets_checked": 20000,
+    "exhaustive": false,
+    "total_subsets": 1832624140942590534
+  },
+  "q15_one": 32768,
+  "q15_max_rel_err": 2.468929820187648e-05,
+  "sha256_f32": "1f0d45d12b826598d9bc68358d31550212934a00195c5d3a563d9866a571b06b",
+  "sha256_q15": "6d01eb39b101fa2040b773fc15f1a8d5f7229273415c459e56efde6091570974",
+  "flash_bytes_f32": 8192,
+  "flash_bytes_q15": 4096
+}

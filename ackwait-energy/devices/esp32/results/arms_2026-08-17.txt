@@ -1,0 +1,162 @@
+ESP32 ACK-wait arms — 17 Aug 2026 (COMPLETE: all five arms)
+===========================================================
+The SECOND SoC leg (reviewer Q4). Compare with ../../esp8266/results/.
+
+Node:      ESP32-D0WD-V3 rev 3.1 devkit. MAC 30:76:f5:a6:dc:40.
+           board = esp32dev (correct for this part; no pin-map changes needed).
+Firmware:  the SAME source as the ESP8266 leg, FIXED_ARM build — one arm per
+           binary, selected at COMPILE time. Only #if-bracketed platform
+           differences vary, each justified in a comment where it appears.
+Supply:    bench PSU, 5.00 V into VIN, current limit >= 1 A (ESP32 WiFi bursts
+           reach 500 mA, roughly double the ESP8266's).
+Shunt:     1 ohm in the ground return, 1x probe, scope CH1 across it.
+           Capture window widened via --imax 0.8 so the larger bursts cannot
+           clip; that costs vertical resolution (7.7 mA/code) which is
+           irrelevant to a mean over 10^6 samples.
+AP:        Windows Mobile Hotspot "<redacted>", band forced to 2.4 GHz —
+           the same AP as the ESP8266 leg, so the two are comparable.
+
+WHY THIS LEG MATTERS — it is not merely "another radio"
+------------------------------------------------------
+The two chips implement the ACK wait in fundamentally different ways:
+
+  ESP8266  no BSD socket layer exists (LWIP_SOCKET=0, no RTOS task to block),
+           so the wait is WiFiUDP send + delay(500), which yields to the WiFi
+           task and permits modem sleep.
+  ESP32    a real blocking recvfrom() with SO_RCVTIMEO = 500 ms. The FreeRTOS
+           task genuinely suspends and the CPU leaves the bus.
+
+So this leg tests whether the ESP8266's measured cost of waiting is a property
+of the RADIO or an artefact of that platform's yielding delay. If the latter,
+the ESP32 should doze through a blocking socket wait and show ~1x.
+
+MEASURED ARMS (node-level, 5.00 V)
+----------------------------------
+arm  state                        current                  source
+1    WiFi off                     50 mA, flat              PSU
+2    associated idle, PS ON       51.55 mA MEAN            SCOPE
+                                  (median 46.2, floor       PSU read 51-55 with
+                                  46.2, peak 215.4)         brief 58-60
+3    associated idle, PS OFF      127.92 mA MEAN           SCOPE
+                                  (median 130.8, floor      PSU read 128-129.
+                                  123.1, peak 153.9)        Nearly FLAT: only a
+                                                            31 mA swing
+4    send + 500 ms wait, PS ON    76.14 mA MEAN            SCOPE, two runs
+                                  (median 53.9, floor       75.93 and 76.35,
+                                  46.2, peak 238.5)         0.6% apart. PSU
+                                                            oscillated 50<->100
+5    send + 500 ms wait, PS OFF   128.83 mA MEAN           SCOPE
+                                  (median 130.8, floor      PSU read 129-161
+                                  123.1, peak 230.8)        (it keeps catching
+                                                            the TX bursts)
+
+Files: scope/arm2_20260817_151130.npz
+       scope/arm3_20260817_152531.npz
+       scope/arm5_20260817_152918.npz
+       scope/arm4_20260817_151750.npz  (75.93 mA)
+       scope/arm4_20260817_151959.npz  (76.35 mA)
+
+ARM 4 REPEATS: two independent 20 s records, means 0.6% apart, with median,
+floor AND p99.9 peak identical to the last digit. The waveform is highly
+reproducible despite swinging over 192 mA.
+
+THE RESULT — THE COST OF WAITING IS A RADIO PROPERTY, NOT A STACK ARTEFACT
+-------------------------------------------------------------------------
+                              ESP8266        ESP32
+  idle, PS on   (arm 2)       25.25 mA       51.55 mA
+  waiting, PS on (arm 4)      40.84 mA       76.14 mA
+  cost of waiting             +15.6 mA       +24.6 mA
+  RATIO                       1.62x          1.48x
+
+BOTH REGIMES, BOTH PLATFORMS:
+
+                     ESP8266                    ESP32
+  PS ON   idle->wait 25.25 -> 40.84 mA  1.62x   51.55 -> 76.14 mA   1.48x
+  PS OFF  idle->wait 74.00 -> 75.26 mA  1.02x  127.92 -> 128.83 mA  1.01x
+
+The PS-off rows are the control and they pass on both chips: waiting costs
+NOTHING when the radio never dozes (+1.3 and +0.9 mA, i.e. within run-to-run
+variation). So the cost of waiting is not the wait itself — it is the doze
+opportunity the wait destroys.
+
+Despite completely different wait mechanisms, both platforms pay roughly 1.5x
+for waiting in the PS-on regime. The ESP32 did NOT doze through its blocking socket wait. So the
+cost arises from the radio having to keep returning to the beacon schedule,
+not from how the application blocks — which makes this a cross-SoC finding
+rather than a single-chip curiosity, and answers reviewer Q4 directly.
+
+Absolute increments differ (+15.6 vs +24.4 mA) because the platforms differ in
+floor and in radio duty; the RATIOS agree to within 10%.
+
+Do NOT compare the two boards' absolute currents. The ESP32's 50 mA floor
+against the ESP8266's 20 mA is two cores at up to 240 MHz plus a less frugal
+devkit regulator, not a radio difference. Only within-board ratios transfer.
+
+A RESULT WORTH PUTTING IN THE PAPER
+-----------------------------------
+Arm 4 (76.14 mA, waiting WITH power-save) is CHEAPER than arm 3 (127.92 mA,
+merely idling WITHOUT it). On this platform, enabling power-save saves more than
+avoiding ARQ does. A deployment that disables power-save for latency reasons has
+already spent more than the frame arm could ever recover.
+
+INTERNAL CHECKS THAT PASSED
+---------------------------
+The doze floor is IDENTICAL across arms 2 and 4: 46.16 mA in both, to the last
+digit. The same holds for the PS-off pair: arms 3 and 5 share median 130.79 mA
+and floor 123.10 mA exactly. Same radio, same AP, same sleep state — the arms differ only in how much
+time they spend above that floor. The ESP8266 leg showed the same signature at
+21.33 mA. Nothing in the analysis forces this agreement.
+
+DTIM INTERVAL — MEASURED, from arm 2
+------------------------------------
+  arm 2 wake interval: 306.8 ms median, IQR 301-307, n = 71 wakes
+
+A tight IQR across 71 wakes, so this is a genuine periodic pattern. It
+decomposes exactly as 802.11 predicts:
+
+  306.8 / 3 = 102.3 ms  ~=  the standard 102.4 ms beacon interval (100 TU)
+  => beacon interval 102.4 ms, DTIM period 3
+
+This is the AP parameter the ESP8266 results file has owed since 14 Aug: it sets
+the doze schedule that arm 4 is entirely about, and it must be reported with any
+ACK-wait measurement. It is now measured rather than assumed.
+
+ONLY ARM 2 GIVES A MEANINGFUL WAKE INTERVAL. On the FLAT arms (3 and 5) the
+detection threshold falls inside the noise band, so it reports thousands of
+spurious crossings at ~1-2 ms. On arm 4 the publish-and-wait cycle imposes a
+second periodicity. Arm 2 is pure idle: nothing but beacons.
+
+QUOTE DTIM FROM ARM 2, NOT ARM 4. Arm 4 reports 196 ms with a wide IQR
+(114-298) because its publish-and-wait cycle imposes a second periodicity that
+interferes with the beacon rhythm. Arm 2 is pure idle: nothing but beacons.
+
+The ESP8266 captures gave 2-6 ms, which is nonsense against a ~100 ms beacon
+interval — its wake bursts have enough internal structure that the threshold
+detector fired several times per wake. Now that the true period is known, the
+detector can be re-run offline on the saved ESP8266 .npz files with proper burst
+grouping. No bench time required.
+
+THE PSU DISPLAY CANNOT BE TRUSTED ON A BURSTY ARM
+------------------------------------------------
+Twice today the PSU showed a value that no capture supports: 13-14 mA during
+ESP8266 arm 5 (below even its WiFi-off floor) and 118 mA during ESP32 arm 4.
+Both times an immediate scope capture returned a figure identical to the
+previous run, so neither was a real state change.
+
+The reason is simple: on arms 4 and 5 the current swings between 46 and 238 mA,
+and the display reports whatever its sampling window happened to catch. Rule
+adopted:
+
+  arms 1 and 3 (flat)   -> PSU display is adequate
+  arms 2, 4, 5 (bursty) -> SCOPE REQUIRED; the PSU is a sanity check only,
+                           and a single anomalous reading is not evidence
+
+Had this set been taken on the PSU alone, both artefacts would have entered the
+table as real numbers.
+
+OUTSTANDING
+-----------
+- Arm 1 is PSU-only (50 mA, flat); a scope capture would make the floor
+  consistent with the other four. Cosmetic — it is the one arm with no radio.
+- The wake-interval detector needs proper burst grouping before it can be run
+  on the ESP8266 records. Offline work; all .npz files are saved.
