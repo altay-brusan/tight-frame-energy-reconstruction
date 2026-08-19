@@ -88,11 +88,11 @@ regimes, not one -- which is the point of having recorded it.
 
 The only code in this repository that encodes a block **and** transmits the
 coefficients. Rescued on 19 Aug 2026 from the project's second-generation
-testbed when that archive was deleted, because `PLAN.md` names it as an asset
+testbed when that archive was deleted, because `protocol.md` names it as an asset
 and nothing else does what it does. Not measured, not maintained, and wrong in
 three specific ways that its own README sets out.
 
-## `PLAN.md`
+## `protocol.md`
 
 The protocol: what is measured, the topology, the design constraints that each
 trace back to a falsified assumption, and the falsification criterion fixed
@@ -121,7 +121,7 @@ Those carry the only dependencies the published results do not need,
 
 ## Before it can run
 
-`PLAN.md` lists the gating items. The one that matters most is already settled:
+`protocol.md` lists the gating items. The one that matters most is already settled:
 Experiment 2 answered whether the radio stays powered through an acknowledgement
 wait, and the answer — that it depends entirely on the power-save mode — is why
 paper 2 must carry that mode as an explicit factor rather than a footnote.

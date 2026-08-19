@@ -1,7 +1,7 @@
 # `esp32-udp-sender/` — the only code that puts frame coefficients on a radio
 
 Rescued from the project's second-generation testbed on 19 Aug 2026, when that
-archive was deleted. It is here because `../PLAN.md` names it as an existing
+archive was deleted. It is here because `../protocol.md` names it as an existing
 asset, and because nothing else in this repository does what it does.
 
 > **Not measured, not maintained, not part of the published paper.** Written
@@ -33,7 +33,7 @@ Paper 2 needs that combination, which is why 114 lines survived the archive.
 | `frame_tx_esp32/frame_tx_esp32.ino` | the sender |
 | `frame_tx_esp32/frame_data.h` | the frame matrix baked into flash — the ESP32 cannot reproduce numpy's RNG, so the table is generated on the host and compiled in |
 | `export_frame_header.py` | generates that header (`--n 16 --redundancy 2 --seed 1234`; 2 KB of flash for 16 to 32) |
-| `README_original.md` | the testbed's own instructions, unedited |
+| `testbed_instructions.md` | the testbed's own instructions, unedited |
 
 ## Before reusing it, read this
 
@@ -51,6 +51,6 @@ the measured paper paid for:
    that instead, or the node and the gateway will disagree about the frame.
 3. **Raw UDP, not MQTT.** Deliberate in the testbed — TCP retransmits and hides
    the effect being measured — but paper 2's arms are defined over MQTT-SN and
-   MQTT QoS 0. The transport has to match the arm definitions in `../PLAN.md`.
+   MQTT QoS 0. The transport has to match the arm definitions in `../protocol.md`.
 
 Nothing here has been compiled or run since 13 August 2026.

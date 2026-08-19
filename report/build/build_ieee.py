@@ -62,7 +62,7 @@ if not PAPER.is_dir():
         "of the measurement artifact. Set TIGHT_FRAME_PAPER to your paper tree."
         % PAPER
     )
-TPL = PAPER / 'ieee-template' / 'trans_jour_ieee_canada.docx'
+TPL = PAPER / 'ieee' / 'template' / 'trans_jour_ieee_canada.docx'
 RUNNING_HEAD = 'IEEE Sensors Journal'
 # pandoc from PATH, with the env var as an override for a non-standard install.
 PANDOC = os.environ.get('PANDOC') or shutil.which('pandoc') or 'pandoc'
@@ -1396,5 +1396,5 @@ if __name__ == '__main__':
               do_verify)
         print()
 
-    if 'supplement_v8.md' not in named:
-        build('supplement_v8.md', 'supplement_v8.docx', True, do_verify)
+    if 'supplement.md' not in named:
+        build('supplement.md', 'supplement.docx', True, do_verify)

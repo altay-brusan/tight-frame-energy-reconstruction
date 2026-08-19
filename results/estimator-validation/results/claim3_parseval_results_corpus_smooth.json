@@ -14,7 +14,7 @@
   "source": "corpus",
   "family": "smooth",
   "tag": "corpus_smooth",
-  "generator": "code/library/host/corpora.make_corpus",
+  "generator": "library/host/corpora.make_corpus",
   "corpus_seed": 20260810,
   "unit_rms": true,
   "pool": {
