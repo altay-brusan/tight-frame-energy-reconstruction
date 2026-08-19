@@ -84,7 +84,7 @@ Outputs
     results/claim3_parseval_results_<source>_<family>.json (every other mode)
   * <artifact root>/report/figures-out/parseval_validation.png    (gaussian mode only)
   The JSONs are read, never recomputed, by make_family_figure.py (this folder)
-  and by ../../report/figures/make_v8_figures.py.
+  and by ../../report/figures/make_frame_figures.py.
 
 Invocation (Python is `py -3` on this machine; `python` is not on PATH)
       py -3 claim3_parseval_validation.py                       (gaussian)
@@ -130,6 +130,7 @@ silently.  If you change one, re-run gaussian and diff the JSON before committin
 import argparse
 import json
 import math
+import os
 import pathlib
 import sys
 from itertools import combinations
@@ -610,7 +611,7 @@ RESULTS.mkdir(exist_ok=True)
 if args.out:
     jp = pathlib.Path(args.out)
 elif args.signals == "gaussian":
-    # The file ../figures/make_v8_figures.py reads.  Re-running gaussian must
+    # The file ../figures/make_frame_figures.py reads.  Re-running gaussian must
     # leave it byte-identical -- see the REPRODUCIBILITY CONTRACT at the top.
     jp = RESULTS / "claim3_parseval_results.json"
 else:
@@ -695,14 +696,14 @@ ax2.set_title("(b)  alarm on $\\|x\\|^2>\\theta$ decided from $\\hat{E}$ alone,\
               "$\\theta$ at the median epoch power", fontsize=9.5, loc="left", pad=8)
 
 fig.tight_layout()
-# The figure lands in the paper tree, not here: paper/build_v8.py assembles the
+# The figure lands in the paper tree, not here: paper/build_ieee.py assembles the
 # manuscript from paper/v4_figures/ and paper/v8_figures/, so every figure-
 # rendering script in report/figures/ writes into those two directories.
 # The author's tree keeps the figures next to the manuscript; a standalone
 # checkout has no manuscript, so it writes inside itself instead of walking
-# up out of the repository. build_v8.py is the marker for the author layout.
-_MS = REPO / "paper"
-_OUTDIR = _MS / "v4_figures" if (_MS / "build_v8.py").exists() else CODE / "report" / "figures-out"
+# up out of the repository. build_ieee.py is the marker for the author layout.
+_MS = pathlib.Path(os.environ.get("TIGHT_FRAME_PAPER") or REPO / "paper")
+_OUTDIR = _MS / "v4_figures" if _MS.is_dir() else CODE / "report" / "figures-out"
 _OUTDIR.mkdir(parents=True, exist_ok=True)
 figpath = _OUTDIR / "parseval_validation.png"
 figpath.parent.mkdir(parents=True, exist_ok=True)

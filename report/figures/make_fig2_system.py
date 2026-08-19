@@ -9,9 +9,10 @@ Artifact component: report/figures/.
 Input:   none -- this is a hand-laid diagram, no data is read.  It is the one
          figure script that computes nothing; the labels are prose about the
          system, and the numbers they quote are stated in the manuscript.
-Output:  <artifact root>/report/figures-out/F2_system.png  (Fig. 2; report/build/build_v8.py FIGMAP)
+Output:  <artifact root>/report/figures-out/F2_system.png  (Fig. 2; report/build/build_ieee.py FIGMAP)
 Invoke:  py -3 make_fig2_system.py     (needs matplotlib only)
 """
+import os
 import pathlib
 
 import matplotlib
@@ -109,8 +110,9 @@ def _artifact_root(start):
     raise SystemExit("cannot find the artifact root above " + str(start))
 
 ROOT = _artifact_root(pathlib.Path(__file__).resolve().parent)
-_MS = ROOT.parent / "paper"
-_OUTDIR = _MS / "v4_figures" if (_MS / "build_v8.py").exists() else ROOT / "report" / "figures-out"
+_MS = pathlib.Path(os.environ.get("TIGHT_FRAME_PAPER")
+                   or ROOT.parent / "paper")
+_OUTDIR = _MS / "v4_figures" if _MS.is_dir() else ROOT / "report" / "figures-out"
 _OUTDIR.mkdir(parents=True, exist_ok=True)
 out = _OUTDIR / "F2_system.png"
 out.parent.mkdir(parents=True, exist_ok=True)

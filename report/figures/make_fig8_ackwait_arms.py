@@ -16,6 +16,7 @@ Input:   ../../results/ackwait-energy/devices/esp8266/results/arms_2026-08-17.tx
 Output:  <artifact root>/report/figures-out/F8_ackwait_arms.png   (where FIGMAP looks)
 Invoke:  py -3 make_fig8_ackwait_arms.py
 """
+import os
 import pathlib
 import re
 import sys
@@ -40,8 +41,8 @@ def _artifact_root(start):
 HERE = pathlib.Path(__file__).resolve().parent
 CODE = _artifact_root(HERE)          # the artifact root
 REPO = CODE.parent                   # the author tree above it, if any
-_MS = REPO / "paper"
-OUT = _MS / "v4_figures" if (_MS / "build_v8.py").exists() else CODE / "report" / "figures-out"
+_MS = pathlib.Path(os.environ.get("TIGHT_FRAME_PAPER") or REPO / "paper")
+OUT = _MS / "v4_figures" if _MS.is_dir() else CODE / "report" / "figures-out"
 OUT.mkdir(parents=True, exist_ok=True)
 
 SOURCES = [

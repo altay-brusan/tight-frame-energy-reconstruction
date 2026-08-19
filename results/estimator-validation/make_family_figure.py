@@ -10,7 +10,7 @@ whole of the family effect.
 
 Every number is read from claim3_parseval_results*.json; nothing is recomputed.
 
-Palette: the v8 figure palette (make_v8_figures.py) with amber #b26000 added for
+Palette: the v8 figure palette (make_frame_figures.py) with amber #b26000 added for
 the real-data group.  The categorical pair blue/amber was checked with the dataviz
 validator: PASS on all six checks, CVD dE 30.1 (protan) / 25.0 (tritan), normal
 dE 34.8.  The v8 file's green would have failed tritan at dE 6.9, so it is not
@@ -29,11 +29,12 @@ Input:   results/claim3_parseval_results*.json -- one per signal family, produce
              py -3 claim3_parseval_validation.py --signals cwru --family all
              ... (normal, inner_race, ball, outer_race)
 Output:  <artifact root>/report/figures-out/error_vs_survivors_families.png  (Fig. 6 of the
-         manuscript; paper/build_v8.py picks it up from there).
+         manuscript; paper/build_ieee.py picks it up from there).
 Invoke:  py -3 make_family_figure.py
 """
 import json
 import math
+import os
 import pathlib
 
 import matplotlib
@@ -56,10 +57,11 @@ def _artifact_root(start):
 HERE = pathlib.Path(__file__).resolve().parent          # results/estimator-validation/
 ROOT = _artifact_root(HERE)                             # the artifact root
 RESULTS = HERE / "results"
-# Figures go into the paper tree: paper/build_v8.py assembles the manuscript from
+# Figures go into the paper tree: paper/build_ieee.py assembles the manuscript from
 # paper/v8_figures/, so that is where every rendering script writes.
-_MS = ROOT.parent / "paper"
-OUT = _MS / "v8_figures" if (_MS / "build_v8.py").exists() else ROOT / "report" / "figures-out"
+_MS = pathlib.Path(os.environ.get("TIGHT_FRAME_PAPER")
+                   or ROOT.parent / "paper")
+OUT = _MS / "v8_figures" if _MS.is_dir() else ROOT / "report" / "figures-out"
 OUT.mkdir(parents=True, exist_ok=True)
 
 n, m, P, g = 16, 32, 8, 4

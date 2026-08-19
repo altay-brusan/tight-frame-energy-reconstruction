@@ -19,6 +19,7 @@ Input:   ../../results/encoder-energy/devices/wb55-cortex-m4f/results/energy_202
 Output:  <artifact root>/report/figures-out/F7_encoder_energy.png   (where FIGMAP looks)
 Invoke:  py -3 make_fig7_encoder_energy.py
 """
+import os
 import pathlib
 import re
 import sys
@@ -43,14 +44,14 @@ def _artifact_root(start):
 HERE = pathlib.Path(__file__).resolve().parent
 CODE = _artifact_root(HERE)          # the artifact root
 REPO = CODE.parent                   # the author tree above it, if any
-_MS = REPO / "paper"
-OUT = _MS / "v4_figures" if (_MS / "build_v8.py").exists() else CODE / "report" / "figures-out"
+_MS = pathlib.Path(os.environ.get("TIGHT_FRAME_PAPER") or REPO / "paper")
+OUT = _MS / "v4_figures" if _MS.is_dir() else CODE / "report" / "figures-out"
 OUT.mkdir(parents=True, exist_ok=True)
 
 WB55 = CODE / "results/encoder-energy/devices/wb55-cortex-m4f/results/energy_2026-08-17.txt"
 BLUE_PILL = CODE / "results/encoder-energy/devices/bluepill-cortex-m3/results/energy_2026-08-17.txt"
 
-# palette and page geometry follow make_v8_figures.py
+# palette and page geometry follow make_frame_figures.py
 INK, MUTED, LIGHT = "#202124", "#5f6368", "#9aa0a6"
 GRID, SURF = "#dcdfe3", "#ffffff"
 # an ordinal ramp: hardware float -> software float -> no FPU at all is an

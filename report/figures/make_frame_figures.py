@@ -24,9 +24,9 @@ Input:   ../../results/estimator-validation/results/claim3_parseval_results.json
          frame table via ../../library/c/frame_table_gen.py
          (eqnorm_tight_frame, seed 1234).  Nothing is invented.
 Output:  <artifact root>/report/figures-out/{frame_matrix, subframe_erasure, packetisation,
-         survival, error_vs_survivors}.png -- where paper/build_v8.py expects
+         survival, error_vs_survivors}.png -- where paper/build_ieee.py expects
          them (see the FIGMAP table in that script).
-Invoke:  py -3 make_v8_figures.py     (needs numpy + matplotlib)
+Invoke:  py -3 make_frame_figures.py     (needs numpy + matplotlib)
 
 Figures 1-4 are drawn in a single axes whose data unit IS one inch measured from
 the top-left corner, so cells are square by construction and nothing needs a
@@ -40,6 +40,7 @@ dashed outline and a lighter neutral.
 """
 import json
 import math
+import os
 import pathlib
 import sys
 from itertools import combinations
@@ -67,8 +68,8 @@ def _artifact_root(start):
 HERE = pathlib.Path(__file__).resolve().parent      # report/figures/
 CODE = _artifact_root(HERE)                         # the artifact root
 REPO = CODE.parent                                  # the author tree above it, if any
-_MS = REPO / "paper"          # the author tree keeps figures by the manuscript
-OUT = _MS / "v8_figures" if (_MS / "build_v8.py").exists() else CODE / "report" / "figures-out"
+_MS = pathlib.Path(os.environ.get("TIGHT_FRAME_PAPER") or REPO / "paper")          # the author tree keeps figures by the manuscript
+OUT = _MS / "v8_figures" if _MS.is_dir() else CODE / "report" / "figures-out"
 OUT.mkdir(parents=True, exist_ok=True)
 # Draw F from the SAME generator the C table was built with, so the diagram and
 # the firmware cannot drift apart.

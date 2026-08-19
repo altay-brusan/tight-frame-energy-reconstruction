@@ -12,7 +12,7 @@ for rather than a house style:
     continuous line numbers, figures inline at first citation,
     Arabic section numbers, numbered references.
 
-It reuses build_v8.preprocess so that equation numbers, figure images and
+It reuses build_ieee.preprocess so that equation numbers, figure images and
 reference order are IDENTICAL to the IEEE build.  Two builds of one manuscript
 that disagree on which equation is Eq. (12) would be worse than no second build
 at all -- the cross-references in the prose are written against that numbering.
@@ -31,7 +31,7 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build_v8 as b8
+import build_ieee as b8
 
 PAPER = b8.PAPER
 OUT_DIR = PAPER / 'Elsevier format'

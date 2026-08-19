@@ -18,6 +18,7 @@ Output:  <artifact root>/report/figures-out/graphical_abstract.png       (1200x6
          <artifact root>/report/figures-out/graphical_abstract_300dpi.png
 Invoke:  py -3 make_graphical_abstract.py     (needs matplotlib only)
 """
+import os
 import pathlib
 
 import matplotlib
@@ -116,8 +117,9 @@ def _artifact_root(start):
     raise SystemExit("cannot find the artifact root above " + str(start))
 
 ROOT = _artifact_root(pathlib.Path(__file__).resolve().parent)
-_MS = ROOT.parent / "paper"
-FIGDIR = _MS / "v8_figures" if (_MS / "build_v8.py").exists() else ROOT / "report" / "figures-out"
+_MS = pathlib.Path(os.environ.get("TIGHT_FRAME_PAPER")
+                   or ROOT.parent / "paper")
+FIGDIR = _MS / "v8_figures" if _MS.is_dir() else ROOT / "report" / "figures-out"
 FIGDIR.mkdir(parents=True, exist_ok=True)
 out = FIGDIR / "graphical_abstract.png"
 fig.savefig(out, dpi=100, facecolor=SURF, bbox_inches=None)

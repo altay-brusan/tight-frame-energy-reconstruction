@@ -20,7 +20,7 @@ R3  Content tables get IEEE rules: one above the header, one below the header,
     one at the foot, no verticals, no interior horizontals.  Header row bold.
     Caption sits above the table, centred, "TABLE N" on its own line.
 
-Usage:  py -3 build_v8.py [--no-verify]
+Usage:  py -3 build_ieee.py [--no-verify]
 """
 import re, sys, io, os, subprocess, shutil, tempfile
 from pathlib import Path
@@ -1387,7 +1387,7 @@ if __name__ == '__main__':
     if not named:
         named = [drafts[-1]]
         print('no target named; building the newest draft only: %s' % named[0])
-        print('(pass a filename to build another, e.g. "build_v8.py draft_v9.md")')
+        print('(pass a filename to build another, e.g. "build_ieee.py draft_v9.md")')
 
     for src in named:
         if not (PAPER / src).exists():

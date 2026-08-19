@@ -199,7 +199,7 @@ write PNGs for the manuscript.
 |---|---|
 | `make_fig1_conventional.py` | Fig. 1 — the conventional pipeline, the baseline this study replaces |
 | `make_fig2_system.py` | Fig. 2 — the decode-free pipeline |
-| `make_v8_figures.py` | Figs. 3–5 — the frame table, the packetisation, the survival plot, and the error law against the enumerated loss patterns |
+| `make_frame_figures.py` | Figs. 3–5 — the frame table, the packetisation, the survival plot, and the error law against the enumerated loss patterns |
 | `../../results/estimator-validation/make_family_figure.py` | Fig. 6 — the same law across all ten signal families |
 | `make_fig7_encoder_energy.py` | Fig. 7 — encoder energy per block, five codecs on three builds |
 | `make_fig8_ackwait_arms.py` | Fig. 8 — the five acknowledgement-wait arms on both chips |
@@ -221,7 +221,7 @@ failing obscurely.
 
 | Item | What it does |
 |---|---|
-| `build_v8.py` | markdown → IEEE two-column .docx: equation numbering, table rules, figure relocation, cross-reference fields |
+| `build_ieee.py` | markdown → IEEE two-column .docx: equation numbering, table rules, figure relocation, cross-reference fields |
 | `build_elsevier.py` | the same source → an Elsevier "Your Paper Your Way" manuscript: single column, double spaced, continuous line numbers |
 | `make_draft_pdf.py` | exports a .docx to PDF with a draft watermark, through Word |
 | `verify_references.py` | resolves every DOI in the reference list through CrossRef and compares title and year against what the list claims |
@@ -272,7 +272,7 @@ cd ../ackwait-energy && pio run -e esp8266
 cd ../../devices/encoder-wb55-cortex-m4f-hardfloat && pio run   # or one board alone
 
 # figures
-py -3 report/figures/make_v8_figures.py
+py -3 report/figures/make_frame_figures.py
 py -3 report/figures/make_fig1_conventional.py
 py -3 report/figures/make_fig2_system.py
 py -3 report/figures/make_fig7_encoder_energy.py

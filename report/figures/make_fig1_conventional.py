@@ -23,6 +23,7 @@ what distinguishes the reconstruction step from the rest.
 Output:  <artifact root>/report/figures-out/F1_conventional.png
 Invoke:  py -3 make_fig1_conventional.py
 """
+import os
 import pathlib
 import matplotlib
 matplotlib.use("Agg")
@@ -111,8 +112,9 @@ def _artifact_root(start):
     raise SystemExit("cannot find the artifact root above " + str(start))
 
 ROOT = _artifact_root(pathlib.Path(__file__).resolve().parent)
-_MS = ROOT.parent / "paper"
-_OUTDIR = _MS / "v4_figures" if (_MS / "build_v8.py").exists() else ROOT / "report" / "figures-out"
+_MS = pathlib.Path(os.environ.get("TIGHT_FRAME_PAPER")
+                   or ROOT.parent / "paper")
+_OUTDIR = _MS / "v4_figures" if _MS.is_dir() else ROOT / "report" / "figures-out"
 _OUTDIR.mkdir(parents=True, exist_ok=True)
 out = _OUTDIR / "F1_conventional.png"
 out.parent.mkdir(parents=True, exist_ok=True)
