@@ -89,6 +89,54 @@ ROMAN = re.compile(r'^(?:[IVXLC]+|S\d+(?:\.\d+)?)\.\s+')
 
 # ---------------------------------------------------------------- helpers ---
 
+
+def renumber_references(src, where=''):
+    """Renumber [n] per venue in citation order, dropping uncited entries.
+
+    Called after the venue conditionals are applied, so each build sees only the
+    citations it actually prints. Returns (text, kept, dropped).
+
+    The reference list is recognised by entries that begin a line with "[n] ";
+    citations are the same token inline. An entry nothing cites is removed, which
+    is how "drop the references we do not compare against" is done -- delete the
+    citation and the entry goes with it.
+    """
+    head, sep, tail = src.partition('## References')
+    if not sep:
+        return src, 0, 0
+
+    entries, order = {}, []
+    for m in re.finditer(r'^\[(\d+)\]\s+(.*)$', tail, re.M):
+        entries[int(m.group(1))] = m.group(2).rstrip()
+
+    seen = []
+    for m in re.finditer(r'\[(\d+)\]', head):
+        n = int(m.group(1))
+        if n in entries and n not in seen:
+            seen.append(n)
+
+    missing = sorted({int(m.group(1)) for m in re.finditer(r'\[(\d+)\]', head)}
+                     - set(entries))
+    if missing:
+        raise BuildError('%s cites %s with no matching reference entry'
+                         % (where, ', '.join('[%d]' % n for n in missing)))
+
+    remap = {old: i + 1 for i, old in enumerate(seen)}
+    head = re.sub(r'\[(\d+)\]',
+                  lambda m: '[%d]' % remap[int(m.group(1))]
+                  if int(m.group(1)) in remap else m.group(0), head)
+
+    lines = ['[%d] %s' % (remap[old], entries[old]) for old in seen]
+    body = '\n\n'.join(lines)
+    # keep whatever followed the list (highlights block and the like)
+    rest = ''
+    m_end = re.search(r'^(<!--|##)\s', tail[tail.rfind('\n[') if '\n[' in tail else 0:], re.M)
+    trailing = re.split(r'\n(?=<!--\s*#HIGHLIGHTS)', tail, maxsplit=1)
+    if len(trailing) == 2:
+        rest = '\n' + trailing[1]
+    return head + sep + '\n\n' + body + '\n' + rest, len(seen), len(entries) - len(seen)
+
+
 def normalise_panel_refs(text):
     """'Fig. 2a', 'Fig. 2 (a)', 'Fig.2(a)' -> 'Fig. 2(a)'.  Also Figs. -> Fig."""
     text = re.sub(r'\bFig\.?\s*(\d+)\s*\(\s*([a-d])\s*\)', r'Fig. \1(\2)', text)
@@ -126,6 +174,9 @@ def preprocess(md_path, is_supplement, venue=None):
             raise BuildError('venue conditionals are malformed:'
                              + chr(10) + '  ' + (chr(10) + '  ').join(bad))
     src = normalise_panel_refs(src)
+    if not is_supplement:
+        src, kept, dropped = renumber_references(src, md_path.name)
+        print('   references: %d kept, %d dropped as uncited' % (kept, dropped))
     lines = src.split('\n')
     out = []
     i = 0
