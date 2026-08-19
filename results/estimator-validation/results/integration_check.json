@@ -23,7 +23,7 @@
   "omission_rate": 0.43638125,
   "packets_received": 90179,
   "packets_lost_in_transit": 0,
-  "publish_seconds": 44.40788817405701,
+  "publish_seconds": 84.19888305664062,
   "run_seed": 20260819
  },
  "by_survivor_count": [
@@ -100,5 +100,94 @@
    "rel_gap_to_law": null
   }
  ],
+ "window_statistic": {
+  "what_this_is": "the level an installation reads: the sum of K consecutive block estimates against the sum of those K blocks' own energies",
+  "erasure_assumption": "each block's omission drawn independently of every other block's, as the run draws it; correlated loss across blocks would average less of the error away",
+  "sample_rate_hz_for_interval_column": 12000,
+  "mixed_loss": [
+   {
+    "K_blocks": 1,
+    "n_windows": 20000,
+    "window_ms_at_12kHz": 1.3333,
+    "rel_bias": -0.001101186750687659,
+    "rel_rms": 0.2992702563086758,
+    "rel_rms_over_sqrtK_prediction": 0.0
+   },
+   {
+    "K_blocks": 10,
+    "n_windows": 2000,
+    "window_ms_at_12kHz": 13.3333,
+    "rel_bias": -0.0018279637997877702,
+    "rel_rms": 0.10211576896524147,
+    "rel_rms_over_sqrtK_prediction": 0.0790194085196072
+   },
+   {
+    "K_blocks": 50,
+    "n_windows": 400,
+    "window_ms_at_12kHz": 66.6667,
+    "rel_bias": -0.001910536429180848,
+    "rel_rms": 0.045890375174266425,
+    "rel_rms_over_sqrtK_prediction": 0.08428401395992238
+   },
+   {
+    "K_blocks": 250,
+    "n_windows": 80,
+    "window_ms_at_12kHz": 333.3333,
+    "rel_bias": -0.0019888808848434426,
+    "rel_rms": 0.019262721382735316,
+    "rel_rms_over_sqrtK_prediction": 0.017710116835719637
+   },
+   {
+    "K_blocks": 750,
+    "n_windows": 26,
+    "window_ms_at_12kHz": 1000.0,
+    "rel_bias": -0.0019178348880934714,
+    "rel_rms": 0.011672372472114367,
+    "rel_rms_over_sqrtK_prediction": 0.0681351667613151
+   }
+  ],
+  "at_half_loss": [
+   {
+    "K_blocks": 1,
+    "n_windows": 2573,
+    "window_ms_at_12kHz": 1.3333,
+    "rel_bias": -0.0038203329409973543,
+    "rel_rms": 0.23595643457325668,
+    "rel_rms_over_sqrtK_prediction": 0.0
+   },
+   {
+    "K_blocks": 10,
+    "n_windows": 257,
+    "window_ms_at_12kHz": 13.3333,
+    "rel_bias": -0.005450297011685626,
+    "rel_rms": 0.07779936772586976,
+    "rel_rms_over_sqrtK_prediction": 0.04266367212952902
+   },
+   {
+    "K_blocks": 50,
+    "n_windows": 51,
+    "window_ms_at_12kHz": 66.6667,
+    "rel_bias": -0.006424310062012173,
+    "rel_rms": 0.02833247501781401,
+    "rel_rms_over_sqrtK_prediction": -0.15094134859565297
+   },
+   {
+    "K_blocks": 250,
+    "n_windows": 10,
+    "window_ms_at_12kHz": 333.3333,
+    "rel_bias": -0.006324691580760658,
+    "rel_rms": 0.015371432724594115,
+    "rel_rms_over_sqrtK_prediction": 0.030036294574406347
+   },
+   {
+    "K_blocks": 750,
+    "n_windows": 3,
+    "window_ms_at_12kHz": 1000.0,
+    "rel_bias": -0.004358378590479482,
+    "rel_rms": 0.009430980044703156,
+    "rel_rms_over_sqrtK_prediction": 0.09460047555118979
+   }
+  ]
+ },
  "all_transmitted_packets_delivered": true
 }

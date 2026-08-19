@@ -31,6 +31,27 @@ THE ARRANGEMENT, exactly as Section II of the manuscript describes it:
 Reported: the estimate against each block's own true energy, grouped by
 surviving-packet count, against the closed-form law of Eq. (12).
 
+ALSO REPORTED, added 19 Aug 2026: the WINDOW statistic.  An installation does
+not consume one 16-sample block; it consumes a level formed over a reporting
+interval.  The window estimate is the sum of K consecutive block estimates
+against the sum of those K blocks' true energies -- which is what the rescaled
+sum of squares gives for the window, since the estimator is linear in the block
+energies.  Two groupings are reported and they answer different questions:
+
+  * `windows_mixed`   -- K consecutive blocks of the run as published, so the
+    survivor count varies block to block exactly as the run drew it (uniform on
+    0..P-1 packets omitted, 43.6 percent overall).
+  * `windows_at_half` -- K consecutive occurrences of the half-loss case, four
+    surviving packets, so that the manuscript's 23.1 percent at half loss can be
+    read at the window level directly.
+
+THE ERASURE ASSUMPTION IS PART OF THE RESULT and must be reported with it: the
+run draws each block's omission independently of every other block's, so the
+window figures below are the independent-erasure case.  A link whose losses are
+correlated across blocks would average less of the error away.  This remains an
+implementation check and not a channel measurement, for the same reason as
+everything else in this file.
+
 Run:   py integration_check.py                    (needs a broker on 1883)
        py integration_check.py --broker HOST --port 1883 --blocks 1000
 Out:   ../../results/estimator-validation/results/integration_check.json
@@ -140,6 +161,7 @@ def main() -> int:
     n_blocks_seen = 0
     n_pkts_received = 0
     lost_in_transit = 0
+    per_block: list[tuple[int, int, float, float]] = []   # epoch, s, Ehat, Etrue
     for epoch, pkts in got.items():
         n_blocks_seen += 1
         n_pkts_received += len(pkts)
@@ -151,6 +173,47 @@ def main() -> int:
         # the whole of the gateway's arithmetic:
         e_hat = (n / s) * float(vals @ vals)
         by_s.setdefault(s, []).append((e_hat - truth[epoch]) / truth[epoch])
+        per_block.append((epoch, s, e_hat, truth[epoch]))
+
+    # ------------------------------------------------------ the window level --
+    # An installation reads a level over a reporting interval, not over one
+    # 16-sample block.  Sum K consecutive block estimates and compare against
+    # the sum of those K blocks' own energies.  Theorem 1 makes each term
+    # unbiased, so the sum is unbiased for the window whatever K is; what falls
+    # is the spread.
+    per_block.sort(key=lambda r: r[0])                    # publication order
+    K_LIST = (1, 10, 50, 250, 750)
+
+    def window_rows(recs, k_list):
+        out_rows = []
+        eh = np.asarray([r[2] for r in recs], float)
+        et = np.asarray([r[3] for r in recs], float)
+        for K in k_list:
+            nwin = eh.size // K
+            if nwin < 2:
+                continue
+            a = eh[: nwin * K].reshape(nwin, K).sum(axis=1)
+            b = et[: nwin * K].reshape(nwin, K).sum(axis=1)
+            rel = (a - b) / b
+            out_rows.append({
+                "K_blocks": K,
+                "n_windows": int(nwin),
+                "window_ms_at_12kHz": round(K * n / 12000.0 * 1000.0, 4),
+                "rel_bias": float(rel.mean()),
+                "rel_rms": float(np.sqrt(np.mean(rel ** 2))),
+            })
+        # what the 1/sqrt(K) argument predicts, referenced to the K = 1 row
+        if out_rows and out_rows[0]["K_blocks"] == 1:
+            base = out_rows[0]["rel_rms"]
+            for r in out_rows:
+                pred = base / math.sqrt(r["K_blocks"])
+                r["rel_rms_over_sqrtK_prediction"] = (
+                    (r["rel_rms"] - pred) / pred if pred > 0 else None)
+        return out_rows
+
+    win_mixed = window_rows(per_block, K_LIST)
+    half = [r for r in per_block if r[1] == 4 * g]        # four surviving packets
+    win_half = window_rows(half, K_LIST)
 
     rows = []
     for s in sorted(by_s):
@@ -176,6 +239,18 @@ def main() -> int:
                 "packets_lost_in_transit": lost_in_transit,
                 "publish_seconds": elapsed, "run_seed": RUN_SEED},
         "by_survivor_count": rows,
+        "window_statistic": {
+            "what_this_is": "the level an installation reads: the sum of K "
+                            "consecutive block estimates against the sum of "
+                            "those K blocks' own energies",
+            "erasure_assumption": "each block's omission drawn independently of "
+                                  "every other block's, as the run draws it; "
+                                  "correlated loss across blocks would average "
+                                  "less of the error away",
+            "sample_rate_hz_for_interval_column": 12000,
+            "mixed_loss": win_mixed,
+            "at_half_loss": win_half,
+        },
     }
     ok = (n_blocks_seen == a.blocks and lost_in_transit == 0)
     out["all_transmitted_packets_delivered"] = bool(ok)
@@ -194,6 +269,16 @@ def main() -> int:
         print(f"{r['s']:2d}  {r['surviving_packets']:4d}  {r['n_blocks']:6d}  "
               f"{r['rel_bias']:+.3e}  {100*r['rel_rms']:7.3f}%  "
               f"{100*r['law']:6.2f}%  {gap}")
+    for tag, wr in (("mixed loss, as published", win_mixed),
+                    ("half loss only (4 of 8 packets)", win_half)):
+        print()
+        print(f"window statistic - {tag}")
+        print("   K  windows   ms@12kHz    rel bias      RRMS   vs 1/sqrt(K)")
+        for r in wr:
+            g2 = r.get("rel_rms_over_sqrtK_prediction")
+            g2s = "" if g2 is None else f"{100*g2:+7.2f}%"
+            print(f"{r['K_blocks']:4d}  {r['n_windows']:7d}  {r['window_ms_at_12kHz']:9.2f}  "
+                  f"{r['rel_bias']:+.3e}  {100*r['rel_rms']:7.4f}%  {g2s}")
     print(f"wrote {dest}")
     return 0 if ok else 1
 
