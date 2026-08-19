@@ -77,14 +77,21 @@ PAPER = paper_dir()
 
 # ---------------------------------------------------------------- identity --
 
-def read_title(draft: Path | None = None) -> str:
+def read_title(draft: Path | None = None, venue: str | None = None) -> str:
     """The paper's title, read from the draft's H1.
 
     Not held here as a constant. It used to be, and the copy drifted: the draft
     said one thing, this file another, and the filename a third. The draft is
     the manuscript, so the draft owns the title, and everything else -- the
-    on-page title of both builds, the filename stem of every output -- follows
+    on-page title of each build, the filename stem of every output -- follows
     from it.
+
+    THE TWO VENUES NO LONGER SHARE A TITLE. The IEEE build targets Transactions
+    on Instrumentation and Measurement, whose scope note asks for the
+    contribution in I&M terms; the Elsevier build keeps its telemetry title. The
+    H1 is therefore venue-conditional like the abstracts, and `venue` selects
+    which one is read. With no venue the first H1 in the file is returned, which
+    is the canonical name used for the supplement.
     """
     d = Path(draft) if draft else None
     if d is None:
@@ -92,10 +99,14 @@ def read_title(draft: Path | None = None) -> str:
             d = current_draft()
         except BuildError:
             return "Untitled"
-    for line in d.read_text(encoding="utf-8").splitlines():
+    text = d.read_text(encoding="utf-8")
+    if venue:
+        text = apply_venue_tags(text, venue, d.name)
+    for line in text.splitlines():
         if line.startswith("# "):
             return line[2:].strip()
-    raise BuildError("no '# ' title line in %s" % d)
+    raise BuildError("no '# ' title line in %s%s"
+                     % (d, " for venue %s" % venue if venue else ""))
 
 
 def slugify(text: str) -> str:
@@ -304,17 +315,24 @@ def draft_version(paper: Path | None = None) -> int:
 # The title and the slug are DERIVED, not declared. Every output filename and
 # both on-page titles come from the draft's H1, so there is exactly one place
 # the paper is named.
-TITLE = read_title()
+TITLE = read_title()                       # canonical: the supplement's name
 SLUG = slugify(TITLE)
+
+# Each venue prints its own title, so each names its own file. A reader picking
+# up paper/ieee/ should not find it named after the Elsevier paper.
+IEEE_TITLE = read_title(venue="ieee")
+IEEE_SLUG = slugify(IEEE_TITLE)
+ELS_TITLE = read_title(venue="elsevier")
+ELS_SLUG = slugify(ELS_TITLE)
 CORRESPONDING = "Corresponding author: Altay Brusan (altay.bn@gmail.com)"
 
 
-IEEE_DOCX = IEEE_DIR / (SLUG + ".docx")
-IEEE_PDF = IEEE_DIR / (SLUG + ".pdf")
+IEEE_DOCX = IEEE_DIR / (IEEE_SLUG + ".docx")
+IEEE_PDF = IEEE_DIR / (IEEE_SLUG + ".pdf")
 SUPP_DOCX = SUPP_DIR / (SLUG + "_supplement.docx")
 SUPP_PDF = SUPP_DIR / (SLUG + "_supplement.pdf")
-ELS_DOCX = ELSEVIER_DIR / (SLUG + ".docx")
-ELS_PDF = ELSEVIER_DIR / (SLUG + ".pdf")
+ELS_DOCX = ELSEVIER_DIR / (ELS_SLUG + ".docx")
+ELS_PDF = ELSEVIER_DIR / (ELS_SLUG + ".pdf")
 
 
 # --------------------------------------------- content read from the draft --
@@ -364,6 +382,8 @@ def is_writable(path: Path) -> bool:
 if __name__ == "__main__":
     print("title    :", TITLE)
     print("slug     :", SLUG)
+    print("ieee     :", IEEE_TITLE)
+    print("elsevier :", ELS_TITLE)
     print("repo     :", REPO)
     print("paper    :", PAPER, "" if PAPER.is_dir() else "  (MISSING)")
     for name in ("SUPPLEMENT", "FIGURES", "IEEE_TEMPLATE", "IEEE_DIR", "ELSEVIER_DIR"):

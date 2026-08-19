@@ -42,7 +42,7 @@ SCRATCH = conf.SCRATCH
 
 # One title for the document, the filename and the highlights header. It used to
 # be three separate strings that had drifted apart.
-TITLE = conf.TITLE
+TITLE = conf.ELS_TITLE
 CORRESPONDING = conf.CORRESPONDING
 
 BODY_FONT = 'Times New Roman'
@@ -263,7 +263,7 @@ def render(md_name=None, *, out_dir=None):
     dest.mkdir(parents=True, exist_ok=True)
     tmp = SCRATCH / 'elsevier_pre.md'
     tmp.write_text(body, encoding='utf-8')
-    out = dest / (conf.SLUG + '.docx')
+    out = dest / (conf.ELS_SLUG + '.docx')
     if not conf.is_writable(out):
         raise BuildError('%s is open in Word -- close it and run again' % out)
     if out.exists():
