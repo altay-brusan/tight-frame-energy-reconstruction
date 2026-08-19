@@ -62,92 +62,10 @@ UNNUMBERED = {
     'references',
 }
 
-ABSTRACT = (
-    "In machine condition monitoring the gateway device usually needs only a "
-    "summary statistic, yet the standard reliability mechanisms deliver the "
-    "whole waveform: retransmission holds the sender node's receive channel "
-    "open awaiting an acknowledgement, and erasure coding recovers lost "
-    "packets only once enough arrive. This study meters a pipeline in which "
-    "reconstruction never happens. The sender node expands each 16-sample "
-    "block into 32 equal-norm tight-frame coefficients and publishes them "
-    "without acknowledgement inside standard telemetry payloads; the gateway "
-    "device estimates the block energy from whichever coefficients arrive, "
-    "needing neither a decoder nor a threshold number of survivors. The "
-    "estimator is proved unbiased for every block, with no assumption on the "
-    "signal, and given a closed-form error law whose only inputs are the block "
-    "size, the frame size and the survivor count. It stays unbiased to machine "
-    "precision on ten families of blocks, five synthetic and five conditions "
-    "of recorded bearing vibration, and predicts the measured error to within "
-    "13.3 percent at worst; when half the packets are lost the relative "
-    "root-mean-square error is 23.1 percent. The estimate costs 17 "
-    "multiply-accumulate operations and stays computable where reconstruction "
-    "is undefined. On the sender node the encode costs microjoules per block "
-    "while one 500 ms acknowledgement wait costs tens of millijoules, so what "
-    "fire-and-forget publication saves is set by the radio's power-save mode "
-    "and not by any choice of code."
-)
-# 225 words.  The IEEE abstract in the markdown is 377 and reads as a
-# compressed results section: it carries the error law as a formula and
-# enumerates the 255 loss patterns.  This venue asks for 150-250, and the
-# enumeration already lives in Section 4, so the count is cut by leading with
-# what the deployment gets -- no decoder, no threshold, no receive-channel
-# wait -- and keeping one error figure instead of four.  The IEEE build still
-# uses the markdown's own abstract; only this build substitutes.
-
-# The IEEE terms are a condition-monitoring vocabulary; three of the four are
-# invisible to someone searching an IoT journal, so the venue's own words are
-# put first and the frame vocabulary kept behind them.
-KEYWORDS = ('Internet of Things, Wireless sensor networks, MQTT, '
-            'Tight frames, Packet erasures, Condition monitoring')
-
-# Elsevier asks for 3-5 highlights, each at most 85 characters including
-# spaces, submitted as their own file rather than inside the manuscript.
-HIGHLIGHTS = [
-    'Block energy is estimated from surviving tight-frame coefficients, '
-    'without decoding',
-    'The estimator is unbiased for every block, with no assumption on the '
-    'signal',
-    'Its error law needs only the block size, the frame size and the survivor '
-    'count',
-    'Ten signal families: unbiased to machine precision, law accurate to 13.3 '
-    'percent',
-    'Encoding costs microjoules; one 500 ms acknowledgement wait costs tens '
-    'of millijoules',
-]
-
-# Sections the IEEE draft does not carry because IEEE does not ask for them.
-# Each is a (heading, body) pair inserted ahead of the acknowledgment.
-DECLARATIONS = [
-    ('Declaration of Competing Interest',
-     'The author declares no known competing financial interests or personal '
-     'relationships that could have appeared to influence the work reported '
-     'in this paper.'),
-    ('Funding',
-     '[TO CONFIRM] This research did not receive any specific grant from '
-     'funding agencies in the public, commercial, or not-for-profit sectors.'),
-    ('Ethics',
-     'This study involved no human participants and no animals. All reported '
-     'measurements were taken on electronic hardware.'),
-    # Mandatory at submission for this publisher, and screened for.  The
-    # wording follows the template in their policy; the author confirms the
-    # tool named and the use described.
-    ('Declaration of Generative AI and AI-Assisted Technologies in the '
-     'Writing Process',
-     'During the preparation of this work the author used Claude (Anthropic) '
-     'in order to improve the language and readability of the manuscript and '
-     'to assist with preparing the submission files. After using this tool '
-     'the author reviewed and edited the content as needed and takes full '
-     'responsibility for the content of the publication. The tool was not '
-     'used to generate data, to produce results or to draw scientific '
-     'conclusions.'),
-    ('Data Availability',
-     'The frame table, the seeded validation scripts, the encoder firmware '
-     'and the bench records reported in this study are openly available at '
-     'https://github.com/altay-brusan/tight-frame-energy-reconstruction.'),
-]
 
 
-# ------------------------------------------------------------- docx helpers
+
+
 
 def set_line_numbering(section, distance_twips=360):
     """Continuous line numbers down the whole document.
@@ -276,28 +194,8 @@ def unwrap_display_math(p):
 
 # --------------------------------------------------- front-matter swaps ---
 
-def swap_front_matter(body):
-    """Put this venue's abstract and keywords in, leaving the paper alone.
-
-    Both live in the shared markdown because the IEEE build needs them there,
-    and both are venue policy rather than content: the abstract length band and
-    the readership the keywords have to reach differ between the two.  Swapping
-    here keeps one manuscript source with two covers, instead of a second copy
-    of the paper that would drift.  Everything after the keyword line is
-    untouched, so the equation numbers the prose cites still hold."""
-    i = body.index('@@INDEX@@')
-    head, tail = body[:i], body[i:]
-    paras = [x for x in head.split('\n\n') if x.strip()]
-    if len(paras) != 1:
-        raise SystemExit('front matter is %d paragraphs, not the abstract '
-                         'alone -- swap aborted rather than guessing'
-                         % len(paras))
-    tail = re.sub(r'^@@INDEX@@[^\n]*', '@@INDEX@@' + KEYWORDS + '.',
-                  tail, count=1)
-    return '\n\n' + ABSTRACT + '\n\n' + tail
-
-
 def build_highlights(out_dir=None):
+    HIGHLIGHTS = conf.read_highlights()
     """The separate Highlights file Editorial Manager asks for at submission.
 
     Not part of the manuscript, so it is its own document.  The 85-character
@@ -400,21 +298,8 @@ def render(md_name=None, *, with_supplement=True, out_dir=None):
     md = Path(md_name) if md_name else conf.current_draft()
     if not md.is_absolute():
         md = PAPER / md
-    front, body, eq_numbers = b8.preprocess(md, False)
+    front, body, eq_numbers = b8.preprocess(md, False, venue='elsevier')
 
-    # the declarations go in ahead of the acknowledgment, which the IEEE build
-    # already places last before the references
-    # one '#', not two: preprocess has already flattened the draft's own '##'
-    # section heads to '#', and the declarations must sit at that same level
-    body = swap_front_matter(body)
-
-    block = '\n\n'.join('# %s\n\n%s' % (h, t) for h, t in DECLARATIONS)
-    if '@@REFHEAD@@Acknowledgment' in body:
-        body = body.replace('@@REFHEAD@@Acknowledgment',
-                            block + '\n\n@@REFHEAD@@Acknowledgment', 1)
-    else:
-        body = body.replace('@@REFHEAD@@References',
-                            block + '\n\n@@REFHEAD@@References', 1)
 
     body = relink_supplement_refs(body)
     if with_supplement:

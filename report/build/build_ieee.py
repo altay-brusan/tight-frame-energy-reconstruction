@@ -108,8 +108,17 @@ def strip_eq_number(body):
 
 # ------------------------------------------------------------ preprocess ---
 
-def preprocess(md_path, is_supplement):
+def preprocess(md_path, is_supplement, venue=None):
     src = md_path.read_text(encoding='utf-8')
+    # One draft, two venues: keep the blocks this one owns and drop the rest.
+    # See the venue-conditional section of paper_config.
+    if venue:
+        src = conf.apply_venue_tags(src, venue, md_path.name)
+    else:
+        bad = conf.check_venue_tags(src, md_path.name)
+        if bad:
+            raise BuildError('venue conditionals are malformed:'
+                             + chr(10) + '  ' + (chr(10) + '  ').join(bad))
     src = normalise_panel_refs(src)
     lines = src.split('\n')
     out = []
@@ -1294,7 +1303,9 @@ def build(md_name, out_name, is_supplement, verify=True, *,
     """
     md = Path(md_name)
     md = md if md.is_absolute() else (Path(src_dir) if src_dir else PAPER) / md
-    front, body, eq_numbers = preprocess(md, is_supplement)
+    # The supplement carries no venue conditionals; the draft does.
+    front, body, eq_numbers = preprocess(
+        md, is_supplement, venue=None if is_supplement else 'ieee')
     tmp = SCRATCH / (md.stem + '_pre.md')
     tmp.write_text(body, encoding='utf-8')
     dest = Path(out_dir) if out_dir else PAPER

@@ -12,15 +12,17 @@ Artifact component: report/build/.
 WHAT IT PRODUCES
 
     paper/ieee/<slug>.docx  .pdf              manuscript
-    paper/ieee/<slug>_supplement.docx  .pdf   supplementary material
+    paper/supplement/<slug>_supplement.docx  .pdf
     paper/elsevier/<slug>.docx  .pdf          manuscript, supplement appended
     paper/elsevier/highlights.docx
     paper/build_manifest.json
 
-One draft and one supplement feed both. IEEE gets them as two documents because
-of its page limit; Elsevier gets one document because it has none. Nothing in
-either folder is hand-made, and deleting both folders and re-running is a
-supported operation -- it is how you check that.
+One draft and one supplement feed both venues. The supplement is built beside
+its own source rather than into a journal folder, because it belongs to neither:
+IEEE takes it as a separate upload alongside the manuscript, Elsevier takes it
+appended into one document. Nothing in any of the three folders is hand-made,
+and deleting them and re-running is a supported operation -- it is how you check
+that.
 
 WHY PREFLIGHT COMES FIRST.  Several failures in the original scripts printed a
 complaint and let the run exit 0: a missing template, a non-zero pandoc, a target
@@ -93,9 +95,9 @@ def preflight(want_pdf=True):
                            '-- reconcile it against the 17 Aug records first'
                            % marker)
 
-    for target in (conf.IEEE_DOCX, conf.IEEE_SUPP_DOCX, conf.ELS_DOCX,
-                   conf.HIGHLIGHTS, conf.IEEE_PDF, conf.IEEE_SUPP_PDF,
-                   conf.ELS_PDF):
+    for target in (conf.IEEE_DOCX, conf.IEEE_PDF,
+                   conf.SUPP_DOCX, conf.SUPP_PDF,
+                   conf.ELS_DOCX, conf.ELS_PDF, conf.HIGHLIGHTS):
         if not conf.is_writable(target):
             bad.append('locked by another program, close it: %s' % target)
 
@@ -171,7 +173,8 @@ def write_manifest(draft: Path, outputs: list[dict]) -> Path:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[1])
-    ap.add_argument('--only', choices=('ieee', 'elsevier'))
+    ap.add_argument('--only', choices=('ieee', 'elsevier', 'supplement'),
+                    help='build one target only')
     ap.add_argument('--no-pdf', action='store_true')
     ap.add_argument('--no-verify', action='store_true')
     ap.add_argument('--check', action='store_true',
@@ -201,14 +204,19 @@ def main(argv=None):
                         'bytes': Path(path).stat().st_size})
 
     try:
-        if a.only != 'elsevier':
-            print('\n=== IEEE ===')
+        if a.only in (None, 'ieee'):
+            print('\n=== IEEE manuscript ===')
             record(b8.build(draft, conf.IEEE_DOCX.name, False, verify,
                             out_dir=conf.IEEE_DIR, strict=True))
-            record(b8.build(conf.SUPPLEMENT, conf.IEEE_SUPP_DOCX.name, True,
-                            verify, out_dir=conf.IEEE_DIR, strict=True))
 
-        if a.only != 'ieee':
+        # Its own step, and its own folder. The supplement is a document in its
+        # own right that the two venues consume differently.
+        if a.only in (None, 'supplement'):
+            print('\n=== Supplement ===')
+            record(b8.build(conf.SUPPLEMENT, conf.SUPP_DOCX.name, True,
+                            verify, out_dir=conf.SUPP_DIR, strict=True))
+
+        if a.only in (None, 'elsevier'):
             print('\n=== Elsevier ===')
             record(bel.render(draft, with_supplement=True,
                               out_dir=conf.ELSEVIER_DIR))
@@ -219,10 +227,11 @@ def main(argv=None):
             print('\n=== PDF ===')
             import export_pdf
             pairs = []
-            if a.only != 'elsevier':
-                pairs += [(conf.IEEE_DOCX, conf.IEEE_PDF),
-                          (conf.IEEE_SUPP_DOCX, conf.IEEE_SUPP_PDF)]
-            if a.only != 'ieee':
+            if a.only in (None, 'ieee'):
+                pairs += [(conf.IEEE_DOCX, conf.IEEE_PDF)]
+            if a.only in (None, 'supplement'):
+                pairs += [(conf.SUPP_DOCX, conf.SUPP_PDF)]
+            if a.only in (None, 'elsevier'):
                 pairs += [(conf.ELS_DOCX, conf.ELS_PDF)]
             with export_pdf.WordSession() as w:
                 for src, out in pairs:

@@ -77,8 +77,25 @@ PAPER = paper_dir()
 
 # ---------------------------------------------------------------- identity --
 
-TITLE = ("Reconstruction-Free Signal Energy Estimation From Tight-Frame "
-         "Telemetry Under Packet Erasures")
+def read_title(draft: Path | None = None) -> str:
+    """The paper's title, read from the draft's H1.
+
+    Not held here as a constant. It used to be, and the copy drifted: the draft
+    said one thing, this file another, and the filename a third. The draft is
+    the manuscript, so the draft owns the title, and everything else -- the
+    on-page title of both builds, the filename stem of every output -- follows
+    from it.
+    """
+    d = Path(draft) if draft else None
+    if d is None:
+        try:
+            d = current_draft()
+        except BuildError:
+            return "Untitled"
+    for line in d.read_text(encoding="utf-8").splitlines():
+        if line.startswith("# "):
+            return line[2:].strip()
+    raise BuildError("no '# ' title line in %s" % d)
 
 
 def slugify(text: str) -> str:
@@ -86,15 +103,14 @@ def slugify(text: str) -> str:
     return re.sub(r"_+", "_", re.sub(r"[^a-z0-9]+", "_", text.lower())).strip("_")
 
 
-SLUG = slugify(TITLE)
 RUNNING_HEAD = "IEEE Sensors Journal"
-CORRESPONDING = "Corresponding author: Altay Brusan (altay.bn@gmail.com)"
 
 
 # ------------------------------------------------------------------ inputs --
 
 DRAFT_RE = re.compile(r"^draft_v(\d+)\.md$")
-SUPPLEMENT = PAPER / "supplement" / "supplement.md"
+SUPP_DIR = PAPER / "supplement"
+SUPPLEMENT = SUPP_DIR / "supplement.md"
 FIGURES = PAPER / "figures"
 GUIDELINES = PAPER / "guidelines"
 REVIEW = PAPER / "review"
@@ -104,17 +120,123 @@ REVIEW = PAPER / "review"
 
 IEEE_DIR = PAPER / "ieee"
 IEEE_TEMPLATE = IEEE_DIR / "template" / "trans_jour_ieee_canada.docx"
-IEEE_DOCX = IEEE_DIR / (SLUG + ".docx")
-IEEE_PDF = IEEE_DIR / (SLUG + ".pdf")
-IEEE_SUPP_DOCX = IEEE_DIR / (SLUG + "_supplement.docx")
-IEEE_SUPP_PDF = IEEE_DIR / (SLUG + "_supplement.pdf")
+# output paths are built at the bottom, once SLUG is known
+
+# The supplement is built beside its own source, not into a journal folder. It
+# is one document serving two venues by different routes -- uploaded alongside
+# the IEEE manuscript, and appended into the Elsevier one -- so filing it under
+# either would have made it look like that venue's property.
 
 ELSEVIER_DIR = PAPER / "elsevier"
-ELS_DOCX = ELSEVIER_DIR / (SLUG + ".docx")
-ELS_PDF = ELSEVIER_DIR / (SLUG + ".pdf")
 HIGHLIGHTS = ELSEVIER_DIR / "highlights.docx"
 
 MANIFEST = PAPER / "build_manifest.json"
+
+
+
+# ------------------------------------------------------- venue conditionals --
+#
+# One draft serves both venues. Where they genuinely differ -- the abstract
+# length band, the keyword vocabulary -- the difference is marked in the
+# markdown itself rather than held as a string in a build script, so that both
+# versions are visible side by side in the file an author edits.
+#
+#     <!-- #IEEE -->        ... only in the IEEE build ...     <!-- #END_IEEE -->
+#     <!-- #ELSEVIER -->    ... only in the Elsevier build ... <!-- #END_ELSEVIER -->
+#
+# Untagged text goes to every venue, which is nearly all of the paper. The
+# markers are HTML comments, so the draft still renders correctly in any
+# markdown viewer and the tags are invisible in it.
+#
+# Deliberately NOT supported: nesting, and unknown venue names. Both raise.
+# A conditional you cannot see the end of is how the wrong half of a document
+# ships, and the whole point of this mechanism is that a reader of the markdown
+# can see exactly what each venue receives.
+
+# "highlights" is not a venue. It is a recognised tag so that the block is
+# dropped from BOTH manuscripts -- the highlights are a separate Elsevier upload,
+# not part of any body text -- while read_highlights() pulls it out by name.
+VENUES = ("ieee", "elsevier", "highlights")
+
+_TAG_RE = re.compile(r"[ \t]*<!--\s*#(END_)?([A-Za-z_][A-Za-z0-9_]*)\s*-->[ \t]*\n?")
+
+
+def venue_tags(text: str) -> list[tuple[int, bool, str, int]]:
+    """Every marker as (position, is_end, venue, line_number)."""
+    out = []
+    for m in _TAG_RE.finditer(text):
+        line = text.count("\n", 0, m.start()) + 1
+        out.append((m.start(), bool(m.group(1)), m.group(2).lower(), line))
+    return out
+
+
+def check_venue_tags(text: str, where: str = "") -> list[str]:
+    """Every structural problem with the conditionals, as readable messages."""
+    problems, open_tag = [], None
+    for _pos, is_end, venue, line in venue_tags(text):
+        if venue not in VENUES:
+            problems.append("%s line %d: unknown venue #%s -- expected one of %s"
+                            % (where, line, venue.upper(),
+                               ", ".join(v.upper() for v in VENUES)))
+            continue
+        if not is_end:
+            if open_tag:
+                problems.append(
+                    "%s line %d: #%s opened while #%s is still open at line %d "
+                    "-- conditionals may not nest"
+                    % (where, line, venue.upper(), open_tag[0].upper(), open_tag[1]))
+            open_tag = (venue, line)
+        else:
+            if not open_tag:
+                problems.append("%s line %d: #END_%s with nothing open"
+                                % (where, line, venue.upper()))
+            elif open_tag[0] != venue:
+                problems.append("%s line %d: #END_%s closes #%s opened at line %d"
+                                % (where, line, venue.upper(),
+                                   open_tag[0].upper(), open_tag[1]))
+                open_tag = None
+            else:
+                open_tag = None
+    if open_tag:
+        problems.append("%s line %d: #%s is never closed"
+                        % (where, open_tag[1], open_tag[0].upper()))
+    return problems
+
+
+def apply_venue_tags(text: str, venue: str, where: str = "") -> str:
+    """Keep this venue's blocks, drop the others, remove every marker.
+
+    Raises on any structural problem rather than guessing: a mismatched tag
+    means someone is about to ship the wrong half of a document.
+    """
+    venue = venue.lower()
+    if venue not in VENUES:
+        raise BuildError("unknown venue %r -- expected one of %s"
+                         % (venue, ", ".join(VENUES)))
+    problems = check_venue_tags(text, where)
+    if problems:
+        raise BuildError("venue conditionals are malformed:\n  "
+                         + "\n  ".join(problems))
+
+    out, pos, drop_from = [], 0, None
+    for m in _TAG_RE.finditer(text):
+        is_end, tag = bool(m.group(1)), m.group(2).lower()
+        if not is_end:
+            if tag == venue:
+                out.append(text[pos:m.start()])          # keep, drop the marker
+            else:
+                out.append(text[pos:m.start()])
+                drop_from = m.end()                      # skip to the closer
+            pos = m.end()
+        else:
+            if drop_from is not None:
+                pos = m.end()                            # discard the block
+                drop_from = None
+            else:
+                out.append(text[pos:m.start()])
+                pos = m.end()
+    out.append(text[pos:])
+    return "".join(out)
 
 
 # ------------------------------------------------------------------- tools --
@@ -177,6 +299,45 @@ def current_draft(paper: Path | None = None) -> Path:
 
 def draft_version(paper: Path | None = None) -> int:
     return int(DRAFT_RE.match(current_draft(paper).name).group(1))
+
+
+# The title and the slug are DERIVED, not declared. Every output filename and
+# both on-page titles come from the draft's H1, so there is exactly one place
+# the paper is named.
+TITLE = read_title()
+SLUG = slugify(TITLE)
+CORRESPONDING = "Corresponding author: Altay Brusan (altay.bn@gmail.com)"
+
+
+IEEE_DOCX = IEEE_DIR / (SLUG + ".docx")
+IEEE_PDF = IEEE_DIR / (SLUG + ".pdf")
+SUPP_DOCX = SUPP_DIR / (SLUG + "_supplement.docx")
+SUPP_PDF = SUPP_DIR / (SLUG + "_supplement.pdf")
+ELS_DOCX = ELSEVIER_DIR / (SLUG + ".docx")
+ELS_PDF = ELSEVIER_DIR / (SLUG + ".pdf")
+
+
+# --------------------------------------------- content read from the draft --
+
+def read_highlights(draft: Path | None = None) -> list[str]:
+    """The Elsevier highlights, out of the draft's #HIGHLIGHTS block.
+
+    They are a separate upload rather than part of the manuscript, so the block
+    is stripped from both venue builds and read only here. Keeping them in the
+    draft means an author edits them beside the abstract they summarise, rather
+    than in a Python list inside the measurement repository.
+    """
+    d = Path(draft) if draft else current_draft()
+    text = d.read_text(encoding="utf-8")
+    m = re.search(r"<!--\s*#HIGHLIGHTS\s*-->(.*?)<!--\s*#END_HIGHLIGHTS\s*-->",
+                  text, re.S)
+    if not m:
+        raise BuildError("no #HIGHLIGHTS block in %s" % d.name)
+    bullets = [ln[2:].strip() for ln in m.group(1).splitlines()
+               if ln.startswith("- ")]
+    if not bullets:
+        raise BuildError("#HIGHLIGHTS block in %s has no '- ' bullets" % d.name)
+    return bullets
 
 
 # ----------------------------------------------------------------- helpers --
