@@ -1,14 +1,18 @@
 # `data/cwru/` — the bearing-vibration recordings
 
+The **recorded** half of the ten signal families. The five synthetic families
+are the sibling folders here; see `../README.md` for the whole set and what
+the ten together establish.
+
 Ten recordings from the **Case Western Reserve University Bearing Data Center**,
 the public benchmark the estimator is validated against in addition to synthetic
 signals. They are third-party data, not measurements taken for this study;
-everything measured here is under `encoder-energy/devices/` and
-`ackwait-energy/devices/`.
+everything measured here is under `../../results/encoder-energy/devices/` and
+`../../results/ackwait-energy/devices/`.
 
 They are included so the validation runs offline, without a download. If you
 would rather not keep third-party data in this tree, delete the `.mat` files —
-`estimator-validation/` ships the result JSONs, so nothing needs re-running to
+`../../results/estimator-validation/` ships the result JSONs, so nothing needs re-running to
 *read* the numbers, and the table below is enough to fetch them again.
 
 **Source:** <https://engineering.case.edu/bearingdatacenter/download-data-file>
@@ -46,6 +50,6 @@ for n in 97 105 118 130 169 185 197 209 222 234; do
 done
 ```
 
-`estimator-validation/cwru_loader.py` reads them with `scipy.io.loadmat`, picks
+`../../results/estimator-validation/cwru_loader.py` reads them with `scipy.io.loadmat`, picks
 the drive-end channel, and groups them into the five conditions the paper
 reports: `normal`, `inner_race`, `ball`, `outer_race`, and `all` pooled.

@@ -54,7 +54,10 @@ report/       everything downstream of the numbers
   build/        markdown to .docx/.pdf, and the reference checker
 
 library/      the codec in C and Python — the one copy, imported by both sides
-data/cwru/    the bearing recordings the estimator is validated against
+data/         the ten signal families the error law is tested against
+  cwru/         five recorded bearing conditions (third-party, checksummed)
+  gaussian/ white/ smooth/ step/ ar1/   five synthetic, generated + checkable
+  generate.py   rewrites the synthetic five; --check fails on drift
 ```
 
 **No firmware lives under `results/`, and no results live under `firmware/`.**
@@ -286,7 +289,7 @@ only in the floating-point ABI. That comparison means something only if the
 source is byte-identical. On 14 Aug 2026 it was not — the two builds carried
 different dead-code-elimination guards — and a table published as a controlled
 FPU comparison was nothing of the kind. The fault is documented in full in
-`encoder-energy/devices/wb55-cortex-m4f/results/cycles_2026-08-17.txt`
+`results/encoder-energy/devices/wb55-cortex-m4f/results/cycles_2026-08-17.txt`
 and in the `SINK` comment in `encoder-energy/firmware/codecs.c`.
 
 The standing defence is the **integer-codec control**: codecs that use no
