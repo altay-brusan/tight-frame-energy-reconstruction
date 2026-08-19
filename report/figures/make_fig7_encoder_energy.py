@@ -73,7 +73,7 @@ CODECS = [                                # order matches Table III
     ("frame_f32",  "frame\nfloat32"),
     ("frame_q15",  "frame\nQ15"),
     ("rs_8_4",     "RS(8,4)\nGF(256)"),
-    ("rs_8_4_32b", "RS(8,4)\n32 B"),
+    ("rs_8_4_32b", "RS(8,4)\n32 B in"),
     ("repeat",     "repetition"),
 ]
 BUILDS = ["Cortex-M4F, hardware FPU",

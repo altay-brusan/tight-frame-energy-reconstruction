@@ -63,7 +63,7 @@ box(xs[0], y, w, h, "Sense", r"$x \in \mathbb{R}^{16}$", BLUE_F, BLUE_E)
 box(xs[1], y, w, h, "Encode", r"$y = F^{\top}x \in \mathbb{R}^{32}$", BLUE_F, BLUE_E)
 box(xs[2], y, w, h, "Quantize", "float32 / q15", BLUE_F, BLUE_E)
 box(xs[3], y, w, h, "Bundle  $P=8$", r"stride $j$ mod 8", BLUE_F, BLUE_E)
-box(xs[4], y, w, h, "MQTT PUBLISH", "QoS 0, no ACK", BLUE_F, BLUE_E)
+box(xs[4], y, w, h, "MQTT-SN PUBLISH", "QoS 0, no ACK", BLUE_F, BLUE_E)
 for i in range(4):
     arrow(xs[i] + w, y + h / 2, xs[i + 1], y + h / 2)
 
