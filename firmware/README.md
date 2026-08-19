@@ -46,8 +46,8 @@ py generate.py --list     print the device table
 **Never edit anything under a device folder's `src/`.** Every generated file
 says so in its first line. Edit the shared source and regenerate:
 
-- `../encoder-energy/firmware/` — `main.cpp`, `codecs.c`, `frame_table.c`
-- `../ackwait-energy/firmware/` — `main.cpp`
+- `shared/encoder-energy/` — `main.cpp`, `codecs.c`, `frame_table.c`
+- `shared/ackwait-energy/` — `main.cpp`
 
 `--check` is the guard. Run it before believing any comparison drawn across two
 of these folders; on the FPU cell in particular, A1 against A2 means nothing
@@ -68,8 +68,8 @@ constant off a meter instead of resolving plateaus on a scope.
 
 **Tables III and IV of the manuscript were measured in that mode, not in the
 marker-pulse mode these folders build.** The provenance is recorded in
-`../encoder-energy/devices/*/results/energy_2026-08-17.txt` and
-`../ackwait-energy/devices/*/results/arms_2026-08-17.txt`.
+`../results/encoder-energy/devices/*/results/energy_2026-08-17.txt` and
+`../results/ackwait-energy/devices/*/results/arms_2026-08-17.txt`.
 
 The two modes execute the identical inner loop — same encoder call, same
 50-call batch, same buffers on the encoder side; same wait and same idle
@@ -94,6 +94,6 @@ Two channels, one shunt:
 - Trigger on CH2 rising, timebase long enough to see the whole staircase.
 - All grounds meet at the supply's negative terminal.
 
-If the Rigol is not to hand, `../ackwait-energy/devices/wb55-802154/logger-wb55/`
+If the Rigol is not to hand, `instruments/logger-wb55/`
 is a WB55 configured as a 12-bit shunt logger that reads the marker line on D2
 and prints CSV, 50 ms bins. It is an instrument, not a device under test.

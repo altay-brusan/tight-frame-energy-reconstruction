@@ -1,0 +1,202 @@
+# The decode-free estimator — numerical validation
+
+**What this establishes.** A gateway can compute the energy of a signal from
+*whatever coefficients happened to arrive*, without reconstructing the signal and
+without needing enough of them to reconstruct it at all. The estimator is
+
+```
+Ehat = (m / (A s)) * ||y_S||^2 = (n/s) * ||y_S||^2
+```
+
+where `S` is the survivor set, `s = |S|`, and `A = r = m/n` is the frame bound.
+Reconstruction needs `s >= n`; this needs `s >= 1`.
+
+This is the one part of the study that involves no hardware. It is a numerical
+argument, and it is presented as such: everything here is reproducible from this
+folder with no bench, no boards and no broker.
+
+---
+
+## Files
+
+| File | What it is |
+|---|---|
+| `claim3_parseval_validation.py` | the validation itself — eight blocks, three signal sources |
+| `cwru_loader.py` | loads the CWRU bearing-vibration benchmark (the real-signal source) |
+| `make_family_figure.py` | renders the per-family figure from the shipped JSONs; recomputes nothing |
+| `results/` | one JSON per signal family — ten in all |
+
+The frame under test is **imported from the shared codec library**, not
+reimplemented here:
+
+- `../frame-library/c/frame_table_gen.py` → `eqnorm_tight_frame`, the shipped
+  equal-norm tight frame at the same seed (1234) the C table was generated from.
+  The estimator is validated against the frame that is actually on the wire.
+- `../frame-library/frametest/frame_codec.py` → `make_tight_frame`, a frame that
+  is tight but *not* equal-norm. This is the **control** in block 2.
+- `../frame-library/host/experiment_offline.py` → `make_corpus`, the declared
+  transport corpora, for `--signals corpus`.
+
+---
+
+## The eight blocks
+
+1. **Frame sanity.** Unit-norm columns, `F Fᵀ = r I`, Parseval. If this fails,
+   nothing downstream means anything.
+2. **Unbiasedness, in two senses — and why both are needed.**
+   *Tightness* alone gives unbiasedness over random `S` for every fixed `x`.
+   *Equal (unit) norms* alone give unbiasedness over isotropic `x` for every
+   fixed `S`. Both are measured separately, and a **tight-but-not-equal-norm
+   control frame** is run to show the second half is load-bearing rather than
+   decorative.
+3. **The exact relative-RMS law.**
+   `RRMS(S)^2 = 2(xi(S) - 1)/(n+2)`, with `xi(S) := n * sum_i lambda_i^2 / s^2`
+   the flatness defect of the sub-frame spectrum, plus its closed form averaged
+   over uniform `s`-subsets, `E_S[xi] = (n/s)[1 + (s-1)(r-1)/(m-1)]`, against
+   Monte Carlo.
+4. **Packet erasure.** The same law under the stride map `j -> j mod P`
+   (`P = 8`, `g = 4`), enumerated **exhaustively over all 255 non-empty packet
+   subsets**. This is the erasure event that actually happens on a network; a
+   packet loss is not an arbitrary coefficient loss. (Why the stride map spreads
+   coefficients the way it does: see the long comment in
+   `../frame-library/host/wire.py`.)
+5. **Threshold alarm accuracy versus `s`.** The practical corollary: can a
+   gateway raise an alarm on `||x||^2 > theta` from `Ehat` alone? The threshold
+   is placed at the median epoch power — the hardest placement.
+6. **Quantisation bias**, and its closed-form correction.
+7. **The contrast against a systematic real parity code**, which is equal-norm
+   but not tight. The estimator acquires a signal-dependent bias. This is the
+   negative control for the whole claim.
+8. **Arithmetic cost**, decode-free (`s+1` MACs) against a least-squares decode
+   (`n²s + n³/3 + ns`).
+
+---
+
+## The three signal modes
+
+Assumption A1 (isotropic `x`) is what makes the RRMS law a statement about a
+*number* rather than about a *direction*, so the law is run against three kinds
+of signal rather than one.
+
+```
+py -3 claim3_parseval_validation.py
+py -3 claim3_parseval_validation.py --signals corpus --family white
+py -3 claim3_parseval_validation.py --signals corpus --family smooth
+py -3 claim3_parseval_validation.py --signals corpus --family step
+py -3 claim3_parseval_validation.py --signals corpus --family ar1
+py -3 claim3_parseval_validation.py --signals cwru --family all
+py -3 claim3_parseval_validation.py --signals cwru --family normal
+py -3 claim3_parseval_validation.py --signals cwru --family inner_race
+py -3 claim3_parseval_validation.py --signals cwru --family ball
+py -3 claim3_parseval_validation.py --signals cwru --family outer_race
+```
+
+| Mode | What it is | A1? |
+|---|---|---|
+| `gaussian` | i.i.d. `N(0, I_n)` | holds exactly |
+| `corpus` | the declared transport corpora from `../frame-library/host/experiment_offline.py`, seed 20260810: `white` is A1 again; `smooth` is genuinely coloured (Hanning-17 low pass); `step` is piecewise constant and strongly non-Gaussian; `ar1` is `rho = 0.9` | varies deliberately |
+| `cwru` | real machine-condition vibration: CWRU 12 kHz drive-end bearings, 0 hp / ~1797 rpm, in non-overlapping 16-sample blocks | not by construction |
+
+**Two claims must be told apart when reading the output.** Unbiasedness over
+erasure patterns for a fixed `x` follows from tightness alone (`E_S[G_S] =
+(s/n) I`), so it *cannot* depend on the signal family. The error *magnitude* is
+an average over signal direction, so a family whose blocks concentrate in a few
+directions of `R^n` may depart from the law. The runs measure both separately.
+
+The estimator ratio `Ehat/||x||^2` is scale invariant, so no per-block gain
+normalisation is applied to any source; only the direction distribution matters.
+
+---
+
+## What each output means
+
+Each run writes `results/claim3_parseval_results[_<source>_<family>].json`
+containing, per block: the sanity residuals, the two unbiasedness means and
+their standard errors (including the control frame's), the measured-versus-
+predicted RRMS curve against `s`, the exhaustive packet-erasure curve, the alarm
+accuracy table, the quantisation bias with and without correction, the parity-
+code contrast, and the MAC counts.
+
+`gaussian` mode additionally renders **`../../report/figures-out/parseval_validation.png`**.
+Other modes skip the figure so they cannot clobber the paper's gaussian one.
+
+Once all ten JSONs exist:
+
+```
+py -3 make_family_figure.py
+```
+
+which writes **`../../report/figures-out/error_vs_survivors_families.png`** —
+panel (a) overlays all ten measured packet-level curves on the *single*
+closed-form curve, and panel (b) is the residual (measured / predicted), one
+number per family, which is constant in `s` and is therefore the whole of the
+family effect.
+
+---
+
+## The reproducibility contract
+
+**`--signals gaussian` must reproduce `results/claim3_parseval_results.json` bit
+for bit.** That file is what the paper's Figures 2–4 are drawn from, and the
+gaussian run is the artifact's self-check that this code and those figures still
+describe the same experiment. Re-running it and diffing the JSON is the fastest
+way for a reader to confirm the numerical half of the paper.
+
+Two things guarantee it, and both are fragile:
+
+- the fixed seeds — frame seed 1234, rng seed 20260814;
+- **the discarded gaussian draw** at `X_iso`, which is made in *every* signal
+  mode and then thrown away in the non-gaussian ones. Its only purpose is to
+  leave the rng stream in an identical state before the erasure-pattern draws.
+  That buys two things at once: gaussian reproduces the original numbers exactly,
+  and every family meets the *same sequence* of survivor sets, which is what
+  makes the family comparison paired rather than merely similar.
+
+Any edit that adds, removes or reorders a draw from `rng` breaks this silently.
+If you change one, re-run gaussian and diff before committing.
+
+---
+
+## Getting the CWRU data
+
+The `--signals cwru` mode needs ten `.mat` recordings, ~29 MB, which are **not
+in this tree**. They live at the repository root in `data/cwru/`, deliberately
+outside the code, and are fetched from Case Western Reserve University:
+
+```
+curl -L -o data/cwru/97.mat  https://engineering.case.edu/sites/default/files/97.mat
+curl -L -o data/cwru/105.mat https://engineering.case.edu/sites/default/files/105.mat
+curl -L -o data/cwru/169.mat https://engineering.case.edu/sites/default/files/169.mat
+curl -L -o data/cwru/209.mat https://engineering.case.edu/sites/default/files/209.mat
+curl -L -o data/cwru/118.mat https://engineering.case.edu/sites/default/files/118.mat
+curl -L -o data/cwru/185.mat https://engineering.case.edu/sites/default/files/185.mat
+curl -L -o data/cwru/222.mat https://engineering.case.edu/sites/default/files/222.mat
+curl -L -o data/cwru/130.mat https://engineering.case.edu/sites/default/files/130.mat
+curl -L -o data/cwru/197.mat https://engineering.case.edu/sites/default/files/197.mat
+curl -L -o data/cwru/234.mat https://engineering.case.edu/sites/default/files/234.mat
+```
+
+Run those from the repository root. The exact id → condition mapping (normal
+baseline, inner race / ball / outer race at 0.007, 0.014 and 0.021 inch) is the
+`CWRU_FILES` table in `cwru_loader.py`, which is the authority; check it against
+the list above if a URL 404s.
+
+Scope: the 12 kHz **drive-end** set at motor load 0 hp (~1797 rpm), which is the
+configuration every bearing-diagnosis paper reports. Only the drive-end
+accelerometer channel is used — that is where the fault signatures are
+strongest. A single global scaling to unit RMS is applied so the quantiser step
+and the alarm threshold sit in the same numerical range as the synthetic
+corpora; no per-block normalisation is applied, and none is needed, because the
+estimator is scale invariant.
+
+The ten `results/claim3_parseval_results_cwru_*.json` files are shipped, so
+**the CWRU download is only needed to re-run those modes**, not to read the
+result or to rebuild the family figure.
+
+---
+
+## Requirements
+
+`numpy`, and `scipy` for `--signals cwru` (the `.mat` loader). `matplotlib` for
+the figures. Python is invoked as `py -3` on this machine — `python` is not on
+PATH. See the top-level [`../README.md`](../README.md) for the full toolchain.

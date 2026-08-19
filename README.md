@@ -26,9 +26,39 @@ trust it.
 
 | | Question | Where |
 |---|---|---|
-| **Estimator** | Is the decode-free estimate unbiased, and does its closed-form error law hold on real signals? | `estimator-validation/` |
-| **Experiment 1** | What does *computing* the redundancy cost the sender, and does the ranking between schemes change with the processor? | `encoder-energy/` |
-| **Experiment 2** | When the sender blocks on an acknowledgement that never comes, does the radio stay powered or doze? | `ackwait-energy/` |
+| **Estimator** | Is the decode-free estimate unbiased, and does its closed-form error law hold on real signals? | `results/estimator-validation/` |
+| **Experiment 1** | What does *computing* the redundancy cost the sender, and does the ranking between schemes change with the processor? | `results/encoder-energy/` |
+| **Experiment 2** | When the sender blocks on an acknowledgement that never comes, does the radio stay powered or doze? | `results/ackwait-energy/` |
+
+## The layout, in one screen
+
+Three folders carry the work, split by what a thing *is* rather than which
+experiment it belongs to. Code that runs on a board is in one place; everything
+a board produced is in another; everything the manuscript needs is in a third.
+
+```
+firmware/     everything that runs on a microcontroller, and nothing else
+  shared/       THE sources: encoder-energy/, ackwait-energy/, cubeide/
+  devices/      seven standalone per-board builds, generated from shared/
+  instruments/  logger-wb55 — a measuring device, not a device under test
+  generate.py   derives devices/ from shared/; --check fails on drift
+
+results/      what the experiments produced, and the scripts that read it
+  encoder-energy/        cycle and energy tables per board, staircase_energy.py
+  ackwait-energy/        arm tables, scope captures, figures, capture + plot
+  estimator-validation/  the numerical validation and its shipped JSON
+
+report/       everything downstream of the numbers
+  figures/      the renderers that draw the manuscript's figures
+  figures-out/  where they write in a standalone checkout
+  build/        markdown to .docx/.pdf, and the reference checker
+
+frame-library/  the codec in C and Python — the one copy, imported by both sides
+data/cwru/      the bearing recordings the estimator is validated against
+```
+
+**No firmware lives under `results/`, and no results live under `firmware/`.**
+That is the whole rule.
 
 ---
 
@@ -61,7 +91,7 @@ link. This is the only copy; the firmware and the validation both build on it.
 | `framemqtt/demo_framemqtt.py` | end-to-end demo against a live Mosquitto broker, with injectable loss |
 | `framemqtt/test_recovery.py` | broker-free check of both recovery strategies over many random drop patterns |
 
-### `estimator-validation/` — the numerical half
+### `results/estimator-validation/` — the numerical half
 
 | Item | What it does |
 |---|---|
@@ -70,39 +100,40 @@ link. This is the only copy; the firmware and the validation both build on it.
 | `make_family_figure.py` | draws Fig. 6 — one closed-form law against ten signal families, and the residual that is the whole of the family effect |
 | `results/*.json` | the shipped results, one per signal source. The Gaussian run must reproduce `claim3_parseval_results.json` **bit for bit**: that is the artifact's own self-check |
 
-### `encoder-energy/` — Experiment 1
+### `results/encoder-energy/` — Experiment 1
 
 Five codecs at matched 2× redundancy, built for three targets **from one
 source**. No radio, no link: one board, scope on the supply.
 
+The firmware for it is in `firmware/shared/encoder-energy/`; what follows is
+what the boards produced.
+
 | Item | What it does |
 |---|---|
-| `firmware/main.cpp` | the bench runner: cycle table over serial, then a marker-driven current staircase |
-| `firmware/codecs.c`, `.h` | the five codecs — `frame_f32`, `frame_q15`, `rs_8_4`, `repeat` (the zero-arithmetic floor), `rs_8_4_32b` (an equal-bytes control) |
-| `firmware/frame_table.c`, `.h` | the frame table as the firmware sees it |
-| `platformio.ini` | aims that one source at all three targets, with the ST-Link serials pinned |
-| `cubeide/bench_core.c`, `.h` | the same bench under CubeIDE, where the hard-float / soft-float switch is a project setting rather than a fight with the Arduino core |
 | `analysis/staircase_energy.py` | turns the bench readings into the energy-per-block table |
-| `devices/wb55-cortex-m4f/` | Cortex-M4F, both float ABIs — wiring, procedure, and the results obtained |
+| `devices/wb55-cortex-m4f/` | Cortex-M4F, both float ABIs — wiring, procedure, and `results/{cycles,energy}_2026-08-17.txt` |
 | `devices/bluepill-cortex-m3/` | Cortex-M3, no FPU exists — same |
 
-### `ackwait-energy/` — Experiment 2
+### `results/ackwait-energy/` — Experiment 2
 
 Five arms — radio off, idle with and without power-save, send-and-wait with and
 without — each announced on a marker GPIO. There is deliberately **no peer
 node**: the firmware publishes to a destination that will never answer, because
 a working receiver would end the wait and destroy the measurement.
 
+The firmware is in `firmware/shared/ackwait-energy/`; what follows is what the
+boards produced.
+
 | Item | What it does |
 |---|---|
-| `firmware/main.cpp` | one arm per binary, selected at compile time, with association proven before any arm runs |
-| `firmware/wifi_credentials.h.example` | copy to `wifi_credentials.h` and fill in; the real file is git-ignored and never published |
-| `platformio.ini` | the ESP8266 and ESP32 builds |
 | `scope_capture.py` | drives the Rigol MSO8104 over USBTMC and writes a gated `.npz` record — the gates are the point, see the traps below |
 | `plot_arms.py` | renders every saved record as a figure |
 | `figures/` | those rendered traces, per arm and per chip |
 | `devices/esp8266/`, `devices/esp32/` | wiring, procedure, and `results/arms_2026-08-17.txt` — the numbers in the paper, with the exact `.npz` behind each one |
-| `devices/wb55-802154/logger-wb55/` | the 802.15.4 leg: logger firmware only, not yet measured |
+| `devices/*/results/scope/` | fourteen captures, named `<board>_arm<N>_<stamp>.npz`. **Not one per arm:** arm 1 was never scoped on either chip and arm 3 was not on the ESP8266, both being flat DC read off the supply; arm 4 has repeats because its current oscillates on the beacon schedule |
+
+The 802.15.4 leg has no folder here, because it has never been measured. Its
+scaffold is `firmware/devices/ackwait-wb55-802154/`.
 
 ### `firmware/` — one folder, one board, one flash
 
@@ -130,7 +161,7 @@ below. Note also that Tables III and IV were measured in the fixed-phase /
 fixed-arm mode, which these builds do not carry; `firmware/README.md` says what
 that means for a number you take with them.
 
-### `figures/` — the renderers
+### `report/figures/` — the renderers
 
 These compute nothing. They read results produced elsewhere in this tree and
 write PNGs for the manuscript.
@@ -140,7 +171,7 @@ write PNGs for the manuscript.
 | `make_fig1_conventional.py` | Fig. 1 — the conventional pipeline, the baseline this study replaces |
 | `make_fig2_system.py` | Fig. 2 — the decode-free pipeline |
 | `make_v8_figures.py` | Figs. 3–5 — the frame table, the packetisation, the survival plot, and the error law against the enumerated loss patterns |
-| `../estimator-validation/make_family_figure.py` | Fig. 6 — the same law across all ten signal families |
+| `../../results/estimator-validation/make_family_figure.py` | Fig. 6 — the same law across all ten signal families |
 | `make_fig7_encoder_energy.py` | Fig. 7 — encoder energy per block, five codecs on three builds |
 | `make_fig8_ackwait_arms.py` | Fig. 8 — the five acknowledgement-wait arms on both chips |
 | `make_graphical_abstract.py` | the graphical abstract |
@@ -152,10 +183,12 @@ public benchmark the estimator is validated against alongside synthetic signals.
 Third-party data, included so the validation runs without a download. Source,
 citation, per-file checksums and re-fetch commands: `data/cwru/README.md`.
 
-### `paper-build/` — manuscript production
+### `report/build/` — manuscript production
 
-Kept for completeness, not for reuse: these scripts carry absolute paths into the
-author's manuscript directory and will not run from this tree unchanged.
+These build the manuscript, whose markdown sources live in the author's paper
+tree, not in this artifact. They look for it beside the artifact root and take
+`TIGHT_FRAME_PAPER` as an override; without one they exit saying so rather than
+failing obscurely.
 
 | Item | What it does |
 |---|---|
@@ -175,7 +208,7 @@ Nothing below needs hardware, a broker, or an instrument.
 py -3 frame-library/host/tests/run_all.py
 
 # 2. the estimator, against the shipped result JSON, bit for bit
-py -3 estimator-validation/claim3_parseval_validation.py
+py -3 results/estimator-validation/claim3_parseval_validation.py
 
 # 3. the whole link, both arms, no hardware
 py -3 frame-library/host/experiment_offline.py
@@ -187,28 +220,35 @@ py -3 frame-library/host/experiment_offline.py
 
 ```bash
 # numerical results
-py -3 estimator-validation/claim3_parseval_validation.py
-py -3 estimator-validation/claim3_parseval_validation.py --signals corpus --family white
+py -3 results/estimator-validation/claim3_parseval_validation.py
+py -3 results/estimator-validation/claim3_parseval_validation.py --signals corpus --family white
 #   ... repeat for smooth, step, ar1, and --signals cwru for each condition
-py -3 estimator-validation/make_family_figure.py
+py -3 results/estimator-validation/make_family_figure.py
 
 # codec self-tests (the C stage needs make + gcc)
 py -3 frame-library/host/tests/run_all.py
 
-# firmware builds — compiles, flashes nothing
-cd encoder-energy && pio run          # all three targets
+# firmware — compiles, flashes nothing
+py -3 firmware/generate.py --check                     # per-board copies match shared/
+cd firmware/shared/encoder-energy && pio run           # all three encoder targets
 cd ../ackwait-energy && pio run -e esp8266
+cd ../../devices/encoder-wb55-cortex-m4f-hardfloat && pio run   # or one board alone
 
 # figures
-py -3 figures/make_v8_figures.py
-py -3 figures/make_fig1_conventional.py
-py -3 figures/make_fig2_system.py
-py -3 figures/make_fig7_encoder_energy.py
-py -3 figures/make_fig8_ackwait_arms.py
+py -3 report/figures/make_v8_figures.py
+py -3 report/figures/make_fig1_conventional.py
+py -3 report/figures/make_fig2_system.py
+py -3 report/figures/make_fig7_encoder_energy.py
+py -3 report/figures/make_fig8_ackwait_arms.py
 ```
 
-The hardware measurements need the bench; each `devices/*/README.md` carries the
-wiring, the shunt value, the procedure and the sanity checks.
+Figures land in `report/figures-out/` in a standalone checkout, and in the
+author's `paper/` tree when one is found beside the artifact.
+
+The hardware measurements need the bench. `firmware/devices/*/README.md` carries
+the wiring, the shunt and the procedure for flashing one board;
+`results/*/devices/*/README.md` carries what that board produced and the traps
+found along the way.
 
 ---
 
@@ -271,7 +311,7 @@ and exits non-zero. Version 3.14.2, CPython, MSVC 64-bit.
 | `matplotlib` | 3.10.8 | every figure |
 | `pyvisa`, `pyvisa-py`, `pyusb` | 1.16.2 / 0.8.1 / 1.3.1 | scope capture only |
 | `paho-mqtt` | 2.1.0 | live broker only |
-| `python-docx`, `pywin32` | 1.1.2 / 312 | `paper-build/` only |
+| `python-docx`, `pywin32` | 1.1.2 / 312 | `report/build/` only |
 | `reedsolo` | not installed | optional cross-check of the GF(256) arithmetic; `rs_baseline.py` is self-validating without it |
 
 Only `numpy` is needed by everything. Offline work needs no broker and no

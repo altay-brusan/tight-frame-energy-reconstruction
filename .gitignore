@@ -14,4 +14,4 @@ frame-library/host/out/
 # Local WiFi credentials — never publish
 **/wifi_credentials.h
 # Figure output in a standalone checkout (the author tree writes to paper/ instead).
-figures-out/
+report/figures-out/

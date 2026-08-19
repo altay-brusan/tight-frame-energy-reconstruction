@@ -100,7 +100,7 @@ identically to every arm of the experiment. See the header table in
 |---|---|
 | `../estimator-validation/claim3_parseval_validation.py` | `c/frame_table_gen.py` (the shipped frame), `frametest/frame_codec.py` (the tight-but-not-equal-norm control), `host/experiment_offline.py` (the signal corpora) |
 | `../figures/make_v8_figures.py` | `c/frame_table_gen.py`, so the diagrams draw the same `F` the firmware uses |
-| `../encoder-energy/firmware/` | **nothing at runtime** — its `frame_table.c/h` is a *generated* n=16, m=32 table from `c/frame_table_gen.py`, compiled into the benchmark. Regenerate it with that script; do not hand-edit it |
+| `../firmware/shared/encoder-energy/` | **nothing at runtime** — its `frame_table.c/h` is a *generated* n=16, m=32 table from `c/frame_table_gen.py`, compiled into the benchmark. Regenerate it with that script; do not hand-edit it |
 
 ---
 

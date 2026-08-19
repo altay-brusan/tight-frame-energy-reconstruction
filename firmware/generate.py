@@ -9,7 +9,7 @@ other.  A reader wants to pick up ONE folder, open it, and flash ONE board
 without reading a build matrix.  The experiment wants exactly ONE copy of every
 encoder, because on 14 Aug 2026 two builds of the same chip drifted apart in
 source and voided a published FPU comparison (see the SINK comment in
-../encoder-energy/firmware/codecs.c).
+shared/encoder-energy/codecs.c).
 
 The resolution is that the per-device folders are DERIVED, never authored.
 This script copies the shared source, removes the `-D FIXED_PHASE` / `-D
@@ -22,7 +22,7 @@ per-device platformio.ini.  Nothing under a device folder's src/ is hand-edited.
 
 --check is the guard.  Run it before believing any comparison across two of
 these folders.  If it fails, the fix is to edit the SHARED source under
-../encoder-energy/firmware/ or ../ackwait-energy/firmware/ and regenerate --
+shared/encoder-energy/ or shared/ackwait-energy/ and regenerate --
 never to patch a generated copy.
 
 WHAT IS NOT GENERATED.  ackwait-wb55-802154/ is hand-authored: the 802.15.4 leg
@@ -36,11 +36,11 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-REPO = ROOT.parent
-ENC_FW = REPO / "encoder-energy" / "firmware"
-ACK_FW = REPO / "ackwait-energy" / "firmware"
-CUBE = REPO / "encoder-energy" / "cubeide"
+ROOT = Path(__file__).resolve().parent          # firmware/
+DEVICE_DIR = ROOT / "devices"                   # where the per-board folders go
+ENC_FW = ROOT / "shared" / "encoder-energy"
+ACK_FW = ROOT / "shared" / "ackwait-energy"
+CUBE = ROOT / "shared" / "cubeide"
 
 # Folders this script does not own.  Hand-authored, left untouched.
 HAND_AUTHORED = {"ackwait-wb55-802154"}
@@ -156,34 +156,34 @@ def banner(dev, shared_rel):
 # Declared rewrites, per shared source
 # --------------------------------------------------------------------------
 
-ENC_OLD_ONESOURCE = """ * Artifact component: code/encoder-energy/firmware/.
+ENC_OLD_ONESOURCE = """ * Artifact component: code/firmware/shared/encoder-energy/.
  *
  * ONE SOURCE, THREE TARGETS.  This file, codecs.c and frame_table.c are
  * compiled UNCHANGED into all three builds of the experiment:
  *     wb55            NUCLEO-WB55RG, Cortex-M4F, hardware float   (A1)
  *     wb55_softfloat  NUCLEO-WB55RG, same silicon, software float (A2)
  *     bluepill        Blue Pill F103, Cortex-M3, no FPU exists    (A3)
- * The per-device folders under ../devices/ hold the wiring, the procedure and
- * the measured numbers, and nothing else.  They contain NO firmware, and must
- * not: A1 and A2 are only comparable if the source is byte-identical, and a
- * published measurement round was already voided by two builds drifting apart.
+ * The per-device folders under results/encoder-energy/devices/ hold the wiring,
+ * the procedure and the measured numbers, and nothing else.  They hold NO code,
+ * and must not: A1 and A2 are only comparable if the source is byte-identical,
+ * and a published round was already voided by two builds drifting apart.
 """
 
 ENC_OLD_INVOKE = """ * Invoke:  pio run -e <wb55|wb55_softfloat|bluepill> -t upload -t monitor
- *          from code/encoder-energy/.  See ../platformio.ini.
+ *          from code/firmware/shared/encoder-energy/.  See ./platformio.ini.
 """
 
-ACK_OLD_ONESOURCE = """ * Artifact component: code/ackwait-energy/firmware/.
+ACK_OLD_ONESOURCE = """ * Artifact component: code/firmware/shared/ackwait-energy/.
  *
  * ONE SOURCE, TWO TARGETS.  This file is compiled unchanged for both WiFi
  * boards; the only thing that varies is what the platform makes available, and
  * every such difference is bracketed by #if and justified in a comment where it
- * appears.  ../devices/esp8266/ and ../devices/esp32/ hold the wiring, the
+ * appears.  results/ackwait-energy/devices/{esp8266,esp32}/ hold the wiring, the
  * procedure and the measured results — no firmware.  As in Experiment 1, a
  * per-device copy of the source would make the two legs incomparable.
 """
 
-ACK_OLD_INVOKE = """ * Invoke:  pio run -e esp8266 -t upload -t monitor   (from code/ackwait-energy/)
+ACK_OLD_INVOKE = """ * Invoke:  pio run -e esp8266 -t upload -t monitor   (from this directory)
  *          pio run -e esp32   -t upload -t monitor
 """
 
@@ -206,7 +206,7 @@ ACK_NEW_LED = """/* ---- status LED, per platform ------------------------------
 
 def derived_header(dev, shared, mode_flag, others):
     return (
-        " * Artifact component: code/firmware/%s/src/ (GENERATED).\n"
+        " * Artifact component: code/firmware/devices/%s/src/ (GENERATED).\n"
         " *\n"
         " * ONE SOURCE, MANY TARGETS.  This file is a mechanical copy of\n"
         " * %s, with the `-D %s` branches removed so that\n"
@@ -300,9 +300,9 @@ DEVICES = [
 
 def render_ini(dev):
     shared_dir = (
-        "../../encoder-energy/firmware/"
+        "../../shared/encoder-energy/"
         if dev["exp"] == "encoder"
-        else "../../ackwait-energy/firmware/"
+        else "../../shared/ackwait-energy/"
     )
     lines = [
         "; ============================================================================",
@@ -343,7 +343,7 @@ def build_files(dev):
     files = {}
 
     if dev["exp"] == "encoder":
-        shared = "code/encoder-energy/firmware/main.cpp"
+        shared = "code/firmware/shared/encoder-energy/main.cpp"
         src = (ENC_FW / "main.cpp").read_text(encoding="utf-8")
         src = substitute(
             src,
@@ -361,11 +361,11 @@ def build_files(dev):
         files["src/main.cpp"] = banner(dev, shared) + src
         for name in ("codecs.c", "codecs.h", "frame_table.c", "frame_table.h"):
             body = (ENC_FW / name).read_text(encoding="utf-8")
-            files["src/" + name] = banner(dev, "code/encoder-energy/firmware/" + name) + body
+            files["src/" + name] = banner(dev, "code/firmware/shared/encoder-energy/" + name) + body
         files["platformio.ini"] = render_ini(dev)
 
     elif dev["exp"] == "ackwait":
-        shared = "code/ackwait-energy/firmware/main.cpp"
+        shared = "code/firmware/shared/ackwait-energy/main.cpp"
         src = (ACK_FW / "main.cpp").read_text(encoding="utf-8")
         src = substitute(
             src,
@@ -393,10 +393,10 @@ def build_files(dev):
         # wants are gathered so the operator copies them from ONE place.
         for name in ("bench_core.c", "bench_core.h"):
             body = (CUBE / name).read_text(encoding="utf-8")
-            files["src/" + name] = banner(dev, "code/encoder-energy/cubeide/" + name) + body
+            files["src/" + name] = banner(dev, "code/firmware/shared/cubeide/" + name) + body
         for name in ("codecs.c", "codecs.h", "frame_table.c", "frame_table.h"):
             body = (ENC_FW / name).read_text(encoding="utf-8")
-            files["src/" + name] = banner(dev, "code/encoder-energy/firmware/" + name) + body
+            files["src/" + name] = banner(dev, "code/firmware/shared/encoder-energy/" + name) + body
 
     else:
         raise SystemExit("unknown experiment kind %r" % dev["exp"])
@@ -420,7 +420,7 @@ def main():
     drift = []
     written = 0
     for dev in DEVICES:
-        out = ROOT / dev["id"]
+        out = DEVICE_DIR / dev["id"]
         for rel, content in build_files(dev).items():
             path = out / rel
             if args.check:
