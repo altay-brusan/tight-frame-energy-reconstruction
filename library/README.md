@@ -49,6 +49,9 @@ The right-hand column also carries the only third-party dependencies the
 artifact does not otherwise need — `paho-mqtt` and `reedsolo`. Nothing in the
 left-hand column requires either.
 
+The protocol those modules will be run under, and the seeded loss schedules that
+make the comparison paired, are in `../paper2-crossover/`.
+
 **The folder names are load-bearing. Do not rename them.** Two relative paths are
 resolved at runtime and will break silently:
 
@@ -138,11 +141,11 @@ implementations (`workspace/impl/c`, `workspace/impl/host`, and the
 assembling the publication artifact. This is now the **only** copy in the
 repository; the `bench/lib/` location it lived in no longer exists.
 
-Two things were deliberately not brought along: the `out/` result files, which
-belong to the offline experiment runs rather than to the library, and the seeded
-loss `schedules/`, which are an experiment asset and remain in
-`bench/exp3-loss-sweep/schedules/` (Experiment 3 is not part of this artifact —
-it has not been run).
+The `out/` result files were deliberately not brought along: they belong to the
+offline experiment runs rather than to the library. The seeded loss
+`schedules/` are an experiment asset rather than library code and live in
+`../paper2-crossover/schedules/`, beside the protocol that declares them; that
+study has not been run and is not part of the published paper.
 
 ## Requirements
 

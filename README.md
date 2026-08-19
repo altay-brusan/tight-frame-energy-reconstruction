@@ -54,6 +54,7 @@ report/       everything downstream of the numbers
   build/        markdown to .docx/.pdf, and the reference checker
 
 library/      the codec in C and Python — the one copy, imported by both sides
+paper2-crossover/   pre-registered protocol and loss schedules for a study not yet run
 data/         the ten signal families the error law is tested against
   cwru/         five recorded bearing conditions (third-party, checksummed)
   gaussian/ white/ smooth/ step/ ar1/   five synthetic, generated + checkable
@@ -171,6 +172,22 @@ is a second supply that bypasses the current path.
 below. Note also that Tables III and IV were measured in the fixed-phase /
 fixed-arm mode, which these builds do not carry; `firmware/README.md` says what
 that means for a number you take with them.
+
+### `paper2-crossover/` — pre-registered, not yet run
+
+**Nothing here contributes to the published paper**: no test, no result, no
+measurement. It holds the protocol for the retransmission-versus-redundancy
+crossover study the Conclusion defers, and the 25 seeded loss schedules that
+study will use — fixed in advance so the loss model cannot be tuned after the
+answer is known.
+
+It lives in this repository so the date is on the record. A protocol fixed in
+advance is only worth something if it can be shown to have been fixed in
+advance. Its simulators are the *paper 2* rows of `library/README.md`.
+
+All 25 schedules verify against their manifests, and all regenerate
+byte-identically from `library/host/drop_schedule.py` — checked across a numpy
+version change, so PCG64 stability is demonstrated rather than assumed.
 
 ### `report/figures/` — the renderers
 

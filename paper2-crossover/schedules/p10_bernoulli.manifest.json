@@ -1,0 +1,12 @@
+{
+  "model": "bernoulli",
+  "seed": 20260810,
+  "downlink_seed": 33945754,
+  "n_epochs": 500,
+  "P": 8,
+  "generator": "numpy PCG64",
+  "p": 0.1,
+  "downlink_p": 0.1,
+  "sha256": "55b6d2a225aeaaea29b7a2d62998903a486cc1837ce5ff1268192bfb62496852",
+  "numpy_version": "2.4.4"
+}

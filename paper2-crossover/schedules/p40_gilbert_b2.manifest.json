@@ -1,0 +1,15 @@
+{
+  "model": "gilbert",
+  "seed": 20260810,
+  "downlink_seed": 33945754,
+  "n_epochs": 500,
+  "P": 8,
+  "generator": "numpy PCG64",
+  "p": 0.4,
+  "downlink_p": 0.4,
+  "mean_burst": 2.0,
+  "p_good_to_bad": 0.33333333333333337,
+  "p_bad_to_good": 0.5,
+  "sha256": "4351c9e0dd4c5ee8a74f385bb3a8bb1d07e8eea3bc0503e4f136f3891a553e07",
+  "numpy_version": "2.4.4"
+}
