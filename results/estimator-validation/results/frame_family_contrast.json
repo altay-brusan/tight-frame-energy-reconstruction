@@ -1,0 +1,67 @@
+{
+ "geometry": {
+  "n": 16,
+  "m": 32,
+  "P": 8,
+  "g": 4,
+  "seed": 1234,
+  "patterns": 70
+ },
+ "families": {
+  "eqnorm": {
+   "tightness_fro_err": 6.8916261629120384e-15,
+   "max_col_norm_dev": 1.3322676295501878e-15,
+   "rrms_best_pct": 21.095770969924317,
+   "rrms_typical_pct": 23.06059986104887,
+   "rrms_worst_pct": 24.37175133194629,
+   "spread_pct_of_typical": 14.20596333903419,
+   "worst_four_packet_cond": 1737.6566550466284,
+   "singular_four_packet_patterns": 0,
+   "maximally_robust_on_packet_map": true
+  },
+  "harmonic": {
+   "tightness_fro_err": 1.1286155530982202e-14,
+   "max_col_norm_dev": 2.220446049250313e-16,
+   "rrms_best_pct": 11.785113019775771,
+   "rrms_typical_pct": 21.821789023599234,
+   "rrms_worst_pct": 26.51168550474968,
+   "spread_pct_of_typical": 67.48563313964688,
+   "worst_four_packet_cond": 15.25705168826562,
+   "singular_four_packet_patterns": 10,
+   "maximally_robust_on_packet_map": false
+  },
+  "harmonic_rot": {
+   "tightness_fro_err": 1.2397319315227164e-14,
+   "max_col_norm_dev": 2.220446049250313e-16,
+   "rrms_best_pct": 11.785113019775771,
+   "rrms_typical_pct": 21.821789023599223,
+   "rrms_worst_pct": 26.511685504749654,
+   "spread_pct_of_typical": 67.4856331396468,
+   "worst_four_packet_cond": 15.25705168826564,
+   "singular_four_packet_patterns": 10,
+   "maximally_robust_on_packet_map": false
+  },
+  "gaussian": {
+   "tightness_fro_err": 3.6738226942591355e-15,
+   "max_col_norm_dev": 0.3766324413347226,
+   "rrms_best_pct": 21.492928871832802,
+   "rrms_typical_pct": 23.821273387739126,
+   "rrms_worst_pct": 25.900363549465087,
+   "spread_pct_of_typical": 18.502095189843224,
+   "worst_four_packet_cond": 1618.9946638984966,
+   "singular_four_packet_patterns": 0,
+   "maximally_robust_on_packet_map": true
+  },
+  "repetition": {
+   "tightness_fro_err": 0.0,
+   "max_col_norm_dev": 0.0,
+   "rrms_best_pct": 33.33333333333333,
+   "rrms_typical_pct": 33.33333333333333,
+   "rrms_worst_pct": 33.33333333333333,
+   "spread_pct_of_typical": 0.0,
+   "worst_four_packet_cond": Infinity,
+   "singular_four_packet_patterns": 70,
+   "maximally_robust_on_packet_map": false
+  }
+ }
+}
