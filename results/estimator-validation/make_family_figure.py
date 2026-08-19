@@ -75,6 +75,13 @@ r = m / n
 # --------------------------------------------------------------------- palette
 INK, MUTED, LIGHT = "#202124", "#5f6368", "#9aa0a6"
 BLUE, AMBER = "#1a56db", "#b26000"
+
+# One colour and one marker per family, so a single trace can be followed
+# through panel (a). The hues are the validated categorical order and pass
+# every check on this surface (worst adjacent CVD dE 9.1, protan); marker
+# shape repeats the identity without colour, for greyscale print.
+SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4"]
+MARKERS = ["o", "s", "^", "D", "v"]
 GRID, SURF, BAND = "#dcdfe3", "#ffffff", "#f1f3f4"
 LAW = "#8e949c"
 
@@ -149,8 +156,14 @@ SYNTHETIC = [f for f in FAMILIES if f[2] == "syn"]
 RECORDED = [f for f in FAMILIES if f[2] == "real"]
 
 
-def render(families, path, head_a, head_b, legend_label, colour, marker):
-    """One figure for one group of families. Nothing here is recomputed."""
+def render(families, path, head_a, head_b, group_label):
+    """One figure for one group of families. Nothing here is recomputed.
+
+    Colour and marker are bound to the family by its position in `families`, not
+    by its rank in panel (b): that panel sorts by ratio, and a sort must never
+    repaint the series it reorders.
+    """
+    style = {tag: (SERIES[i], MARKERS[i]) for i, (tag, _l, _g) in enumerate(families)}
     fig = plt.figure(figsize=(W, 2.80))
     ax = fig.add_axes([0.150, 0.590, 0.835, 0.350])
     bx = fig.add_axes([0.335, 0.150, 0.650, 0.270])
@@ -160,12 +173,10 @@ def render(families, path, head_a, head_b, legend_label, colour, marker):
     ax.plot(ss, law, color=LAW, lw=4.4, solid_capstyle="round", zorder=2,
             label="closed-form law  "
             r"$\sqrt{\frac{2\,(n-1)\,(m-s)}{(n+2)\,s\,(m-1)}}$")
-    for tag, _, _grp in families:
-        ax.plot(S_PKT, curve(tag), color=colour, lw=0.85, zorder=3,
-                marker=marker, ms=2.6, mfc=SURF, mew=0.7)
-    # one legend proxy, so the group reads as a group and not as five series
-    ax.plot([], [], color=colour, lw=0.85, marker=marker, ms=2.6, mfc=SURF,
-            mew=0.7, label=legend_label)
+    for tag, lab, _grp in families:
+        col, mk = style[tag]
+        ax.plot(S_PKT, curve(tag), color=col, lw=0.85, zorder=3,
+                marker=mk, ms=2.6, mfc=SURF, mew=0.7, label=lab)
 
     ax.set_xlim(2.6, 33.6)
     ax.set_ylim(0, 78)
@@ -181,9 +192,10 @@ def render(families, path, head_a, head_b, legend_label, colour, marker):
         ax.spines[side].set_visible(False)
     for side in ("left", "bottom"):
         ax.spines[side].set_color(LIGHT)
-    leg = ax.legend(loc="upper right", fontsize=5.4, frameon=False,
-                    handlelength=1.4, borderaxespad=0.0, labelspacing=0.32,
-                    handletextpad=0.5, bbox_to_anchor=(1.005, 1.035))
+    leg = ax.legend(loc="upper right", fontsize=5.0, frameon=False, ncol=2,
+                    handlelength=1.2, borderaxespad=0.0, labelspacing=0.26,
+                    handletextpad=0.4, columnspacing=0.8,
+                    bbox_to_anchor=(1.005, 1.045))
     for t in leg.get_texts():
         t.set_color(INK)
     # aligned with the axes, not the figure edge: the y-axis label is nearly as
@@ -197,15 +209,15 @@ def render(families, path, head_a, head_b, legend_label, colour, marker):
     bx.axvspan(0.90, 1.10, color=BAND, zorder=0, lw=0)
     bx.axvline(1.0, color=LIGHT, lw=0.8, ls=(0, (2.4, 1.8)), zorder=1)
     for y, (tag, lab, _grp) in zip(ys, order):
+        col, mk = style[tag]
         v = ratio(tag)
-        bx.plot([1.0, v], [y, y], color=colour, lw=0.9, zorder=2)
-        bx.plot(v, y, marker=marker, ms=4.0, color=colour, mfc=SURF, mew=1.1,
-                zorder=3)
+        bx.plot([1.0, v], [y, y], color=col, lw=0.9, zorder=2)
+        bx.plot(v, y, marker=mk, ms=4.0, color=col, mfc=SURF, mew=1.1, zorder=3)
 
     bx.set_yticks(ys)
     bx.set_yticklabels([lab for _, lab, _ in order], fontsize=6.0)
-    for tick in bx.get_yticklabels():
-        tick.set_color(colour)
+    for tick, (tag, _l, _g) in zip(bx.get_yticklabels(), order):
+        tick.set_color(style[tag][0])
     bx.set_ylim(-0.85, len(order) - 0.05)
     bx.set_xlim(0.845, 1.115)
     bx.set_xticks([0.85, 0.90, 0.95, 1.00, 1.05, 1.10])
@@ -235,10 +247,10 @@ render(SYNTHETIC,
        OUT / "error_vs_survivors_synthetic.png",
        "(a)  one law, five synthetic families",
        "(b)  the whole family effect: one factor, the same at every $s$",
-       "4 synthetic corpora + Gaussian", BLUE, "o")
+       "synthetic corpora")
 
 render(RECORDED,
        OUT / "error_vs_survivors_bearing.png",
        "(a)  one law, recorded bearing vibration",
        "(b)  the whole condition effect: one factor, the same at every $s$",
-       "CWRU bearing vibration, 5 conditions", AMBER, "s")
+       "CWRU bearing vibration")

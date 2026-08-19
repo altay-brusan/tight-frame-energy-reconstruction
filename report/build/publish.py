@@ -104,9 +104,13 @@ def preflight(want_pdf=True):
                    'standalone document the manuscript does not refer to'
                    % draft.name)
 
-    for target in (conf.IEEE_DOCX, conf.IEEE_PDF,
-                   conf.SUPP_DOCX, conf.SUPP_PDF,
-                   conf.ELS_DOCX, conf.ELS_PDF, conf.HIGHLIGHTS):
+    # Only the targets this run will actually write. A PDF held open in a reader
+    # does not block a --no-pdf run, and refusing one for that reason stopped a
+    # build that would have succeeded.
+    targets = [conf.IEEE_DOCX, conf.SUPP_DOCX, conf.ELS_DOCX, conf.HIGHLIGHTS]
+    if want_pdf:
+        targets += [conf.IEEE_PDF, conf.SUPP_PDF, conf.ELS_PDF]
+    for target in targets:
         if not conf.is_writable(target):
             bad.append('locked by another program, close it: %s' % target)
 
