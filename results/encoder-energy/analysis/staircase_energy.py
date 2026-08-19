@@ -290,6 +290,45 @@ def cross_device():
             if r >= 32.0:
                 print(f"    {c}: {r:.1f}x")
 
+    # ---- FLAT-CURRENT SENSITIVITY -------------------------------------------
+    # The cluster width above is NOT a robust quantity and must never be cited
+    # as evidence of anything.  The Blue Pill's middle currents (frame_f32 28,
+    # frame_q15 29, rs_8_4 30, rs_8_4_32b 30 mA) sit inside the rig's own
+    # +/-1 to 2 mA uncertainty, so the record requires every ratio here to
+    # survive treating them as ONE flat value.  The ratios do survive that --
+    # they stay platform factors near thirty.  Their SPREAD does not: priced at
+    # one flat current the codec-to-codec variation is the time ratio alone,
+    # which is the cycle ratio scaled by the two clocks and is what actually
+    # reproduces on this board.  Both numbers are printed so that no reader has
+    # to divide two rounded figures to get them.
+    m3_spec = MEASUREMENTS["bluepill"]
+    flat_ma = max(m3_spec["ma"][c] for c in CODECS if c != "repeat")
+    print("")
+    print(f"  Flat-current sensitivity (all Blue Pill middle currents at "
+          f"{flat_ma:.0f} mA):")
+    flat = []
+    for codec, ratio in ratios:
+        scale = flat_ma / m3_spec["ma"][codec]
+        flat.append((codec, ratio * scale))
+    tight_flat = [(c, r) for c, r in flat if dict(ratios)[c] < 32.0]
+    for c, r in tight_flat:
+        print(f"    {c:<12} {dict(ratios)[c]:>6.2f}x  ->  {r:>6.2f}x")
+    if tight_flat:
+        lo_f = min(r for _, r in tight_flat)
+        hi_f = max(r for _, r in tight_flat)
+        print(f"    cluster {lo_f:.2f}x-{hi_f:.2f}x, "
+              f"{100*(hi_f-lo_f)/lo_f:.1f}% spread")
+    # The same spread read off the cycles, with no current in it at all.
+    tcyc = {c: (m3[c]["cycles"] / m3_spec["f_clk_hz"])
+               / (soft[c]["cycles"] / MEASUREMENTS["wb55_softfloat"]["f_clk_hz"])
+            for c, r in tight_flat}
+    lo_c, hi_c = min(tcyc.values()), max(tcyc.values())
+    print(f"    same three by ELAPSED TIME alone (no current): "
+          f"{100*(hi_c-lo_c)/lo_c:.1f}% spread")
+    print("    So the 2.5% agreement above is what an unresolved 2 mA step does")
+    print("    to an 8%-wide cycle spread. It is consistent with commensurate")
+    print("    measurements; it is not evidence of them.")
+
     fpu = soft["frame_f32"]["uj"] / hard["frame_f32"]["uj"]
     prod = m3["frame_f32"]["uj"] / hard["frame_f32"]["uj"]
     print(f"\n  FPU factor (WB55 soft/hard on frame_f32): {fpu:.2f}x")

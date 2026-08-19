@@ -143,8 +143,21 @@ same physical quantity and may be compared. Run:
   frame_q15             13.6705       0.3637       37.6x
 
 Three codecs with different arithmetic and different memory behaviour agree on
-a platform factor of 29.3-30.0x, a 2.5% spread. Nothing forces them to cluster,
-so the agreement is itself evidence that the two measurements are commensurate.
+a platform factor of 29.3-30.0x, a 2.5% spread.
+
+CORRECTED 20 Aug 2026. This block previously read "Nothing forces them to
+cluster, so the agreement is itself evidence that the two measurements are
+commensurate." That inference does not hold and is withdrawn. The 2.5% is not a
+robust quantity: the three energies cluster that tightly only because the Blue
+Pill prices frame_f32 at 28 mA against 30 mA for the two Reed-Solomon arms, and
+that 2 mA step is exactly the one this file declares unresolved a few lines
+above. Priced at one flat current -- the condition every ratio here is required
+to survive -- the same three read 29.30x, 31.66x and 30.03x, an 8.1% spread,
+and by elapsed time alone, with no current in the calculation at all, 8.5%.
+`--cross` now prints all of that. What the three codecs establish is a platform
+factor near thirty across unlike workloads. How closely they agree is inside the
+single-reading uncertainty of their own inputs and establishes nothing further.
+The energies themselves and the 29.3 / 29.6 / 30.0 figures are unchanged.
 
 The two outliers are the readings already known to be weak: frame_q15 is the
 codec whose Blue Pill current moved 27->29 mA between runs, and repeat is the

@@ -83,6 +83,26 @@ reimplemented here:
    packet loss is not an arbitrary coefficient loss. (Why the stride map spreads
    coefficients the way it does: see the long comment in
    `../library/host/wire.py`.)
+
+   **Both marginals of that enumeration are reported, and they are different
+   numbers.** The deviations form an array of patterns by blocks.
+   `max_abs_fixed_signal_bias` averages each *column* over all patterns: that is
+   unbiasedness over erasures, it needs tightness alone, and it stays at machine
+   precision for every family. `max_abs_fixed_pattern_bias`, with the signed
+   range in `fixed_pattern_bias_min` / `_max`, averages each *row* over all
+   blocks: that is unbiasedness over signals at a fixed pattern, it needs the
+   isotropic model, and on the structured and recorded pools it does not vanish
+   — 12 to 33 percent at half loss, up to 77 percent at one surviving packet.
+   The two are summarised in `packet_level_summary`. The Gaussian and white rows
+   of the second are the *sampling error* of a 4000-block pool, not a residual
+   bias, and must never be quoted as a floor.
+
+   The same block also runs the **minimum-norm projection estimator** over the
+   same patterns and the same blocks, at the survivor counts below the
+   reconstruction threshold, into `packet_level_min_norm`. It exists so that the
+   manuscript's one concession to a more accurate rival is measured on both
+   sides rather than closed form on one and enumerated on the other, and so that
+   the rival's own fixed-pattern bias is on the record beside the estimator's.
 5. **Threshold alarm accuracy versus `s`.** The practical corollary: can a
    gateway raise an alarm on `||x||^2 > theta` from `Ehat` alone? The threshold
    is placed at the median epoch power — the hardest placement.

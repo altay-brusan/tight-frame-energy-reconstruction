@@ -424,11 +424,23 @@ for kpk in range(1, P + 1):
     # alone forces it to vanish for every x -- no distributional assumption --
     # so this number must stay at machine precision for every signal family.
     fixed_signal_bias = float(np.abs(dev.mean(axis=0)).max())
+    # The OTHER marginal of the same array, and the one Theorem 1 does NOT cover.
+    # dev.mean(axis=1) averages over the signal pool at a FIXED erasure pattern,
+    # which is the quantity Corollary 1 makes zero -- but only under the isotropic
+    # signal model.  On a structured or recorded pool it does not vanish, and it is
+    # what a link that keeps losing the SAME packets leaves behind.  Averaging over
+    # the enumeration removes it (that is fixed_signal_bias above); averaging over
+    # blocks does not.  Reported per packet count as a signed range, because at
+    # half loss complementary patterns force it to be symmetric about zero.
+    fixed_pattern_bias = dev.mean(axis=1)
+    fpb_lo, fpb_hi = float(fixed_pattern_bias.min()), float(fixed_pattern_bias.max())
     rec = {"packets": kpk, "s": s, "n_patterns": len(pats),
            "rel_bias": float(dev.mean()), "rel_rms": float(np.sqrt((dev**2).mean())),
            "rel_rms_exact": exact, "xi_mean": xi_mean,
            "xi_min": float(xis.min()), "xi_max": float(xis.max()),
            "max_abs_fixed_signal_bias": fixed_signal_bias,
+           "fixed_pattern_bias_min": fpb_lo, "fixed_pattern_bias_max": fpb_hi,
+           "max_abs_fixed_pattern_bias": float(np.abs(fixed_pattern_bias).max()),
            "p95_abs_rel_err": float(np.percentile(np.abs(dev), 95))}
     pkt.append(rec)
     gap = abs(rec["rel_rms"] - exact) / exact if exact > 0 else 0.0
@@ -436,14 +448,69 @@ for kpk in range(1, P + 1):
           f"{rec['rel_rms']:>8.4f} {exact:>8.4f} {gap:>6.2%} | "
           f"{xi_mean:>8.4f} {rec['xi_max']:>8.4f}")
 out["packet_level"] = pkt
+
+# ---- the rival estimator, on the SAME patterns and the SAME pool -------------
+# Below the reconstruction threshold (s < n) the minimum-norm solution still
+# returns a block: it projects x onto span(F_S).  The energy of that projection,
+# rescaled by n/s, is a second estimator, and under the isotropic model its RRMS
+# is the closed form [2(n-s)/(s(n+2))]^{1/2}.  That closed form is what the
+# manuscript quoted against the ENUMERATED decode-free figures, which left one
+# side analytic and the other measured.  Measuring it here on the same patterns
+# and the same blocks puts both on one footing -- and, like the decode-free
+# statistic, it carries a fixed-pattern bias on a pool that is not isotropic.
+#
+# Computed only for s < n.  At s >= n the surviving sub-frame spans R^n (maximal
+# robustness), the projector is the identity and the min-norm solution is the
+# exact decode, so there is nothing to rescale.
+print("")
+print("  minimum-norm projection estimator, same patterns, same blocks:")
+print(f"    {'pkts':>4} {'s':>3} | {'relRMS':>8} {'isotropic':>10} {'gap':>7} |"
+      f"  fixed-pattern bias")
+minnorm = []
+for kpk in range(1, P + 1):
+    s = kpk * g
+    if s >= n:
+        continue
+    pats = list(combinations(range(P), kpk))
+    ratios = np.empty((len(pats), N_SIGNALS))
+    for t, pat in enumerate(pats):
+        idx = np.concatenate([stride[k] for k in pat])
+        Q, _ = np.linalg.qr(F[:, idx])          # orthonormal basis of span(F_S)
+        ratios[t] = (n / s) * np.sum((Q.T @ X) ** 2, axis=0) / true_pow
+    dev = ratios - 1.0
+    iso = float(np.sqrt(2.0 * (n - s) / (s * (n + 2))))
+    fpb = dev.mean(axis=1)
+    rec = {"packets": kpk, "s": s, "n_patterns": len(pats),
+           "rel_bias": float(dev.mean()),
+           "rel_rms": float(np.sqrt((dev ** 2).mean())),
+           "rel_rms_isotropic": iso,
+           "max_abs_fixed_signal_bias": float(np.abs(dev.mean(axis=0)).max()),
+           "fixed_pattern_bias_min": float(fpb.min()),
+           "fixed_pattern_bias_max": float(fpb.max()),
+           "max_abs_fixed_pattern_bias": float(np.abs(fpb).max())}
+    minnorm.append(rec)
+    print(f"    {kpk:>4} {s:>3} | {rec['rel_rms']:>8.4f} {iso:>10.4f} "
+          f"{abs(rec['rel_rms'] - iso) / iso:>6.2%} | "
+          f"[{rec['fixed_pattern_bias_min']:+.4f}, "
+          f"{rec['fixed_pattern_bias_max']:+.4f}]")
+out["packet_level_min_norm"] = minnorm
+
 pkt_fixed = max(p["max_abs_fixed_signal_bias"] for p in pkt)
 pkt_gap = max(abs(p["rel_rms"] - p["rel_rms_exact"]) / p["rel_rms_exact"]
               for p in pkt if p["rel_rms_exact"] > 0)
 print(f"\n  exact bias over ALL patterns, worst single signal : {pkt_fixed:.2e}")
 print("    (tightness forces this to 0 for every fixed x, whatever the family)")
 print(f"  worst exact-law vs measured RRMS gap              : {pkt_gap:.2%}")
+pkt_fpb_half = next(p["max_abs_fixed_pattern_bias"] for p in pkt if p["s"] == n)
+pkt_fpb_worst = max(p["max_abs_fixed_pattern_bias"] for p in pkt)
+print(f"  worst fixed-PATTERN bias, half loss / anywhere    : "
+      f"{pkt_fpb_half:.4f} / {pkt_fpb_worst:.4f}")
+print("    (Corollary 1 forces this to 0 only under the isotropic signal model;")
+print("     the enumeration averages it away, a persistent loss pattern does not)")
 out["packet_level_summary"] = {"max_abs_fixed_signal_bias": pkt_fixed,
-                               "worst_rrms_exact_rel_gap": pkt_gap}
+                               "worst_rrms_exact_rel_gap": pkt_gap,
+                               "max_abs_fixed_pattern_bias_half_loss": pkt_fpb_half,
+                               "max_abs_fixed_pattern_bias_any_count": pkt_fpb_worst}
 
 # --------------------------------------- compact per-family comparison record
 _c16 = next(c for c in coef if c["s"] == 16)
@@ -459,6 +526,10 @@ out["family_summary"] = {
     "coef_rrms_s16": _c16["rel_rms"], "coef_rrms_s16_theory": _c16["rel_rms_theory"],
     "pkt_worst_rrms_rel_gap": pkt_gap,
     "pkt_max_abs_fixed_signal_bias": pkt_fixed,
+    "pkt_max_abs_fixed_pattern_bias_s16": _p16["max_abs_fixed_pattern_bias"],
+    "pkt_fixed_pattern_bias_s16": [_p16["fixed_pattern_bias_min"],
+                                   _p16["fixed_pattern_bias_max"]],
+    "pkt_max_abs_fixed_pattern_bias_any_count": pkt_fpb_worst,
     "pkt_rel_bias_s16": _p16["rel_bias"],
     "pkt_rrms_s16": _p16["rel_rms"], "pkt_rrms_s16_exact": _p16["rel_rms_exact"],
     "per_subset_bias_max": worst_subset_bias,
