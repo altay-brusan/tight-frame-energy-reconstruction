@@ -454,6 +454,8 @@ def postprocess(path, front):
                         r.font.name = BODY_FONT
                         r.font.size = Pt(10)
 
+    n_gap = b8.space_around_floats(d)
+    print('   spacing: %d blank line(s) opened around figures and tables' % n_gap)
     d.save(str(path))
 
 

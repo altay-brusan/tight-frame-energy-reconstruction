@@ -377,6 +377,66 @@ def insert_tblpr_child(tblPr, el, tag):
         tblPr.insert(0, el)
 
 
+
+# ------------------------------------------------------- float spacing -----
+
+def space_around_floats(doc, pt=6):
+    """One empty paragraph above and below every image and every table.
+
+    Word runs a figure or a table hard against the paragraph on either side
+    unless something separates them, and in a double-spaced single-column
+    manuscript that reads as though the float belongs to the sentence it
+    touches. An empty paragraph is used rather than space_before/space_after on
+    the neighbours, because the neighbours are ordinary body paragraphs whose
+    spacing is set by the body style and would then differ from one another
+    depending on what happened to sit next to them.
+
+    Idempotent: a blank paragraph already in place is left alone, so running
+    this twice does not open a second gap.
+    """
+    body = doc.element.body
+
+    def blank(el):
+        """True if `el` is a paragraph with no text and no drawing."""
+        if el is None or el.tag != qn('w:p'):
+            return False
+        if el.findall('.//' + qn('w:drawing')) or el.findall('.//' + qn('w:pict')):
+            return False
+        return not ''.join(el.itertext()).strip()
+
+    def spacer():
+        p = OxmlElement('w:p')
+        pPr = OxmlElement('w:pPr')
+        sp = OxmlElement('w:spacing')
+        sp.set(qn('w:before'), '0')
+        sp.set(qn('w:after'), '0')
+        sp.set(qn('w:line'), str(int(pt * 20)))
+        sp.set(qn('w:lineRule'), 'exact')
+        pPr.append(sp)
+        p.append(pPr)
+        return p
+
+    floats = []
+    for el in body:
+        if el.tag == qn('w:tbl'):
+            floats.append(el)
+        elif el.tag == qn('w:p') and (el.findall('.//' + qn('w:drawing'))
+                                      or el.findall('.//' + qn('w:pict'))):
+            floats.append(el)
+
+    n = 0
+    for el in floats:
+        prev = el.getprevious()
+        if prev is not None and not blank(prev):
+            el.addprevious(spacer())
+            n += 1
+        nxt = el.getnext()
+        if nxt is not None and not blank(nxt):
+            el.addnext(spacer())
+            n += 1
+    return n
+
+
 def set_table_borders(tb, **kw):
     """Replace the table-level border set, keeping tblPr child order legal."""
     tblPr = tb._tbl.tblPr
@@ -1181,6 +1241,8 @@ def postprocess(docx_path, front, is_supplement):
     force_field_update(d)
     print('   -- R6 cross-references --')
     print('   caption bookmarks: %d   in-text REF fields: %d' % (n_marks, n_refs))
+    n_gap = space_around_floats(d)
+    print('   spacing: %d blank line(s) opened around figures and tables' % n_gap)
     d.save(str(docx_path))
     n_hdr = relink_running_heads(docx_path)
     print('   -- R7 running heads --')
