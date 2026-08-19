@@ -1,7 +1,7 @@
 /* ============================================================================
  * main.cpp — Experiment 2, ACK-wait energy.  THE SHARED FIRMWARE.
  *
- * Artifact component: code/firmware/shared/ackwait-energy/.
+ * Artifact component: firmware/shared/ackwait-energy/.
  *
  * ONE SOURCE, TWO TARGETS.  This file is compiled unchanged for both WiFi
  * boards; the only thing that varies is what the platform makes available, and

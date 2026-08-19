@@ -56,7 +56,7 @@ resolved at runtime and will break silently:
 - `framemqtt/*.py` add `../frametest` to `sys.path`.
 
 These relationships were preserved exactly when this tree was moved into
-`code/`, which is why `c/` is called `c/` and sits beside `host/`.
+the artifact root, which is why `c/` is called `c/` and sits beside `host/`.
 
 ---
 

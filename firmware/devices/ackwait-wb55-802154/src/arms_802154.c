@@ -1,6 +1,6 @@
 /* arms_802154.c -- the five ACK-wait arms for an IEEE 802.15.4 radio.
  *
- * Artifact component: code/firmware/ackwait-wb55-802154/.
+ * Artifact component: firmware/ackwait-wb55-802154/.
  * Read arms_802154.h first: it carries the arm table, the marker discipline and
  * the reason this leg is hand-authored rather than generated.
  *

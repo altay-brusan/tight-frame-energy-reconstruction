@@ -1,7 +1,7 @@
 /* ============================================================================
  * main.cpp — Experiment 1, encoder-plane energy.  THE SHARED FIRMWARE ENTRY.
  *
- * Artifact component: code/firmware/shared/encoder-energy/.
+ * Artifact component: firmware/shared/encoder-energy/.
  *
  * ONE SOURCE, THREE TARGETS.  This file, codecs.c and frame_table.c are
  * compiled UNCHANGED into all three builds of the experiment:
@@ -18,7 +18,7 @@
  * Output:  (1) a cycle-count table over serial at 115200, printed once at boot;
  *          (2) a current staircase on the marker GPIO, forever, for the scope.
  * Invoke:  pio run -e <wb55|wb55_softfloat|bluepill> -t upload -t monitor
- *          from code/firmware/shared/encoder-energy/.  See ./platformio.ini.
+ *          from firmware/shared/encoder-energy/.  See ./platformio.ini.
  *
  * Targets (per ROADMAP.md, 13 Aug 2026): NUCLEO-WB55RG (Cortex-M4F) and
  * Blue Pill F103 (Cortex-M3, no FPU). Runs unchanged on any STM32duino board

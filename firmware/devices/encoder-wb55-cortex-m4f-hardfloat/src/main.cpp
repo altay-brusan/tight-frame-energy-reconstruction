@@ -1,20 +1,20 @@
 /* GENERATED FILE -- DO NOT EDIT.
- * Copy of code/firmware/shared/encoder-energy/main.cpp,
+ * Copy of firmware/shared/encoder-energy/main.cpp,
  * with the fixed-phase / fixed-arm branches removed so that only the
  * marker-pulse path remains.
  * Device: NUCLEO-WB55RG, Cortex-M4F, hardware float (build A1)
- * Regenerate: py code/firmware/generate.py
- * Verify:     py code/firmware/generate.py --check
+ * Regenerate: py firmware/generate.py
+ * Verify:     py firmware/generate.py --check
  */
 /* ============================================================================
  * main.cpp — Experiment 1, encoder-plane energy.  THE SHARED FIRMWARE ENTRY.
  *
- * Artifact component: code/firmware/devices/encoder-wb55-cortex-m4f-hardfloat/src/ (GENERATED).
+ * Artifact component: firmware/devices/encoder-wb55-cortex-m4f-hardfloat/src/ (GENERATED).
  *
  * ONE SOURCE, MANY TARGETS.  This file is a mechanical copy of
- * code/firmware/shared/encoder-energy/main.cpp, with the `-D FIXED_PHASE` branches removed so that
+ * firmware/shared/encoder-energy/main.cpp, with the `-D FIXED_PHASE` branches removed so that
  * only the marker-pulse path survives.  It is produced by
- * code/firmware/generate.py and must not be hand-edited: edit
+ * firmware/generate.py and must not be hand-edited: edit
  * the shared source and regenerate.  `generate.py --check` fails if this
  * copy has drifted, which is what keeps it comparable with the soft-float and Cortex-M3 builds.
  * A published measurement round was already voided, on 14 Aug 2026, by two

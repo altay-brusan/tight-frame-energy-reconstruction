@@ -174,7 +174,7 @@ class Header:
 # erasure -- it re-runs the whole error law under this stride map, enumerated
 # exhaustively over all 255 non-empty packet subsets, because that is the
 # erasure event that actually happens on a network.  See block 4 of
-# code/results/estimator-validation/claim3_parseval_validation.py.
+# results/estimator-validation/claim3_parseval_validation.py.
 #
 # NOTE: this function and fc_packet_indices() in ../c/frame_codec.c must agree
 # exactly.  host/tests/test_c_vs_numpy.py compares the resulting packets byte

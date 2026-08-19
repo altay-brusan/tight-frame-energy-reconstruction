@@ -1,6 +1,6 @@
 """Rigol MSO8104 capture tool for the ACK-wait experiment.
 
-Artifact component: code/results/ackwait-energy/.  It sits at the experiment level, not
+Artifact component: results/ackwait-energy/.  It sits at the experiment level, not
 under devices/, because it is the same instrument procedure for every node: the
 board under test is whatever is on the other end of the shunt.
 

@@ -1,7 +1,7 @@
 /* ============================================================================
  * bench_core.h -- the CubeIDE variant's driver, in portable C.
  *
- * Artifact component: code/firmware/shared/cubeide/.  This directory holds ONLY
+ * Artifact component: firmware/shared/cubeide/.  This directory holds ONLY
  * what the CubeIDE route needs on top of the shared firmware: this driver and
  * a step-by-step README.  The codecs and the frame table are NOT duplicated
  * here -- copy them in from ../encoder-energy/ as instructed in

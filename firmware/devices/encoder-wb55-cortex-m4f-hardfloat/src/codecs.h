@@ -1,15 +1,15 @@
 /* GENERATED FILE -- DO NOT EDIT.
- * Copy of code/firmware/shared/encoder-energy/codecs.h,
+ * Copy of firmware/shared/encoder-energy/codecs.h,
  * with the fixed-phase / fixed-arm branches removed so that only the
  * marker-pulse path remains.
  * Device: NUCLEO-WB55RG, Cortex-M4F, hardware float (build A1)
- * Regenerate: py code/firmware/generate.py
- * Verify:     py code/firmware/generate.py --check
+ * Regenerate: py firmware/generate.py
+ * Verify:     py firmware/generate.py --check
  */
 /* ============================================================================
  * codecs.h -- the contract for the five benchmark encoders of Experiment 1.
  *
- * Artifact component: code/firmware/shared/encoder-energy/ -- THE SHARED SOURCE,
+ * Artifact component: firmware/shared/encoder-energy/ -- THE SHARED SOURCE,
  * compiled unchanged into all three builds (WB55 hard-float, WB55 soft-float,
  * Blue Pill M3).  Implementation and the reasoning behind the dead-code
  * barrier: codecs.c.  Build invocations: ../platformio.ini.

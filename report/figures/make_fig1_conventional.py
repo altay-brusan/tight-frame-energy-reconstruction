@@ -1,6 +1,6 @@
 """Figure 1 — the CONVENTIONAL telemetry pipeline, drawn as the baseline.
 
-Artifact component: code/figures/.
+Artifact component: report/figures/.
 
 WHY THIS FIGURE EXISTS. The contribution is easiest to see against what it
 replaces, so this figure draws the arrangement every reader already knows: the
@@ -101,8 +101,8 @@ ax.text(55, 0.6,
 def _artifact_root(start):
     """The directory holding firmware/ and results/.
 
-    That is `code/` in the author tree and the repository root in a standalone
-    checkout. Located by marker rather than by counting parents, so moving this
+    That is the repository root -- `repo/` inside the author's project tree,
+    the checkout root anywhere else. Located by marker rather than by counting parents, so moving this
     script one level up or down cannot silently redirect every path below.
     """
     for _p in (start, *start.parents):

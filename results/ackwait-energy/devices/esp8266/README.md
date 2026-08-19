@@ -16,7 +16,7 @@ correctness property.
 
 ## 1. Build
 
-From `code/firmware/shared/ackwait-energy/` (the directory holding `platformio.ini`):
+From `firmware/shared/ackwait-energy/` (the directory holding `platformio.ini`):
 
 ```
 pio run -e esp8266 -t upload -t monitor

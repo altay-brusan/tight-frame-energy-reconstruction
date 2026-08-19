@@ -1,7 +1,7 @@
 /* ============================================================================
  * codecs.c -- the five encoders whose cost Experiment 1 measures.
  *
- * Artifact component: code/firmware/shared/encoder-energy/ -- THE SHARED SOURCE.
+ * Artifact component: firmware/shared/encoder-energy/ -- THE SHARED SOURCE.
  * This file is compiled unchanged into all three builds of the experiment
  * (WB55 hard-float, WB55 soft-float, Blue Pill Cortex-M3).  It is not copied
  * per device and must not be: see ../README.md.

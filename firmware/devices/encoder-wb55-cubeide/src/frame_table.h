@@ -1,19 +1,19 @@
 /* GENERATED FILE -- DO NOT EDIT.
- * Copy of code/firmware/shared/encoder-energy/frame_table.h,
+ * Copy of firmware/shared/encoder-energy/frame_table.h,
  * with the fixed-phase / fixed-arm branches removed so that only the
  * marker-pulse path remains.
  * Device: NUCLEO-WB55RG via STM32CubeIDE, float ABI switched in project settings
- * Regenerate: py code/firmware/generate.py
- * Verify:     py code/firmware/generate.py --check
+ * Regenerate: py firmware/generate.py
+ * Verify:     py firmware/generate.py --check
  */
 /* ============================================================================
  * frame_table.h -- the analysis operator Ft used by the Experiment 1 encoders.
  *
- * Artifact component: code/firmware/shared/encoder-energy/ -- shared source, compiled
+ * Artifact component: firmware/shared/encoder-energy/ -- shared source, compiled
  * unchanged into all three builds.  GENERATED, n=16, m=32.  DO NOT EDIT BY HAND.
- * The generator is code/library/c/frame_table_gen.py; the table used on
+ * The generator is library/c/frame_table_gen.py; the table used on
  * the wire (the n=32, m=64 shipped codec table) is a different, larger instance
- * from the same generator and lives in code/library/c/frame_table.h.
+ * from the same generator and lives in library/c/frame_table.h.
  *
  * Input to the encoders: nothing -- these are const tables in flash, so no part
  * of the measured region touches RAM to fetch a coefficient.

@@ -1,6 +1,6 @@
 """Loader for the Case Western Reserve University bearing vibration benchmark.
 
-Artifact component: code/estimator-validation/.  Imported only by
+Artifact component: results/estimator-validation/.  Imported only by
 claim3_parseval_validation.py, and only in `--signals cwru` mode; it is the real
 (as opposed to synthetic) signal source for the decode-free estimator validation.
 
@@ -44,8 +44,8 @@ import scipy.io
 def _artifact_root(start):
     """The directory holding firmware/ and results/.
 
-    That is `code/` in the author tree and the repository root in a standalone
-    checkout. Located by marker rather than by counting parents, so moving this
+    That is the repository root -- `repo/` inside the author's project tree,
+    the checkout root anywhere else. Located by marker rather than by counting parents, so moving this
     script one level up or down cannot silently redirect every path below.
     """
     for _p in (start, *start.parents):
@@ -58,7 +58,7 @@ def _cwru_dir():
 
     The recordings live outside the code tree on purpose, and the two trees put
     them in different places: a standalone checkout keeps data/ at the artifact
-    root, while the author tree keeps it beside `code/`. Both are checked, and a
+    root, while an author tree may keep it alongside. Both are checked, and a
     missing directory is reported as such rather than as an unreadable file.
     """
     root = _artifact_root(pathlib.Path(__file__).resolve().parent)

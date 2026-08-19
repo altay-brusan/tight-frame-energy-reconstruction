@@ -25,7 +25,7 @@ moves. No reviewer can attribute the difference to the board.
 
 ### Exact build commands
 
-Run from `code/firmware/shared/encoder-energy/` (the directory holding `platformio.ini`):
+Run from `firmware/shared/encoder-energy/` (the directory holding `platformio.ini`):
 
 ```
 pio run -e wb55           -t upload      # A1, hardware float

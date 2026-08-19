@@ -23,7 +23,7 @@ in this project the last time two builds were allowed to drift apart.
 
 ## 1. Build
 
-From `code/firmware/shared/ackwait-energy/`:
+From `firmware/shared/ackwait-energy/`:
 
 ```
 pio run -e esp32 -t upload -t monitor

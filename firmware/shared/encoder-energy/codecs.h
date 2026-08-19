@@ -1,7 +1,7 @@
 /* ============================================================================
  * codecs.h -- the contract for the five benchmark encoders of Experiment 1.
  *
- * Artifact component: code/firmware/shared/encoder-energy/ -- THE SHARED SOURCE,
+ * Artifact component: firmware/shared/encoder-energy/ -- THE SHARED SOURCE,
  * compiled unchanged into all three builds (WB55 hard-float, WB55 soft-float,
  * Blue Pill M3).  Implementation and the reasoning behind the dead-code
  * barrier: codecs.c.  Build invocations: ../platformio.ini.

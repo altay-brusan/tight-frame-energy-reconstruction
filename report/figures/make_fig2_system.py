@@ -5,7 +5,7 @@ decode-free estimator is the headline, so the gateway now shows BOTH branches:
 the estimator (always available, O(s), statistics) and the decode
 (requires s >= n, O(n^2 s), waveform).
 
-Artifact component: code/figures/.
+Artifact component: report/figures/.
 Input:   none -- this is a hand-laid diagram, no data is read.  It is the one
          figure script that computes nothing; the labels are prose about the
          system, and the numbers they quote are stated in the manuscript.
@@ -99,8 +99,8 @@ plt.tight_layout()
 def _artifact_root(start):
     """The directory holding firmware/ and results/.
 
-    That is `code/` in the author tree and the repository root in a standalone
-    checkout. Located by marker rather than by counting parents, so moving this
+    That is the repository root -- `repo/` inside the author's project tree,
+    the checkout root anywhere else. Located by marker rather than by counting parents, so moving this
     script one level up or down cannot silently redirect every path below.
     """
     for _p in (start, *start.parents):

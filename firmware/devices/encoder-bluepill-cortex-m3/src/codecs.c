@@ -1,15 +1,15 @@
 /* GENERATED FILE -- DO NOT EDIT.
- * Copy of code/firmware/shared/encoder-energy/codecs.c,
+ * Copy of firmware/shared/encoder-energy/codecs.c,
  * with the fixed-phase / fixed-arm branches removed so that only the
  * marker-pulse path remains.
  * Device: Blue Pill STM32F103C8, Cortex-M3, no FPU (build A3)
- * Regenerate: py code/firmware/generate.py
- * Verify:     py code/firmware/generate.py --check
+ * Regenerate: py firmware/generate.py
+ * Verify:     py firmware/generate.py --check
  */
 /* ============================================================================
  * codecs.c -- the five encoders whose cost Experiment 1 measures.
  *
- * Artifact component: code/firmware/shared/encoder-energy/ -- THE SHARED SOURCE.
+ * Artifact component: firmware/shared/encoder-energy/ -- THE SHARED SOURCE.
  * This file is compiled unchanged into all three builds of the experiment
  * (WB55 hard-float, WB55 soft-float, Blue Pill Cortex-M3).  It is not copied
  * per device and must not be: see ../README.md.

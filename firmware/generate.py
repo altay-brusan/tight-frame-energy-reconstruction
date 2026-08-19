@@ -2,7 +2,7 @@
 """
 generate.py -- build one self-contained, marker-pulse firmware folder per device.
 
-Artifact component: code/firmware/.
+Artifact component: firmware/.
 
 WHAT THIS SOLVES.  Two things are wanted at once and they pull against each
 other.  A reader wants to pick up ONE folder, open it, and flash ONE board
@@ -146,8 +146,8 @@ def banner(dev, shared_rel):
         " * with the fixed-phase / fixed-arm branches removed so that only the\n"
         " * marker-pulse path remains.\n"
         " * Device: %s\n"
-        " * Regenerate: py code/firmware/generate.py\n"
-        " * Verify:     py code/firmware/generate.py --check\n"
+        " * Regenerate: py firmware/generate.py\n"
+        " * Verify:     py firmware/generate.py --check\n"
         " */\n" % (shared_rel, dev["title"])
     )
 
@@ -156,7 +156,7 @@ def banner(dev, shared_rel):
 # Declared rewrites, per shared source
 # --------------------------------------------------------------------------
 
-ENC_OLD_ONESOURCE = """ * Artifact component: code/firmware/shared/encoder-energy/.
+ENC_OLD_ONESOURCE = """ * Artifact component: firmware/shared/encoder-energy/.
  *
  * ONE SOURCE, THREE TARGETS.  This file, codecs.c and frame_table.c are
  * compiled UNCHANGED into all three builds of the experiment:
@@ -170,10 +170,10 @@ ENC_OLD_ONESOURCE = """ * Artifact component: code/firmware/shared/encoder-energ
 """
 
 ENC_OLD_INVOKE = """ * Invoke:  pio run -e <wb55|wb55_softfloat|bluepill> -t upload -t monitor
- *          from code/firmware/shared/encoder-energy/.  See ./platformio.ini.
+ *          from firmware/shared/encoder-energy/.  See ./platformio.ini.
 """
 
-ACK_OLD_ONESOURCE = """ * Artifact component: code/firmware/shared/ackwait-energy/.
+ACK_OLD_ONESOURCE = """ * Artifact component: firmware/shared/ackwait-energy/.
  *
  * ONE SOURCE, TWO TARGETS.  This file is compiled unchanged for both WiFi
  * boards; the only thing that varies is what the platform makes available, and
@@ -206,12 +206,12 @@ ACK_NEW_LED = """/* ---- status LED, per platform ------------------------------
 
 def derived_header(dev, shared, mode_flag, others):
     return (
-        " * Artifact component: code/firmware/devices/%s/src/ (GENERATED).\n"
+        " * Artifact component: firmware/devices/%s/src/ (GENERATED).\n"
         " *\n"
         " * ONE SOURCE, MANY TARGETS.  This file is a mechanical copy of\n"
         " * %s, with the `-D %s` branches removed so that\n"
         " * only the marker-pulse path survives.  It is produced by\n"
-        " * code/firmware/generate.py and must not be hand-edited: edit\n"
+        " * firmware/generate.py and must not be hand-edited: edit\n"
         " * the shared source and regenerate.  `generate.py --check` fails if this\n"
         " * copy has drifted, which is what keeps it comparable with %s.\n"
         " * A published measurement round was already voided, on 14 Aug 2026, by two\n"
@@ -343,7 +343,7 @@ def build_files(dev):
     files = {}
 
     if dev["exp"] == "encoder":
-        shared = "code/firmware/shared/encoder-energy/main.cpp"
+        shared = "firmware/shared/encoder-energy/main.cpp"
         src = (ENC_FW / "main.cpp").read_text(encoding="utf-8")
         src = substitute(
             src,
@@ -361,11 +361,11 @@ def build_files(dev):
         files["src/main.cpp"] = banner(dev, shared) + src
         for name in ("codecs.c", "codecs.h", "frame_table.c", "frame_table.h"):
             body = (ENC_FW / name).read_text(encoding="utf-8")
-            files["src/" + name] = banner(dev, "code/firmware/shared/encoder-energy/" + name) + body
+            files["src/" + name] = banner(dev, "firmware/shared/encoder-energy/" + name) + body
         files["platformio.ini"] = render_ini(dev)
 
     elif dev["exp"] == "ackwait":
-        shared = "code/firmware/shared/ackwait-energy/main.cpp"
+        shared = "firmware/shared/ackwait-energy/main.cpp"
         src = (ACK_FW / "main.cpp").read_text(encoding="utf-8")
         src = substitute(
             src,
@@ -393,10 +393,10 @@ def build_files(dev):
         # wants are gathered so the operator copies them from ONE place.
         for name in ("bench_core.c", "bench_core.h"):
             body = (CUBE / name).read_text(encoding="utf-8")
-            files["src/" + name] = banner(dev, "code/firmware/shared/cubeide/" + name) + body
+            files["src/" + name] = banner(dev, "firmware/shared/cubeide/" + name) + body
         for name in ("codecs.c", "codecs.h", "frame_table.c", "frame_table.h"):
             body = (ENC_FW / name).read_text(encoding="utf-8")
-            files["src/" + name] = banner(dev, "code/firmware/shared/encoder-energy/" + name) + body
+            files["src/" + name] = banner(dev, "firmware/shared/encoder-energy/" + name) + body
 
     else:
         raise SystemExit("unknown experiment kind %r" % dev["exp"])

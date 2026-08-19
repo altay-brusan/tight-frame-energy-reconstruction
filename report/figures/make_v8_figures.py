@@ -15,9 +15,9 @@ printed page:
   error_vs_survivors.png measured error, the exact law, and the spread across
                          erasure patterns (comment 139)
 
-Artifact component: code/figures/ -- scripts that render the manuscript's
+Artifact component: report/figures/ -- scripts that render the manuscript's
 figures.  They compute nothing new; every number is read from a measurement or
-validation result produced elsewhere in code/.
+validation result produced elsewhere in this repository.
 
 Input:   ../../results/estimator-validation/results/claim3_parseval_results.json (the
          gaussian run of the decode-free estimator validation) and the shipped
@@ -55,8 +55,8 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
 def _artifact_root(start):
     """The directory holding firmware/ and results/.
 
-    That is `code/` in the author tree and the repository root in a standalone
-    checkout. Located by marker rather than by counting parents, so moving this
+    That is the repository root -- `repo/` inside the author's project tree,
+    the checkout root anywhere else. Located by marker rather than by counting parents, so moving this
     script one level up or down cannot silently redirect every path below.
     """
     for _p in (start, *start.parents):

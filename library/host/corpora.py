@@ -2,7 +2,7 @@
 """
 corpora.py -- the seeded synthetic signal corpus, and nothing else.
 
-Artifact component: code/library/host/.
+Artifact component: library/host/.
 
 WHY THIS IS ITS OWN FILE.  Two separate pieces of work draw signals from this
 corpus: the decode-free estimator validation of the published paper, and the

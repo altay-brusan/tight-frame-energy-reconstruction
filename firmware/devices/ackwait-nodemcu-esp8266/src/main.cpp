@@ -1,20 +1,20 @@
 /* GENERATED FILE -- DO NOT EDIT.
- * Copy of code/firmware/shared/ackwait-energy/main.cpp,
+ * Copy of firmware/shared/ackwait-energy/main.cpp,
  * with the fixed-phase / fixed-arm branches removed so that only the
  * marker-pulse path remains.
  * Device: NodeMCU ESP8266, Wi-Fi acknowledgement wait
- * Regenerate: py code/firmware/generate.py
- * Verify:     py code/firmware/generate.py --check
+ * Regenerate: py firmware/generate.py
+ * Verify:     py firmware/generate.py --check
  */
 /* ============================================================================
  * main.cpp — Experiment 2, ACK-wait energy.  THE SHARED FIRMWARE.
  *
- * Artifact component: code/firmware/devices/ackwait-nodemcu-esp8266/src/ (GENERATED).
+ * Artifact component: firmware/devices/ackwait-nodemcu-esp8266/src/ (GENERATED).
  *
  * ONE SOURCE, MANY TARGETS.  This file is a mechanical copy of
- * code/firmware/shared/ackwait-energy/main.cpp, with the `-D FIXED_ARM` branches removed so that
+ * firmware/shared/ackwait-energy/main.cpp, with the `-D FIXED_ARM` branches removed so that
  * only the marker-pulse path survives.  It is produced by
- * code/firmware/generate.py and must not be hand-edited: edit
+ * firmware/generate.py and must not be hand-edited: edit
  * the shared source and regenerate.  `generate.py --check` fails if this
  * copy has drifted, which is what keeps it comparable with the ESP32 leg.
  * A published measurement round was already voided, on 14 Aug 2026, by two

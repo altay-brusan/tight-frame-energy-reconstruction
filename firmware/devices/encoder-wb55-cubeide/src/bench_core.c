@@ -1,14 +1,14 @@
 /* GENERATED FILE -- DO NOT EDIT.
- * Copy of code/firmware/shared/cubeide/bench_core.c,
+ * Copy of firmware/shared/cubeide/bench_core.c,
  * with the fixed-phase / fixed-arm branches removed so that only the
  * marker-pulse path remains.
  * Device: NUCLEO-WB55RG via STM32CubeIDE, float ABI switched in project settings
- * Regenerate: py code/firmware/generate.py
- * Verify:     py code/firmware/generate.py --check
+ * Regenerate: py firmware/generate.py
+ * Verify:     py firmware/generate.py --check
  */
 /* bench_core.c -- CubeIDE variant driver: cycle table, then scope staircase.
  *
- * Artifact component: code/firmware/shared/cubeide/.  Contract and the reason
+ * Artifact component: firmware/shared/cubeide/.  Contract and the reason
  * this variant exists: bench_core.h.  The codecs it calls come from
  * ../firmware/codecs.c -- the SAME source the PlatformIO builds use; copy that
  * file and frame_table.c into the CubeIDE project's Core/Src as README.md

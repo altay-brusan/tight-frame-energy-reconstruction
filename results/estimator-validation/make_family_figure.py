@@ -17,8 +17,8 @@ dE 34.8.  The v8 file's green would have failed tritan at dE 6.9, so it is not
 used here.  Group identity is carried by marker shape as well as hue, and every
 row in panel (b) is directly labelled, so nothing depends on colour alone.
 
-Artifact component: code/estimator-validation/.  It lives beside the validation
-script rather than in code/figures/ because it renders nothing but that script's
+Artifact component: results/estimator-validation/.  It lives beside the validation
+script rather than in report/figures/ because it renders nothing but that script's
 own output -- it is the estimator experiment's figure, not a paper diagram.
 
 Input:   results/claim3_parseval_results*.json -- one per signal family, produced
@@ -44,8 +44,8 @@ import numpy as np
 def _artifact_root(start):
     """The directory holding firmware/ and results/.
 
-    That is `code/` in the author tree and the repository root in a standalone
-    checkout. Located by marker rather than by counting parents, so moving this
+    That is the repository root -- `repo/` inside the author's project tree,
+    the checkout root anywhere else. Located by marker rather than by counting parents, so moving this
     script one level up or down cannot silently redirect every path below.
     """
     for _p in (start, *start.parents):

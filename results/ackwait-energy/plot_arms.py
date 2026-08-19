@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """plot_arms.py — render every saved ACK-wait scope record as a figure.
 
-Artifact component: code/results/ackwait-energy/.
+Artifact component: results/ackwait-energy/.
 
 WHY THIS EXISTS. The scope was driven over SCPI, which downloads the waveform as
 data rather than saving a screenshot on the instrument. That is the better

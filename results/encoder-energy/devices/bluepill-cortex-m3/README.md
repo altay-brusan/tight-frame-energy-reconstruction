@@ -19,7 +19,7 @@ builds drifting apart in source already voided one round of published results.
 |---|---|---|---|
 | A3 | `bluepill` | Cortex-M3 @ 72 MHz | none exists — software emulation, no choice to make |
 
-From `code/firmware/shared/encoder-energy/`:
+From `firmware/shared/encoder-energy/`:
 
 ```
 pio run -e bluepill -t upload

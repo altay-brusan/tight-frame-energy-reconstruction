@@ -41,7 +41,7 @@ against three kinds of signal rather than one:
     --signals gaussian          i.i.d. N(0, I_n).  A1 holds exactly.
     --signals corpus --family {white|smooth|step|ar1}
                                 the declared transport corpora of
-                                code/library/host/corpora.py: white is
+                                library/host/corpora.py: white is
                                 A1 again, smooth is genuinely coloured (Hanning-17
                                 low pass), step is piecewise constant and strongly
                                 non-Gaussian, ar1 is rho = 0.9.
@@ -62,20 +62,20 @@ normalisation is applied to any source; only the direction distribution matters.
 
 WHAT THIS FILE IS, WHERE IT SITS
 --------------------------------
-Artifact component:  code/estimator-validation/  -- the numerical half of the
+Artifact component:  results/estimator-validation/  -- the numerical half of the
 paper.  Nothing here touches hardware; the two hardware experiments are
-code/results/encoder-energy/ (Experiment 1) and code/results/ackwait-energy/
+results/encoder-energy/ (Experiment 1) and results/ackwait-energy/
 (Experiment 2).
 
 Inputs
   * the frame construction itself, imported from the shared codec library:
-      code/library/c/frame_table_gen.py   -> eqnorm_tight_frame  (the SHIPPED
+      library/c/frame_table_gen.py   -> eqnorm_tight_frame  (the SHIPPED
           equal-norm tight frame; the same seed 1234 the C table was generated from,
           so the numbers below describe the frame that is actually on the wire)
-      code/library/frametest/frame_codec.py -> make_tight_frame  (tight but NOT
+      library/frametest/frame_codec.py -> make_tight_frame  (tight but NOT
           equal-norm: the control frame of block 2, which must FAIL the second
           unbiasedness sense)
-      code/library/host/corpora.py        -> make_corpus (--signals corpus)
+      library/host/corpora.py        -> make_corpus (--signals corpus)
   * for --signals cwru only: data/cwru/*.mat, ~29 MB, NOT in this tree.  See
     cwru_loader.py and this folder's README for the download URLs.
 
@@ -139,8 +139,8 @@ import numpy as np
 def _artifact_root(start):
     """The directory holding firmware/ and results/.
 
-    That is `code/` in the author tree and the repository root in a standalone
-    checkout. Located by marker rather than by counting parents, so moving this
+    That is the repository root -- `repo/` inside the author's project tree,
+    the checkout root anywhere else. Located by marker rather than by counting parents, so moving this
     script one level up or down cannot silently redirect every path below.
     """
     for _p in (start, *start.parents):
@@ -271,7 +271,7 @@ if args.signals == "gaussian":
 elif args.signals == "corpus":
     from corpora import make_corpus                                  # noqa: E402
     X = make_corpus(SRC_FAMILY, n, N_SIGNALS, seed=20260810).T       # (n, count)
-    source_meta = {"generator": "code/library/host/corpora.make_corpus",
+    source_meta = {"generator": "library/host/corpora.make_corpus",
                    "corpus_seed": 20260810, "unit_rms": True}
 else:
     from cwru_loader import load_group                               # noqa: E402
@@ -697,7 +697,7 @@ ax2.set_title("(b)  alarm on $\\|x\\|^2>\\theta$ decided from $\\hat{E}$ alone,\
 fig.tight_layout()
 # The figure lands in the paper tree, not here: paper/build_v8.py assembles the
 # manuscript from paper/v4_figures/ and paper/v8_figures/, so every figure-
-# rendering script in code/ writes into those two directories.
+# rendering script in report/figures/ writes into those two directories.
 # The author's tree keeps the figures next to the manuscript; a standalone
 # checkout has no manuscript, so it writes inside itself instead of walking
 # up out of the repository. build_v8.py is the marker for the author layout.

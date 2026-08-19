@@ -1,16 +1,16 @@
 /* GENERATED FILE -- DO NOT EDIT.
- * Copy of code/firmware/shared/encoder-energy/frame_table.c,
+ * Copy of firmware/shared/encoder-energy/frame_table.c,
  * with the fixed-phase / fixed-arm branches removed so that only the
  * marker-pulse path remains.
  * Device: Blue Pill STM32F103C8, Cortex-M3, no FPU (build A3)
- * Regenerate: py code/firmware/generate.py
- * Verify:     py code/firmware/generate.py --check
+ * Regenerate: py firmware/generate.py
+ * Verify:     py firmware/generate.py --check
  */
 /* frame_table.c -- the generated coefficients themselves, float32 and Q15.
  *
- * Artifact component: code/firmware/shared/encoder-energy/ -- shared source, compiled
+ * Artifact component: firmware/shared/encoder-energy/ -- shared source, compiled
  * unchanged into all three builds.  GENERATED, DO NOT EDIT BY HAND: regenerate
- * with code/library/c/frame_table_gen.py.
+ * with library/c/frame_table_gen.py.
  * Contract, dimensions and the Q15 scale: frame_table.h.
  * Only consumer: codecs.c.  Nothing else in the tree includes this file.
  */

@@ -2,7 +2,7 @@
  * logger.cpp -- WB55 as a shunt-voltage data logger.  AN INSTRUMENT, NOT A
  * DEVICE UNDER TEST.
  *
- * Artifact component: code/firmware/instruments/logger-wb55/.
+ * Artifact component: firmware/instruments/logger-wb55/.
  * It is filed here because it shares the board with the (unmeasured) 802.15.4
  * leg, not because it is part of it.  Use it as a substitute for the Rigol
  * scope when capturing the ESP ACK-wait plateaus: 12-bit ADC, 50 ms bins.

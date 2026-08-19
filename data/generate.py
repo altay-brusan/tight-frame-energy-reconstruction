@@ -2,7 +2,7 @@
 """
 generate.py -- materialise the five synthetic signal families as data files.
 
-Artifact component: code/data/.
+Artifact component: data/.
 
 WHY THESE FILES EXIST AT ALL.  Unlike data/cwru/, which is recorded third-party
 data that could not be regenerated if lost, these five families are produced
@@ -277,7 +277,7 @@ def main():
                 family=name, n=N, n_blocks=N_SIGNALS,
                 main_seed=MAIN_SEED, corpus_seed=CORPUS_SEED,
                 dir_eig_ratio=ratio, kurtosis_excess=kurt,
-                generator=("code/library/host/corpora.make_corpus" if name != "gaussian"
+                generator=("library/host/corpora.make_corpus" if name != "gaussian"
                            else "numpy.random.default_rng(20260814).normal"),
             )
             if not args.no_preview:

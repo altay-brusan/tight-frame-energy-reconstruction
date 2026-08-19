@@ -1,6 +1,6 @@
 /* bench_core.c -- CubeIDE variant driver: cycle table, then scope staircase.
  *
- * Artifact component: code/firmware/shared/cubeide/.  Contract and the reason
+ * Artifact component: firmware/shared/cubeide/.  Contract and the reason
  * this variant exists: bench_core.h.  The codecs it calls come from
  * ../firmware/codecs.c -- the SAME source the PlatformIO builds use; copy that
  * file and frame_table.c into the CubeIDE project's Core/Src as README.md

@@ -1,15 +1,15 @@
 /* GENERATED FILE -- DO NOT EDIT.
- * Copy of code/firmware/shared/cubeide/bench_core.h,
+ * Copy of firmware/shared/cubeide/bench_core.h,
  * with the fixed-phase / fixed-arm branches removed so that only the
  * marker-pulse path remains.
  * Device: NUCLEO-WB55RG via STM32CubeIDE, float ABI switched in project settings
- * Regenerate: py code/firmware/generate.py
- * Verify:     py code/firmware/generate.py --check
+ * Regenerate: py firmware/generate.py
+ * Verify:     py firmware/generate.py --check
  */
 /* ============================================================================
  * bench_core.h -- the CubeIDE variant's driver, in portable C.
  *
- * Artifact component: code/firmware/shared/cubeide/.  This directory holds ONLY
+ * Artifact component: firmware/shared/cubeide/.  This directory holds ONLY
  * what the CubeIDE route needs on top of the shared firmware: this driver and
  * a step-by-step README.  The codecs and the frame table are NOT duplicated
  * here -- copy them in from ../encoder-energy/ as instructed in

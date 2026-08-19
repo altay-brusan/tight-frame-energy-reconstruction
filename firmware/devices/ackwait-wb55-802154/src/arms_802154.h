@@ -1,10 +1,10 @@
 /* ============================================================================
  * arms_802154.h -- the five ACK-wait arms for an IEEE 802.15.4 radio.
  *
- * Artifact component: code/firmware/ackwait-wb55-802154/.
+ * Artifact component: firmware/ackwait-wb55-802154/.
  *
  * HAND-AUTHORED, NOT GENERATED, AND NOT YET MEASURED.  Every other folder under
- * code/firmware/ is derived from a shared source by ../generate.py.
+ * firmware/ is derived from a shared source by ../generate.py.
  * This one is not, because there is no shared 802.15.4 source to derive from:
  * the leg has never been run.  The supplementary material lists it under
  * "Measurements that remain open", and nothing in the manuscript rests on it.
