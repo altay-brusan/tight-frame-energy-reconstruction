@@ -69,6 +69,13 @@ That is the whole rule.
 The frame itself, in C and in Python, plus the host-side simulation of the whole
 link. This is the only copy; the firmware and the validation both build on it.
 
+**Two studies live here and only one is published.** The rows marked *paper 2*
+below belong to the retransmission-versus-redundancy crossover study, which the
+Conclusion pre-registers and defers to a separate report. Nothing in the
+published results imports them, and they carry the only dependencies the rest of
+the artifact does not need (`paho-mqtt`, `reedsolo`). `frame-library/README.md`
+gives the split as a two-column table.
+
 | Item | What it does |
 |---|---|
 | `c/frame_codec.c`, `.h` | the node-side encoder in C99: no dynamic allocation, no globals beyond the constant table |
@@ -78,18 +85,19 @@ link. This is the only copy; the firmware and the validation both build on it.
 | `frametest/frame_codec.py` | the frame maths on its own — build a tight frame, analyse, synthesise. numpy only |
 | `host/framecodec.py` | the reference encoder/decoder for the wire payload, the thing the C code is checked against |
 | `host/wire.py` | the on-the-wire packet format: header fields, the stride map from coefficient to packet |
-| `host/receiver.py` | gateway side — subscribes, collects survivors, reconstructs by least squares, logs |
-| `host/node_sim.py` | a software stand-in for the sensor node, publishing to an ordinary MQTT broker |
-| `host/arq_sim.py` | the retransmission arm: MQTT-SN QoS 1, application-layer ACK and retry |
-| `host/rs_baseline.py` | the Reed-Solomon arm: systematic MDS erasure coding over GF(256) |
-| `host/energy_model.py` | the parametric energy model and the predicted crossover curve |
-| `host/drop_schedule.py` | seeded, replayable packet-loss schedules, so two arms meet the *same* losses |
-| `host/experiment_offline.py` | the paired A/B/C/D comparison end to end, with no hardware and no broker |
+| `host/corpora.py` | the four synthetic signal families — white, smooth, step, ar1 — that Fig. 6 tests the error law on |
+| `host/receiver.py` | *paper 2* — gateway side: subscribes, collects survivors, reconstructs by least squares, logs |
+| `host/node_sim.py` | *paper 2* — a software stand-in for the sensor node, publishing to an ordinary MQTT broker |
+| `host/arq_sim.py` | *paper 2* — the retransmission arm: MQTT-SN QoS 1, application-layer ACK and retry |
+| `host/rs_baseline.py` | *paper 2* — the Reed-Solomon arm: systematic MDS erasure coding over GF(256) |
+| `host/energy_model.py` | *paper 2* — the parametric energy model and the predicted crossover curve |
+| `host/drop_schedule.py` | *paper 2* — seeded, replayable packet-loss schedules, so two arms meet the *same* losses |
+| `host/experiment_offline.py` | *paper 2* — the paired A/B/C/D comparison end to end, with no hardware and no broker |
 | `host/tests/run_all.py` | runs every self-test and prints one verdict — **start here** |
 | `host/tests/test_c_vs_numpy.py` | validates the C codec against the numpy reference, byte for byte |
-| `framemqtt/framemqtt.py` | frame-coded redundancy inside ordinary MQTT payloads, as a library |
-| `framemqtt/demo_framemqtt.py` | end-to-end demo against a live Mosquitto broker, with injectable loss |
-| `framemqtt/test_recovery.py` | broker-free check of both recovery strategies over many random drop patterns |
+| `framemqtt/framemqtt.py` | *paper 2* — frame-coded redundancy inside ordinary MQTT payloads, as a library |
+| `framemqtt/demo_framemqtt.py` | *paper 2* — end-to-end demo against a live Mosquitto broker, with injectable loss |
+| `framemqtt/test_recovery.py` | *paper 2* — broker-free check of both recovery strategies over many random drop patterns |
 
 ### `results/estimator-validation/` — the numerical half
 
@@ -210,8 +218,16 @@ py -3 frame-library/host/tests/run_all.py
 # 2. the estimator, against the shipped result JSON, bit for bit
 py -3 results/estimator-validation/claim3_parseval_validation.py
 
-# 3. the whole link, both arms, no hardware
-py -3 frame-library/host/experiment_offline.py
+# 3. the same law on recorded bearing vibration
+py -3 results/estimator-validation/claim3_parseval_validation.py --signals cwru --family normal
+```
+
+Those three are the published paper. A fourth runs the *deferred* crossover
+study, whose results are not reported here and whose code is flagged
+throughout as paper 2:
+
+```bash
+py -3 frame-library/host/experiment_offline.py   # not part of this paper
 ```
 
 `py -3`, not `python` — see the environment note below.
@@ -310,9 +326,9 @@ and exits non-zero. Version 3.14.2, CPython, MSVC 64-bit.
 | `scipy` | 1.17.1 | `loadmat` for the CWRU recordings |
 | `matplotlib` | 3.10.8 | every figure |
 | `pyvisa`, `pyvisa-py`, `pyusb` | 1.16.2 / 0.8.1 / 1.3.1 | scope capture only |
-| `paho-mqtt` | 2.1.0 | live broker only |
+| `paho-mqtt` | 2.1.0 | the deferred crossover study only (`framemqtt/`, `node_sim.py`, `receiver.py`); nothing in this paper needs it |
 | `python-docx`, `pywin32` | 1.1.2 / 312 | `report/build/` only |
-| `reedsolo` | not installed | optional cross-check of the GF(256) arithmetic; `rs_baseline.py` is self-validating without it |
+| `reedsolo` | not installed | the deferred crossover study only — optional cross-check of the GF(256) arithmetic; `rs_baseline.py` is self-validating without it |
 
 Only `numpy` is needed by everything. Offline work needs no broker and no
 instruments.

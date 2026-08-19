@@ -43,6 +43,9 @@ from dataclasses import asdict
 import numpy as np
 
 from arq_sim import ArqConfig, simulate_run, summarise as arq_summarise
+# make_corpus lives in its own module so that work which needs only the
+# corpus does not import this file's whole stack.  See corpora.py.
+from corpora import make_corpus
 from drop_schedule import make_schedule
 from energy_model import (ArmConfig, CrossoverModel, HardwareModel, PROFILES,
                           energy_fire_and_forget)
@@ -52,48 +55,6 @@ from wire import Dtype
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
-
-
-# ============================================================== signal corpus ===
-def make_corpus(kind: str, n: int, n_epochs: int, seed: int = 20260810) -> np.ndarray:
-    """Seeded signal corpus.  The choice of corpus CHANGES THE ANSWER, so it is a
-    declared factor (test_plan.md 9.1), not an implementation detail.
-
-    white   i.i.d. Gaussian.  The adversarial case for zero-order hold, and therefore
-            the case most favourable to any redundancy scheme.  Do not report only this.
-    smooth  low-pass random process (a plausible temperature/humidity trace).  Zero-order
-            hold does WELL here, which is exactly why arm D and C-partial must be run on
-            it: "just interpolate at the gateway" is a real objection.
-    step    piecewise-constant with occasional jumps (an event-driven sensor).
-    ar1     first-order autoregressive, rho = 0.9.
-    """
-    rs = np.random.default_rng(seed)
-    if kind == "white":
-        X = rs.standard_normal((n_epochs, n))
-    elif kind == "smooth":
-        X = rs.standard_normal((n_epochs, n + 32))
-        k = np.hanning(17)
-        k /= k.sum()
-        X = np.array([np.convolve(row, k, mode="same")[16:16 + n] for row in X])
-    elif kind == "step":
-        X = np.zeros((n_epochs, n))
-        for e in range(n_epochs):
-            v = rs.standard_normal()
-            for i in range(n):
-                if rs.random() < 0.08:
-                    v = rs.standard_normal()
-                X[e, i] = v
-    elif kind == "ar1":
-        X = np.zeros((n_epochs, n))
-        for e in range(n_epochs):
-            v = rs.standard_normal()
-            for i in range(n):
-                v = 0.9 * v + np.sqrt(1 - 0.81) * rs.standard_normal()
-                X[e, i] = v
-    else:
-        raise ValueError(f"unknown corpus {kind!r}")
-    X = X / np.std(X)                       # unit RMS, so sigma_x = 1 as the model assumes
-    return X.astype(np.float64)
 
 
 # ================================================================= arm decoders =

@@ -19,9 +19,35 @@ these bytes without knowing what they are.
 | Folder | What it is |
 |---|---|
 | `c/` | node-side C encoder (float32 + q15), the frame-table generator, the wire format, and the C self-test |
-| `host/` | Python host side: reference codec, receiver/decoder, Reed-Solomon baseline, ARQ simulator, energy model, loss-schedule generator, and the test runner |
+| `host/` | Python host side: reference codec, the signal corpora, the test runner — and the crossover study's simulators |
 | `frametest/` | just `frame_codec.py` — the compact reference codec that `framemqtt` imports |
 | `framemqtt/` | MQTT publisher/subscriber over paho-mqtt: `FramePublisher.publish()`, `FrameSubscriber.subscribe()` |
+
+### Two studies live here, and only one of them is published
+
+This folder is sized for two papers. Roughly half of it is on the published
+paper's critical path; the other half belongs to the retransmission-versus-
+redundancy crossover study, which the paper's Conclusion pre-registers and
+defers to a separate report. Nothing in the published results imports anything
+in the second column.
+
+| Used by the published paper | For the deferred crossover study |
+|---|---|
+| `c/frame_table_gen.py` — **the shipped frame** `F`; also generates the firmware's table | `host/arq_sim.py` — MQTT-SN QoS 1, ACK and retry |
+| `c/frame_codec.c`, `.h` + `c/test_frame_codec.c` — the node-side encoder and its self-test | `host/rs_baseline.py` — the Reed-Solomon arm |
+| `frametest/frame_codec.py` — `make_tight_frame`, the tight-but-**not**-equal-norm control frame | `host/energy_model.py` — the parametric model and predicted crossover |
+| `host/corpora.py` — the four synthetic signal families of Fig. 6 | `host/drop_schedule.py` — seeded, replayable loss schedules |
+| `host/framecodec.py`, `host/wire.py` — the reference codec the C code is checked against | `host/experiment_offline.py` — the paired A/B/C/D sweep |
+| `host/tests/` — the self-test suite, the artifact's own verdict | `host/node_sim.py`, `host/receiver.py`, `framemqtt/` — the live MQTT link |
+
+`host/corpora.py` exists because of that split. `make_corpus` used to live in
+`experiment_offline.py`, so importing four signal families pulled in the entire
+crossover stack. It is a move, not a copy: `experiment_offline.py` imports it
+from there, so the two studies cannot drift onto different corpora.
+
+The right-hand column also carries the only third-party dependencies the
+artifact does not otherwise need — `paho-mqtt` and `reedsolo`. Nothing in the
+left-hand column requires either.
 
 **The folder names are load-bearing. Do not rename them.** Two relative paths are
 resolved at runtime and will break silently:
@@ -98,8 +124,8 @@ identically to every arm of the experiment. See the header table in
 
 | Consumer | What it imports |
 |---|---|
-| `../estimator-validation/claim3_parseval_validation.py` | `c/frame_table_gen.py` (the shipped frame), `frametest/frame_codec.py` (the tight-but-not-equal-norm control), `host/experiment_offline.py` (the signal corpora) |
-| `../figures/make_v8_figures.py` | `c/frame_table_gen.py`, so the diagrams draw the same `F` the firmware uses |
+| `../results/estimator-validation/claim3_parseval_validation.py` | `c/frame_table_gen.py` (the shipped frame), `frametest/frame_codec.py` (the tight-but-not-equal-norm control), `host/corpora.py` (the signal corpora) |
+| `../report/figures/make_v8_figures.py` | `c/frame_table_gen.py`, so the diagrams draw the same `F` the firmware uses |
 | `../firmware/shared/encoder-energy/` | **nothing at runtime** — its `frame_table.c/h` is a *generated* n=16, m=32 table from `c/frame_table_gen.py`, compiled into the benchmark. Regenerate it with that script; do not hand-edit it |
 
 ---

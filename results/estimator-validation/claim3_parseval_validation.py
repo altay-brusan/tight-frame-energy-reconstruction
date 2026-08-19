@@ -41,7 +41,7 @@ against three kinds of signal rather than one:
     --signals gaussian          i.i.d. N(0, I_n).  A1 holds exactly.
     --signals corpus --family {white|smooth|step|ar1}
                                 the declared transport corpora of
-                                code/frame-library/host/experiment_offline.py: white is
+                                code/frame-library/host/corpora.py: white is
                                 A1 again, smooth is genuinely coloured (Hanning-17
                                 low pass), step is piecewise constant and strongly
                                 non-Gaussian, ar1 is rho = 0.9.
@@ -75,7 +75,7 @@ Inputs
       code/frame-library/frametest/frame_codec.py -> make_tight_frame  (tight but NOT
           equal-norm: the control frame of block 2, which must FAIL the second
           unbiasedness sense)
-      code/frame-library/host/experiment_offline.py -> make_corpus (--signals corpus)
+      code/frame-library/host/corpora.py        -> make_corpus (--signals corpus)
   * for --signals cwru only: data/cwru/*.mat, ~29 MB, NOT in this tree.  See
     cwru_loader.py and this folder's README for the download URLs.
 
@@ -269,9 +269,9 @@ source_meta = {}
 if args.signals == "gaussian":
     X = X_iso
 elif args.signals == "corpus":
-    from experiment_offline import make_corpus                       # noqa: E402
+    from corpora import make_corpus                                  # noqa: E402
     X = make_corpus(SRC_FAMILY, n, N_SIGNALS, seed=20260810).T       # (n, count)
-    source_meta = {"generator": "code/frame-library/host/experiment_offline.make_corpus",
+    source_meta = {"generator": "code/frame-library/host/corpora.make_corpus",
                    "corpus_seed": 20260810, "unit_rms": True}
 else:
     from cwru_loader import load_group                               # noqa: E402
