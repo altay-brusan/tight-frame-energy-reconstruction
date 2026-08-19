@@ -1,7 +1,8 @@
 Blue Pill (STM32F103C8, Cortex-M3) encoder-plane ENERGY — barrier build
 =======================================================================
 Date:        17 Aug 2026 (second run; first run same day, superseded)
-Supersedes:  results_bluepill_runB_energy.txt (14 Aug) — VOID
+Supersedes:  results_bluepill_runB_energy.txt (14 Aug) — VOID.
+             The voided file is kept at data/superseded-2026-08-14/encoder-energy/.
 Firmware:    barrier-2026-08-17, FIXED_PHASE with quiet_peripherals()
 Cycles from: cycles_2026-08-17.txt (two boards, identical to the digit)
 Analysis:    ../../../analysis/staircase_energy.py

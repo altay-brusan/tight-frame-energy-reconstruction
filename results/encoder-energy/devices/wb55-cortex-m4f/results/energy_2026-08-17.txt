@@ -1,7 +1,8 @@
 WB55 encoder-plane ENERGY — barrier build, both float ABIs
 ==========================================================
 Date:        17 Aug 2026
-Supersedes:  results_wb55_runB_energy.txt (14 Aug) — VOID, see why below
+Supersedes:  results_wb55_runB_energy.txt (14 Aug) — VOID, see why below.
+             The voided file is kept at data/superseded-2026-08-14/encoder-energy/.
 Firmware:    barrier-2026-08-17 (SINK() asm barrier; encoders return 0)
 Cycles from: cycles table in cycles_2026-08-17.txt
 Analysis:    ../../../analysis/staircase_energy.py  (do not hand-multiply)

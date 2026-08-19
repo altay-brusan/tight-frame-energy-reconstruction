@@ -1,0 +1,42 @@
+Build A3 — Blue Pill STM32F103C8 (Cortex-M3, 72 MHz, no FPU exists),
+PlatformIO/STM32duino, -O2, USB-CDC serial (COM9).
+Captured 2026-08-14. Flashed via F407 Discovery ST-Link (CN3 jumpers off,
+CN2 -> target: 2->TCK 4->TMS 3->GND 1->VCC 5->RST). Device ID 0x410.
+
+=== ENCODER-PLANE BENCHMARK (Claim 2) ===
+SystemCoreClock Hz : 72000000
+frame n,m          : 16,32
+payload bytes      : 64
+FPU                : NONE - software float emulation
+
+codec        cycles/call   us/call   ops   cycles/op
+---------------------------------------------------
+frame_f32     85027       1180.93    512    166.07
+frame_q15      9492        131.83    512     18.54
+rs_8_4         7217        100.24    256     28.19
+repeat         1096         15.22    128      8.56
+
+=== RUN A SUMMARY, all three builds (cycles/call) ===
+
+codec       A1 WB55 hardFPU   A2 WB55 softfloat   A3 BluePill M3
+frame_f32        8762              52696               85027
+frame_q15        5551               5256                9492
+rs_8_4           8494               5945                7217
+repeat           1048                643                1096
+
+Findings (cycles plane; energy = Run B, still open):
+1. frame_f32 is FPU-bound: 6.0x blowup on identical silicon (A1->A2),
+   9.7x A1->A3. Without an FPU the float frame encoder is not viable.
+2. AN ORDERING INVERSION EXISTS, between the two integer codecs:
+   on the M4 the q15 frame is the cheapest redundancy codec (beats RS in
+   both A1 and A2); on the real M3 RS is cheaper than the q15 frame
+   (7217 vs 9492). The cheapest scheme flips with the core.
+3. frame_f32 vs rs_8_4 never flips sign in cycles (RS <= frame everywhere)
+   but the ratio swings 1.03x (A1) -> 8.9x (A2) -> 11.8x (A3).
+4. Open question (carried from A2): integer codecs ran faster in the WB55
+   soft build than the hard build; re-run both and compare disassembly
+   before publishing per-build integer comparisons.
+
+Normalisation caveat: per CALL = per signal vector (16 samples). frame_q15's
+wire payload is 32 B vs 64 B for the others; per-byte comparisons must
+charge q15 two calls. cycles/call is clock-independent; us/call is not.

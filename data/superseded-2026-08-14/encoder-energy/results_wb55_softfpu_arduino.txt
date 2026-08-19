@@ -1,0 +1,34 @@
+Build A2 — NUCLEO-WB55RG, SOFTWARE float (-mfloat-abi=soft), PlatformIO/STM32duino, -O2
+Captured 2026-08-14 over ST-Link VCP (COM8). ELF verified FPU-free via
+readelf -A (no Tag_FP_arch / Tag_ABI_VFP_args, vs "VFP registers" in A1).
+Same board, same 32 MHz clock, same -O2 as results_wb55_hardfpu_arduino.txt.
+
+=== ENCODER-PLANE BENCHMARK (Claim 2) ===
+SystemCoreClock Hz : 32000000
+frame n,m          : 16,32
+payload bytes      : 64
+FPU                : NONE - software float emulation
+
+codec        cycles/call   us/call   ops   cycles/op
+---------------------------------------------------
+frame_f32     52696       1646.75    512    102.92
+frame_q15      5256        164.25    512     10.27
+rs_8_4         5945        185.78    256     23.22
+repeat          643         20.09    128      5.02
+
+A1-vs-A2 reading (the clean FPU cell, no cross-board confound):
+- frame_f32: 8762 -> 52696 = 6.0x blowup without the FPU. The float frame
+  encoder is FPU-bound, exactly as hypothesised.
+- Strict ordering NOTE: rs_8_4 is (slightly) cheaper than frame_f32 even
+  WITH the FPU (8494 vs 8762, 1.03x), so per-call cycles show a ratio swing
+  (1.03x -> 8.9x in RS's favour), not a sign flip. Whether the energy
+  ordering inverts is for Run B (current staircase) to decide.
+- frame_q15 beats rs_8_4 on BOTH builds (5551 vs 8494 hard; 5256 vs 5945
+  soft). The fixed-point frame encoder is the cheapest redundancy codec on
+  this core either way — a result the paper should not bury.
+- OPEN QUESTION to investigate before publishing: every integer codec got
+  FASTER in the soft build (rs 8494->5945, repeat 1048->643, q15 5551->5256).
+  Same source, same -O2; only the ABI/multilib changed. Suspects: multilib
+  code-layout/alignment differences, flash prefetch alignment. Rerun both
+  builds and check stability; compare disassembly of enc_rs_8_4 if it
+  persists. Does not affect the frame_f32 conclusion (6x dwarfs it).

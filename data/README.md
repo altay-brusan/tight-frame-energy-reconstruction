@@ -10,6 +10,12 @@ that assumption is pushed before the law is believed.
 | `gaussian/` `white/` `smooth/` `step/` `ar1/` | five **synthetic** | generated from a seed; the control plus four shapes a sensor plausibly produces |
 | `cwru/` | five **recorded** | third-party bearing vibration: normal, inner race, ball, outer race, and all pooled |
 
+One folder here is not a signal family at all. `superseded-2026-08-14/` holds the
+**voided bench round** — the encoder and radio records that 17 August replaced.
+No number in the paper comes from it; it is kept because the live records name
+those files when explaining why they were wrong, and a claim of that kind is only
+checkable if the voided data still exists. See its own README.
+
 ## What the ten families establish
 
 Two things, and they behave completely differently.

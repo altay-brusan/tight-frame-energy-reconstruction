@@ -1,6 +1,8 @@
 ESP8266 ACK-wait arms — 17 Aug 2026 (COMPLETE: all five arms)
 ============================================================
 Supersedes results_esp8266_ackwait.txt (14 Aug) for every arm.
+That file and its six scope captures are kept at
+data/superseded-2026-08-14/ackwait-energy/.
 
 Node:      ESP8266 NodeMCU, board 2 of 2. MAC fc:f5:c4:96:80:97.
            (Board 1's MAC was not recorded before it was swapped out — the same

@@ -1,0 +1,46 @@
+Experiment 2 — ESP8266 ACK-wait idle cost (decides Claim 1)
+Date: 2026-08-14. Firmware: v2 (true WiFi-off via forceSleepBegin; idle in
+500 ms chunks so modem-sleep can engage; wait = WiFiUDP send + yielding
+delay(500); blackhole = hotspot gateway:9999). Node: ESP8266 NodeMCU,
+powered at 5.00 V into Vin from a bench PSU. Readings: PSU current display
+(slow-averaging), cross-checked earlier by Fluke 179 across a 1-ohm shunt
+and by scope captures showing the same envelope. AP: phone hotspot
+(2.4 GHz, <redacted>).
+
+arm  state                  current @5V     note
+1    WiFi off               26 mA           floor (CPU active, RF down)
+2    associated idle, PS on 78 -> 28 mA     decays as modem-sleep engages
+3    associated idle, PS off 78 mA          radio always in RX
+4    send + 500ms wait, PS on 26-70 mA osc. partial doze; avg ~45 mA
+5    send + 500ms wait, PS off 78 mA        full listen through the wait
+
+VERDICT (the number Claim 1 hinges on):
+- BOTH regimes exist on the same hardware, selected by ONE stack parameter
+  (WiFi power-save mode):
+    PS off -> A-LISTEN: the wait runs at full RX, 78 mA / 390 mW;
+              500 ms wait = ~195 mJ. The crossover mechanism is real.
+    PS on  -> PARTIAL DOZE: avg ~45 mA during waits vs 28 mA PS-on idle;
+              waiting still costs ~+17 mA = ~42 mJ extra per 500 ms wait,
+              far below listen but NOT free (TX burst + wake listening).
+- Fire-and-forget (the frame arm) skips the wait entirely and can idle at
+  the 26 mA floor (or deep-sleep lower).
+- Paper framing per REVIEW A1/addendum: report the crossover SURFACE with
+  the power-save mode as the dominating parameter; the PS-on doze variant
+  is the strong baseline; note that stacks/deployments with PS disabled
+  (common for latency reasons) sit in the A-listen regime where analog
+  redundancy wins by the full listen margin.
+
+Numbers are node-level at 5 V (regulator + board overhead included) —
+matches the paper's joules-per-signal-at-the-node metric.
+
+Caveats / remaining wishlist:
+- Per-arm values from the PSU display (+-2 mA, slow averaging); the arm-4
+  mean deserves a scope-grade number. Scope automation works end-to-end
+  (scope_capture.py, USBTMC via pyvisa; data/*.npz) but the session's
+  captures were spoiled by bench issues (marker probe contact, CH1
+  polarity); one clean capture still wanted for the paper artifact +
+  DTIM interval from arm-4's wake spacing.
+- ESP32 leg not yet run (same firmware, -e esp32, marker GPIO4).
+- WB55/802.15.4 leg (the opposite radio profile) not yet run — see
+  wb55/README.md; expected A-doze at microamps; completes the paper's
+  platform-dependence axis.

@@ -1,0 +1,62 @@
+Run B — WB55 energy measurements (shunt + DMM method)
+Date: 2026-08-14, corrected same day. Shunt in the JP3 (VDD_MCU IDD) path via
+jumper cables; Fluke 179 across shunt (DC mV); scope on D6 (PA8) for phase ID.
+
+MEASUREMENT HISTORY / LESSON: an early "7.1 mV plateau" reading through the
+1-ohm shunt was SPURIOUS (probe contact fault, discovered and fixed mid-
+session). After the fix, the 1-ohm shunt consistently reads 0.7 mV in the
+plateaus — i.e. 0.70 mA — and the 99.2-ohm shunt reads 68.3 mV = 0.69 mA:
+two independent shunt values cross-validate the same current. RULES:
+measure every shunt before use; distrust any reading taken before a
+discovered probe fault. V_supply (board 3V3 rail): 3.32 V.
+
+=== A2 (soft-float, 32 MHz) — per-phase, R = 99.2 ohm, MEASURED ===
+phase (blips)  V_shunt   I        P (at V_MCU=3.25V)
+1 idle         68.3 mV   0.689 mA  2.24 mW
+2 frame_f32    68.2 mV   0.688 mA  2.24 mW
+3 frame_q15    69.2 mV   0.698 mA  2.27 mW   <- only codec measurably above idle
+4 rs_8_4       68.4 mV   0.690 mA  2.24 mW
+5 repeat       68.4 mV   0.690 mA  2.24 mW
+
+Findings:
+- Active power constant across codecs to ~1.5%. Constant-power model valid.
+- frame_q15 is +1.3% power: it retires ~10x more MACs per cycle than
+  soft-float f32 — denser arithmetic, more work per cycle. Physically sound.
+- Absolute scale: ~21 uA/MHz at 32 MHz — the WB55 is a genuinely low-power
+  M4 (likely Range-2 voltage scaling under STM32duino). Encoder-plane
+  energy is tiny on this MCU class; the paper should say so plainly.
+
+Energy per encode, E = P x t (t = cycles/32 MHz):
+codec        cycles    t          E (A2 soft-float)
+frame_f32    52696     1646.8 us  3.68 uJ
+frame_q15     5256      164.3 us  0.373 uJ
+rs_8_4        5945      185.8 us  0.417 uJ
+repeat         643       20.1 us  0.045 uJ
+
+=== A1 (hard-FPU, 32 MHz) — per-phase, R = 99.2 ohm, MEASURED ===
+(The original A1 pass was invalidated by the probe fault; this pass is the
+valid one, taken with the same setup as A2.)
+phase (blips)  V_shunt   I         P (V_MCU ~3.25 V)
+1 idle         68.3 mV   0.689 mA   2.24 mW
+2 frame_f32    70.2 mV   0.708 mA   2.30 mW   <- THE FPU'S POWER SIGNATURE: +2.8%
+3 frame_q15    69.2 mV   0.698 mA   2.27 mW   (+1.3%, identical to A2 — reproducible)
+4 rs_8_4       68.3 mV   0.689 mA   2.24 mW
+5 repeat       68.4 mV   0.690 mA   2.24 mW
+
+Cross-build reproducibility: idle/q15/rs/repeat match A2 to 0.1 mV. The only
+cell that moves is frame_f32 with the FPU on: the FPU costs +2.8% POWER in
+A1, while in A2 f32 runs at idle power and pays 6x in TIME instead.
+
+Energy per encode, E = P x t:
+codec        cycles    t          E (A1 hard-FPU)
+frame_f32     8762      273.8 us  0.63 uJ
+frame_q15     5551      173.5 us  0.39 uJ
+rs_8_4        8494      265.4 us  0.59 uJ
+repeat        1048       32.8 us  0.074 uJ
+
+=== The FPU cell, in energy — FINAL ===
+frame_f32:  0.63 uJ (A1) -> 3.68 uJ (A2)  = 5.8x energy blowup, same silicon.
+frame_q15 and rs_8_4 essentially unchanged. Claim 2's WB55 story in one
+line: with an FPU the float frame encoder costs ~1.07x RS; without one it
+costs ~8.8x RS — and the q15 frame encoder undercuts RS either way
+(0.39 vs 0.59 uJ hard; 0.37 vs 0.42 uJ soft).

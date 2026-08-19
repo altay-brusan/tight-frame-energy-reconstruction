@@ -1,0 +1,24 @@
+Build A1 — NUCLEO-WB55RG, hardware FPU, PlatformIO/STM32duino, -O2
+Captured 2026-08-14 over ST-Link VCP (COM8), first successful run.
+Note: STM32duino clocks this board at 32 MHz (not the part's 64 MHz max).
+Cycles/call are clock-independent; the CubeIDE variant can run 64 MHz —
+whichever clock is used, A1 and A2 must use the same one.
+
+=== ENCODER-PLANE BENCHMARK (Claim 2) ===
+SystemCoreClock Hz : 32000000
+frame n,m          : 16,32
+payload bytes      : 64
+FPU                : HARDWARE (-mfloat-abi=hard)
+
+codec        cycles/call   us/call   ops   cycles/op
+---------------------------------------------------
+frame_f32     8762        273.81     512    17.11
+frame_q15     5551        173.47     512    10.84
+rs_8_4        8494        265.44     256    33.18
+repeat        1048         32.75     128     8.19
+
+First-look reading (hypotheses, not findings, until A2/A3 exist):
+- WITH the FPU, frame_f32 and rs_8_4 are near-parity (1.03x) per call.
+- frame_q15 is the cheapest redundancy codec on this core.
+- The inversion question is now concrete: does frame_f32's 8762 blow up
+  under soft-float (A2/A3) while rs_8_4's integer 8494 stays put?
