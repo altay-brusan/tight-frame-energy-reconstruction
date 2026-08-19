@@ -223,7 +223,9 @@ failing obscurely.
 |---|---|
 | `build_ieee.py` | markdown → IEEE two-column .docx: equation numbering, table rules, figure relocation, cross-reference fields |
 | `build_elsevier.py` | the same source → an Elsevier "Your Paper Your Way" manuscript: single column, double spaced, continuous line numbers |
-| `make_draft_pdf.py` | exports a .docx to PDF with a draft watermark, through Word |
+| `export_pdf.py` | exports a .docx to PDF through Word, unwatermarked and read-only |
+| `paper_config.py` | the title, the slug and every path the build reads or writes |
+| `publish.py` | one command: both journal folders, .docx and .pdf, plus the manifest |
 | `verify_references.py` | resolves every DOI in the reference list through CrossRef and compares title and year against what the list claims |
 
 ---

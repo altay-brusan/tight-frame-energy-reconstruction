@@ -28,47 +28,23 @@ from pathlib import Path
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
 
-def _artifact_root(start):
-    """The directory holding firmware/ and results/.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import paper_config as conf          # noqa: E402  every path and name lives there
+BuildError = conf.BuildError
 
-    That is the repository root -- `repo/` inside the author's project tree,
-    the checkout root anywhere else. Located by marker rather than by counting parents, so moving this
-    script cannot silently redirect every path below.
-    """
-    for _p in (start, *start.parents):
-        if (_p / "firmware").is_dir() and (_p / "results").is_dir():
-            return _p
-    raise SystemExit("cannot find the artifact root above " + str(start))
-
-
-def _paper_dir():
-    """The manuscript directory, which lives OUTSIDE this artifact.
-
-    The artifact holds the measurements and the figure renderers; the .md
-    sources, the templates and the built .docx live in the author's paper tree
-    beside it. Set TIGHT_FRAME_PAPER to point elsewhere.
-    """
-    env = os.environ.get("TIGHT_FRAME_PAPER")
-    if env:
-        return Path(env)
-    return _artifact_root(Path(__file__).resolve().parent).parent / "paper"
-
-
-PAPER = _paper_dir()
+# Module-level aliases kept because build_elsevier.py reads b8.PAPER, b8.SCRATCH
+# and b8.PANDOC off this module. Renaming them would break that import.
+PAPER = conf.PAPER
 if not PAPER.is_dir():
-    raise SystemExit(
+    raise BuildError(
         "manuscript directory not found: %s\n"
         "This script builds the .docx from the paper sources, which are not part\n"
         "of the measurement artifact. Set TIGHT_FRAME_PAPER to your paper tree."
-        % PAPER
-    )
-TPL = PAPER / 'ieee' / 'template' / 'trans_jour_ieee_canada.docx'
-RUNNING_HEAD = 'IEEE Sensors Journal'
-# pandoc from PATH, with the env var as an override for a non-standard install.
-PANDOC = os.environ.get('PANDOC') or shutil.which('pandoc') or 'pandoc'
-# Intermediate .md and .docx land here; nothing downstream reads them afterwards.
-SCRATCH = Path(os.environ.get('TIGHT_FRAME_SCRATCH')
-               or (tempfile.gettempdir() + os.sep + 'tight-frame-build'))
+        % PAPER)
+TPL = conf.IEEE_TEMPLATE
+RUNNING_HEAD = conf.RUNNING_HEAD
+PANDOC = conf.PANDOC
+SCRATCH = conf.SCRATCH
 SCRATCH.mkdir(parents=True, exist_ok=True)
 
 import docx
@@ -91,16 +67,16 @@ RULE_SZ = 8               # eighths of a point -> 1.0 pt IEEE rule
 FIGMAP = {
     # Fig. 1 is the CONVENTIONAL pipeline, added so the contribution is read
     # against the arrangement it replaces; everything below it shifted by one.
-    1: [PAPER / 'figures' / 'F1_conventional.png'],
-    2: [PAPER / 'figures' / 'F2_system.png'],
-    3: [PAPER / 'figures' / 'frame_matrix.png',
-        PAPER / 'figures' / 'subframe_erasure.png'],
+    1: [conf.FIGURES / 'F1_conventional.png'],
+    2: [conf.FIGURES / 'F2_system.png'],
+    3: [conf.FIGURES / 'frame_matrix.png',
+        conf.FIGURES / 'subframe_erasure.png'],
     # packetisation now carries panel (b), the byte layout of one packet
-    4: [PAPER / 'figures' / 'packetisation.png'],
-    5: [PAPER / 'figures' / 'error_vs_survivors.png'],
-    6: [PAPER / 'figures' / 'error_vs_survivors_families.png'],
-    7: [PAPER / 'figures' / 'F7_encoder_energy.png'],
-    8: [PAPER / 'figures' / 'F8_ackwait_arms.png'],
+    4: [conf.FIGURES / 'packetisation.png'],
+    5: [conf.FIGURES / 'error_vs_survivors.png'],
+    6: [conf.FIGURES / 'error_vs_survivors_families.png'],
+    7: [conf.FIGURES / 'F7_encoder_energy.png'],
+    8: [conf.FIGURES / 'F8_ackwait_arms.png'],
 }
 
 ROMAN = re.compile(r'^(?:[IVXLC]+|S\d+(?:\.\d+)?)\.\s+')
@@ -1300,37 +1276,68 @@ def relink_running_heads(path):
     return n
 
 
-def build(md_name, out_name, is_supplement, verify=True):
-    md = PAPER / md_name
+def build(md_name, out_name, is_supplement, verify=True, *,
+          src_dir=None, out_dir=None, title=None, strict=False):
+    """Build one .docx.
+
+    src_dir and out_dir default to PAPER, so the original three-argument call
+    behaves exactly as before. md_name may be an absolute Path, in which case
+    src_dir is ignored -- that is how publish.py points at
+    paper/supplement/supplement.md without moving it.
+
+    strict=True turns the soft failures hard. A missing template, a non-zero
+    pandoc and a locked target each used to print a complaint and let the run
+    exit 0, which is how an author ends up submitting a file that was never
+    rebuilt. publish.py sets it; a bare `py build_ieee.py` does not, because
+    someone iterating on prose wants the .docx even with the running heads
+    unlinked.
+    """
+    md = Path(md_name)
+    md = md if md.is_absolute() else (Path(src_dir) if src_dir else PAPER) / md
     front, body, eq_numbers = preprocess(md, is_supplement)
-    tmp = SCRATCH / (md_name.replace('.md', '_pre.md'))
+    tmp = SCRATCH / (md.stem + '_pre.md')
     tmp.write_text(body, encoding='utf-8')
-    out = PAPER / out_name
+    dest = Path(out_dir) if out_dir else PAPER
+    dest.mkdir(parents=True, exist_ok=True)
+    final = dest / out_name
+    if not conf.is_writable(final):
+        if strict:
+            raise BuildError('%s is open in Word -- close it and run again' % final)
+        # The target is open in Word.  This used to divert quietly to
+        # <name>_new.docx, which is genuinely dangerous: the intended file
+        # keeps its OLD timestamp and content, the author opens it, and the
+        # build looks like it silently reverted.  Shout instead.
+        final = dest / out_name.replace('.docx', '_new.docx')
+        print('')
+        print('  ' + '!' * 66)
+        print('  !! %s IS LOCKED - CLOSE IT IN WORD' % out_name)
+        print('  !! this build went to %s INSTEAD.' % final.name)
+        print('  !! %s still holds its PREVIOUS content.' % out_name)
+        print('  ' + '!' * 66)
+        print('')
+
+    # Build to a staging name and move it into place only once every stage has
+    # succeeded.  postprocess() saves the document BEFORE relink_running_heads()
+    # runs, so without staging a Word failure leaves a half-finished submission
+    # on disk carrying a fresh timestamp -- indistinguishable from a good one.
+    # The staging file must keep a .docx extension: Word refuses to open a .tmp.
+    out = dest / (final.stem + '.building.docx')
     if out.exists():
-        try:
-            out.unlink()
-        except PermissionError:
-            # The target is open in Word.  This used to divert quietly to
-            # <name>_new.docx, which is genuinely dangerous: the intended file
-            # keeps its OLD timestamp and content, the author opens it, and the
-            # build looks like it silently reverted.  Shout instead.
-            out = PAPER / out_name.replace('.docx', '_new.docx')
-            print('')
-            print('  ' + '!' * 66)
-            print('  !! %s IS LOCKED - CLOSE IT IN WORD' % out_name)
-            print('  !! this build went to %s INSTEAD.' % out.name)
-            print('  !! %s still holds its PREVIOUS content.' % out_name)
-            print('  ' + '!' * 66)
-            print('')
+        out.unlink()
+
+    if not TPL.is_file():
+        raise BuildError(
+            'IEEE template not found: %s\n'
+            'Without it pandoc produces an unstyled document, and the original '
+            'code let that failure exit 0.' % TPL)
     cmd = [PANDOC, str(tmp), '-f', 'markdown+pipe_tables+tex_math_dollars',
            '-t', 'docx', '--reference-doc', str(TPL), '-o', str(out)]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
-        print('PANDOC FAIL', r.stderr[:2000]); return None
+        raise BuildError('pandoc failed on %s:\n%s' % (md.name, r.stderr[:2000]))
     if r.stderr.strip():
         print('  pandoc warnings:', r.stderr.strip()[:500])
     rep = postprocess(out, front, is_supplement)
-    print('BUILT %s' % out)
 
     for n, h in rep['figs_placed']:
         print('   img %-28s height at column width = %s in' % (n, h))
@@ -1371,30 +1378,39 @@ def build(md_name, out_name, is_supplement, verify=True):
                   'tables=%d  inline shapes=%d'
                   % (v['pages'], v['words'], v['omaths'], v['omath_display'],
                      v['omath_inline'], v['tables'], v['inline_shapes']))
-    return out
+
+    # Every stage succeeded: move the staging file into place. Until this line
+    # the previous good submission is still the one on disk.
+    os.replace(out, final)
+    print('   -> %s' % final)
+    return final
 
 
 if __name__ == '__main__':
     do_verify = '--no-verify' not in sys.argv
 
-    # Each version's .docx is a document the author reads and comments in, so a
-    # build must touch only what it was asked for.  Rebuilding every version on
-    # every run overwrote those comments; naming the target is now required in
-    # spirit, and with no argument only the newest draft is built.
+    # Naming the target matters: each built .docx is a document the author reads
+    # and comments in, and rebuilding everything on every run once destroyed
+    # those comments. With no argument the one draft is built, plus the
+    # supplement, which is what publish.py does properly.
     named = [a for a in sys.argv[1:] if a.endswith('.md')]
-    drafts = sorted((p.name for p in PAPER.glob('draft_v*.md')),
-                    key=lambda n: int(re.search(r'draft_v(\d+)', n).group(1)))
-    if not named:
-        named = [drafts[-1]]
-        print('no target named; building the newest draft only: %s' % named[0])
-        print('(pass a filename to build another, e.g. "build_ieee.py draft_v9.md")')
+    try:
+        if not named:
+            draft = conf.current_draft()
+            named = [draft.name]
+            print('no target named; building %s' % draft.name)
 
-    for src in named:
-        if not (PAPER / src).exists():
-            print('!! no such source: %s' % src); continue
-        build(src, src.replace('.md', '.docx'), src.startswith('supplement'),
-              do_verify)
-        print()
+        for src in named:
+            src_path = Path(src)
+            if not src_path.is_absolute():
+                src_path = PAPER / src
+            if not src_path.exists():
+                raise BuildError('no such source: %s' % src_path)
+            build(src_path, src_path.stem + '.docx',
+                  src_path.stem.startswith('supplement'), do_verify)
+            print()
 
-    if 'supplement.md' not in named:
-        build('supplement.md', 'supplement.docx', True, do_verify)
+        if not any(Path(n).stem.startswith('supplement') for n in named):
+            build(conf.SUPPLEMENT, conf.SUPPLEMENT.stem + '.docx', True, do_verify)
+    except BuildError as e:
+        sys.exit(chr(10) + 'BUILD FAILED: %s' % e)

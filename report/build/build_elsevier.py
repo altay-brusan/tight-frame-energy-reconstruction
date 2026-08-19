@@ -32,16 +32,17 @@ from docx.shared import Inches, Pt, RGBColor
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_ieee as b8
+import paper_config as conf
 
-PAPER = b8.PAPER
-OUT_DIR = PAPER / 'Elsevier format'
-SCRATCH = b8.SCRATCH
+BuildError = conf.BuildError
+PAPER = conf.PAPER
+OUT_DIR = conf.ELSEVIER_DIR
+SCRATCH = conf.SCRATCH
 
-# The author renamed the manuscript for this venue; the IEEE build keeps its
-# own title, so the two are set here rather than in the shared markdown.
-TITLE = ('Reconstruction-Free Signal Energy Estimation From Tight-Frame '
-         'Telemetry Under Packet Erasures')
-CORRESPONDING = 'Corresponding author: Altay Brusan (altay.bn@gmail.com)'
+# One title for the document, the filename and the highlights header. It used to
+# be three separate strings that had drifted apart.
+TITLE = conf.TITLE
+CORRESPONDING = conf.CORRESPONDING
 
 BODY_FONT = 'Times New Roman'
 BODY_PT = 12
@@ -296,7 +297,7 @@ def swap_front_matter(body):
     return '\n\n' + ABSTRACT + '\n\n' + tail
 
 
-def build_highlights():
+def build_highlights(out_dir=None):
     """The separate Highlights file Editorial Manager asks for at submission.
 
     Not part of the manuscript, so it is its own document.  The 85-character
@@ -309,7 +310,8 @@ def build_highlights():
     if not 3 <= len(HIGHLIGHTS) <= 5:
         raise SystemExit('%d highlights; this venue takes 3 to 5'
                          % len(HIGHLIGHTS))
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    dest = Path(out_dir) if out_dir else OUT_DIR
+    dest.mkdir(parents=True, exist_ok=True)
     d = docx.Document()
     style_body(d)
     for sec in d.sections:
@@ -331,7 +333,7 @@ def build_highlights():
         p.paragraph_format.left_indent = Inches(0.3)
         p.paragraph_format.first_line_indent = Inches(-0.3)
         double_space(p)
-    out = OUT_DIR / 'Highlights.docx'
+    out = dest / conf.HIGHLIGHTS.name
     d.save(str(out))
     print('BUILT %s (%d bullets, longest %d characters)'
           % (out.name, len(HIGHLIGHTS), max(len(x) for x in HIGHLIGHTS)))
@@ -340,8 +342,64 @@ def build_highlights():
 
 # ------------------------------------------------------------- the build ---
 
-def render(md_name='draft_v11.md'):
-    md = PAPER / md_name
+APPENDIX_HEAD = 'Appendix A. Supplementary Material'
+APPENDIX_LEAD = (
+    'This appendix carries the derivations, the complete validation tables and '
+    'the full bench detail that the body states and points here for proof. Its '
+    'sections are numbered S1 to S5 and its equations (S1) onward, so a '
+    'reference to Section S2.14 or to (S9) means the same thing here as it does '
+    'in the body.')
+
+SUPP_REF_RE = re.compile(
+    r'Section (S\d+(?:\.\d+)?) of the supplementary material')
+
+
+def relink_supplement_refs(body):
+    """'Section S2.14 of the supplementary material' -> 'Appendix A, Section S2.14'.
+
+    Exactly two of these exist in the draft. The count is asserted rather than
+    trusted: the day a third is written, this build should stop and say so
+    rather than ship one citation pointing at a document the Elsevier reader
+    never receives.
+    """
+    body, n = SUPP_REF_RE.subn(r'Appendix A, Section \1', body)
+    if n != 2:
+        raise BuildError(
+            'expected 2 "of the supplementary material" citations in the draft, '
+            'rewrote %d -- check the draft before shipping' % n)
+    return body
+
+
+def append_supplement(body, supp_md=None):
+    """Concatenate the supplement onto the body as Appendix A.
+
+    preprocess() is called a second time with is_supplement=True. That flag is a
+    per-call argument and its equation counter is local to the call, so the two
+    numbering schemes -- 1..12 in the body, S1..S47 in the appendix -- coexist in
+    one sentinel stream without either half knowing about the other. That is why
+    this is a concatenation and not a rewrite.
+
+    The supplement's own front matter is dropped: it carries a byline and a
+    roadmap paragraph written for a standalone document, which read wrong once
+    bound into the manuscript.
+    """
+    supp = Path(supp_md or conf.SUPPLEMENT)
+    if not supp.is_file():
+        raise BuildError('supplement not found: %s' % supp)
+    _front, sbody, _eqs = b8.preprocess(supp, True)
+    try:
+        sbody = sbody[sbody.index('@@SHEAD1@@'):]
+    except ValueError:
+        raise BuildError('%s has no "## S..." heading; refusing to guess where '
+                         'its front matter ends' % supp.name)
+    return '%s\n\n# %s\n\n%s\n\n%s' % (
+        body.rstrip(), APPENDIX_HEAD, APPENDIX_LEAD, sbody)
+
+
+def render(md_name=None, *, with_supplement=True, out_dir=None):
+    md = Path(md_name) if md_name else conf.current_draft()
+    if not md.is_absolute():
+        md = PAPER / md
     front, body, eq_numbers = b8.preprocess(md, False)
 
     # the declarations go in ahead of the acknowledgment, which the IEEE build
@@ -358,16 +416,19 @@ def render(md_name='draft_v11.md'):
         body = body.replace('@@REFHEAD@@References',
                             block + '\n\n@@REFHEAD@@References', 1)
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    body = relink_supplement_refs(body)
+    if with_supplement:
+        body = append_supplement(body)
+
+    dest = Path(out_dir) if out_dir else OUT_DIR
+    dest.mkdir(parents=True, exist_ok=True)
     tmp = SCRATCH / 'elsevier_pre.md'
     tmp.write_text(body, encoding='utf-8')
-    out = OUT_DIR / (TITLE + '.docx')
+    out = dest / (conf.SLUG + '.docx')
+    if not conf.is_writable(out):
+        raise BuildError('%s is open in Word -- close it and run again' % out)
     if out.exists():
-        try:
-            out.unlink()
-        except PermissionError:
-            print('!! %s is open in Word -- close it and run again' % out.name)
-            return None
+        out.unlink()
 
     cmd = [b8.PANDOC, str(tmp), '-f',
            'markdown+pipe_tables+tex_math_dollars', '-t', 'docx',
@@ -551,5 +612,8 @@ def number_equation(doc, marker_p, number):
 
 if __name__ == '__main__':
     named = [a for a in sys.argv[1:] if a.endswith('.md')]
-    render(named[0] if named else 'draft_v11.md')
-    build_highlights()
+    try:
+        render(named[0] if named else None)
+        build_highlights()
+    except BuildError as e:
+        sys.exit(chr(10) + 'BUILD FAILED: %s' % e)
