@@ -74,9 +74,15 @@ FIGMAP = {
     # packetisation now carries panel (b), the byte layout of one packet
     4: [conf.FIGURES / 'packetisation.png'],
     5: [conf.FIGURES / 'error_vs_survivors.png'],
-    6: [conf.FIGURES / 'error_vs_survivors_families.png'],
-    7: [conf.FIGURES / 'F7_encoder_energy.png'],
-    8: [conf.FIGURES / 'F8_ackwait_arms.png'],
+    # 6 and 7 were one figure carrying all ten families until 19 Aug 2026. They
+    # answer two different questions -- does the law survive contact with signal
+    # statistics, and what does a real machine give -- and only the IEEE page
+    # limit ever fused them. make_family_figure.py renders both from the same
+    # JSONs, so they cannot drift apart in axes or scaling.
+    6: [conf.FIGURES / 'error_vs_survivors_synthetic.png'],
+    7: [conf.FIGURES / 'error_vs_survivors_bearing.png'],
+    8: [conf.FIGURES / 'F7_encoder_energy.png'],
+    9: [conf.FIGURES / 'F8_ackwait_arms.png'],
 }
 
 ROMAN = re.compile(r'^(?:[IVXLC]+|S\d+(?:\.\d+)?)\.\s+')

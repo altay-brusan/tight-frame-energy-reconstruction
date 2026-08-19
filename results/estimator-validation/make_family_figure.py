@@ -1,5 +1,9 @@
-"""error_vs_survivors_families.png -- does the closed-form error law survive
-contact with structured and real signals?
+"""Does the closed-form error law survive contact with structured and real signals?
+
+Two figures: the synthetic corpora (Fig. 6) and the recorded bearing conditions
+(Fig. 7). They were one chart until 19 Aug 2026, when the IEEE page limit stopped
+being the binding constraint -- they answer two different questions and the
+application half was buried inside the validation half.
 
 Panel (a) overlays the measured packet-level relative RMS error of the
 decode-free estimator, for ten signal families, on the SINGLE closed-form curve
@@ -28,8 +32,9 @@ Input:   results/claim3_parseval_results*.json -- one per signal family, produce
              ... (smooth, step, ar1)
              py -3 claim3_parseval_validation.py --signals cwru --family all
              ... (normal, inner_race, ball, outer_race)
-Output:  <artifact root>/report/figures-out/error_vs_survivors_families.png  (Fig. 6 of the
-         manuscript; paper/build_ieee.py picks it up from there).
+Output:  error_vs_survivors_synthetic.png  (Fig. 6) and
+         error_vs_survivors_bearing.png    (Fig. 7), into the paper figures
+         directory; build_ieee.py picks both up from there.
 Invoke:  py -3 make_family_figure.py
 """
 import json
@@ -126,86 +131,114 @@ ss = np.linspace(3.6, m, 400)
 law = np.array([100 * math.sqrt(2 * ((1 + (n - 1) * (m - s) / (s * (m - 1))) - 1)
                                 / (n + 2)) for s in ss])
 
-# ==================================================================== figure
-fig = plt.figure(figsize=(W, 3.35))
-ax = fig.add_axes([0.150, 0.605, 0.835, 0.335])
-bx = fig.add_axes([0.335, 0.098, 0.650, 0.355])
+# ==================================================================== figures
+#
+# TWO figures, not one. Until 19 Aug 2026 all ten families shared a single chart
+# because the IEEE page limit left no room for a second one. They answer two
+# different questions, and fusing them buried the second inside the first:
+#
+#   Fig. 6  the synthetic corpora    -- does the closed-form law survive contact
+#                                       with signal statistics? A validation claim.
+#   Fig. 7  the CWRU bearing set     -- what does an installation actually get?
+#                                       The application claim.
+#
+# Both are rendered by one function against the same JSONs, so the two cannot
+# drift apart in axes, scaling or palette.
 
-# ------------------------------------------------- panel (a): law vs measured
-ax.set_facecolor(SURF)
-ax.plot(ss, law, color=LAW, lw=4.4, solid_capstyle="round", zorder=2,
-        label="closed-form law  "
-        r"$\sqrt{\frac{2\,(n-1)\,(m-s)}{(n+2)\,s\,(m-1)}}$")
-for tag, _, grp in FAMILIES:
-    col = BLUE if grp == "syn" else AMBER
-    ax.plot(S_PKT, curve(tag), color=col, lw=0.85, zorder=3,
-            marker="o" if grp == "syn" else "s", ms=2.6, mfc=SURF, mew=0.7)
-# legend proxies, so the two groups read as groups and not as ten series
-ax.plot([], [], color=BLUE, lw=0.85, marker="o", ms=2.6, mfc=SURF, mew=0.7,
-        label="4 synthetic corpora + Gaussian")
-ax.plot([], [], color=AMBER, lw=0.85, marker="s", ms=2.6, mfc=SURF, mew=0.7,
-        label="CWRU bearing vibration, 5 conditions")
+SYNTHETIC = [f for f in FAMILIES if f[2] == "syn"]
+RECORDED = [f for f in FAMILIES if f[2] == "real"]
 
-ax.set_xlim(2.6, 33.6)
-ax.set_ylim(0, 78)
-ax.set_xticks([4, 8, 12, 16, 20, 24, 28, 32])
-ax.set_yticks([0, 20, 40, 60])
-ax.set_xlabel("surviving coefficients  $s$", fontsize=7, color=INK, labelpad=2)
-ax.set_ylabel(r"rel. RMS error of $\hat{E}$  (%)", fontsize=7, color=INK,
-              labelpad=2)
-ax.tick_params(labelsize=6.4, colors=MUTED, length=2.4, pad=1.8)
-ax.grid(axis="y", color=GRID, lw=0.6)
-ax.set_axisbelow(True)
-for side in ("top", "right"):
-    ax.spines[side].set_visible(False)
-for side in ("left", "bottom"):
-    ax.spines[side].set_color(LIGHT)
-leg = ax.legend(loc="upper right", fontsize=5.4, frameon=False, handlelength=1.4,
-                borderaxespad=0.0, labelspacing=0.32, handletextpad=0.5,
-                bbox_to_anchor=(1.005, 1.035))
-for t in leg.get_texts():
-    t.set_color(INK)
-fig.text(0.015, 0.955, "(a)  one law, ten signal families", fontsize=7,
-         color=INK, ha="left", va="bottom")
 
-# ------------------------------------------- panel (b): the residual, measured/law
-bx.set_facecolor(SURF)
-order = sorted(FAMILIES, key=lambda f: ratio(f[0]))
-ys = np.arange(len(order))[::-1]
-bx.axvspan(0.90, 1.10, color=BAND, zorder=0, lw=0)
-bx.axvline(1.0, color=LIGHT, lw=0.8, ls=(0, (2.4, 1.8)), zorder=1)
-for y, (tag, lab, grp) in zip(ys, order):
-    col = BLUE if grp == "syn" else AMBER
-    v = ratio(tag)
-    bx.plot([1.0, v], [y, y], color=col, lw=0.9, zorder=2)
-    bx.plot(v, y, marker="o" if grp == "syn" else "s", ms=4.0, color=col,
-            mfc=SURF, mew=1.1, zorder=3)
+def render(families, path, head_a, head_b, legend_label, colour, marker):
+    """One figure for one group of families. Nothing here is recomputed."""
+    fig = plt.figure(figsize=(W, 2.80))
+    ax = fig.add_axes([0.150, 0.590, 0.835, 0.350])
+    bx = fig.add_axes([0.335, 0.150, 0.650, 0.270])
 
-bx.set_yticks(ys)
-bx.set_yticklabels([lab for _, lab, _ in order], fontsize=6.0)
-for tick, (_, _, grp) in zip(bx.get_yticklabels(), order):
-    tick.set_color(BLUE if grp == "syn" else AMBER)
-bx.set_ylim(-0.85, len(order) - 0.05)
-bx.set_xlim(0.845, 1.115)
-bx.set_xticks([0.85, 0.90, 0.95, 1.00, 1.05, 1.10])
-bx.set_xticklabels(["0.85", "0.90", "0.95", "1.00", "1.05", "1.10"])
-bx.set_xlabel("measured error  /  law", fontsize=7, color=INK, labelpad=2)
-bx.tick_params(axis="x", labelsize=6.4, colors=MUTED, length=2.4, pad=1.8)
-bx.tick_params(axis="y", length=0, pad=2.0)
-bx.grid(axis="x", color=GRID, lw=0.6)
-bx.set_axisbelow(True)
-for side in ("top", "right", "left"):
-    bx.spines[side].set_visible(False)
-bx.spines["bottom"].set_color(LIGHT)
-fig.text(0.015, 0.478, "(b)  the whole family effect: one factor, the same at every $s$",
-         fontsize=7, color=INK, ha="left", va="bottom")
-bx.text(0.852, -0.68, "law conservative", fontsize=5.6, color=MUTED, ha="left")
-bx.text(1.111, -0.68, "law optimistic", fontsize=5.6, color=MUTED, ha="right")
-bx.text(1.108, len(order) - 0.50, "shaded: $\\pm$10%", fontsize=5.6, color=MUTED,
-        ha="right", va="center")
+    # --------------------------------------------- panel (a): law vs measured
+    ax.set_facecolor(SURF)
+    ax.plot(ss, law, color=LAW, lw=4.4, solid_capstyle="round", zorder=2,
+            label="closed-form law  "
+            r"$\sqrt{\frac{2\,(n-1)\,(m-s)}{(n+2)\,s\,(m-1)}}$")
+    for tag, _, _grp in families:
+        ax.plot(S_PKT, curve(tag), color=colour, lw=0.85, zorder=3,
+                marker=marker, ms=2.6, mfc=SURF, mew=0.7)
+    # one legend proxy, so the group reads as a group and not as five series
+    ax.plot([], [], color=colour, lw=0.85, marker=marker, ms=2.6, mfc=SURF,
+            mew=0.7, label=legend_label)
 
-path = OUT / "error_vs_survivors_families.png"
-fig.savefig(path, dpi=400)
-print("wrote", path)
-for tag, lab, grp in order:
-    print(f"  {lab:<20} {grp:>4}  ratio {ratio(tag):.4f}")
+    ax.set_xlim(2.6, 33.6)
+    ax.set_ylim(0, 78)
+    ax.set_xticks([4, 8, 12, 16, 20, 24, 28, 32])
+    ax.set_yticks([0, 20, 40, 60])
+    ax.set_xlabel("surviving coefficients  $s$", fontsize=7, color=INK, labelpad=2)
+    ax.set_ylabel(r"rel. RMS error of $\hat{E}$  (%)", fontsize=7, color=INK,
+                  labelpad=2)
+    ax.tick_params(labelsize=6.4, colors=MUTED, length=2.4, pad=1.8)
+    ax.grid(axis="y", color=GRID, lw=0.6)
+    ax.set_axisbelow(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(LIGHT)
+    leg = ax.legend(loc="upper right", fontsize=5.4, frameon=False,
+                    handlelength=1.4, borderaxespad=0.0, labelspacing=0.32,
+                    handletextpad=0.5, bbox_to_anchor=(1.005, 1.035))
+    for t in leg.get_texts():
+        t.set_color(INK)
+    # aligned with the axes, not the figure edge: the y-axis label is nearly as
+    # tall as this panel and collides with a heading set at x = 0.015
+    fig.text(0.150, 0.952, head_a, fontsize=7, color=INK, ha="left", va="bottom")
+
+    # ------------------------------------- panel (b): the residual, measured/law
+    bx.set_facecolor(SURF)
+    order = sorted(families, key=lambda f: ratio(f[0]))
+    ys = np.arange(len(order))[::-1]
+    bx.axvspan(0.90, 1.10, color=BAND, zorder=0, lw=0)
+    bx.axvline(1.0, color=LIGHT, lw=0.8, ls=(0, (2.4, 1.8)), zorder=1)
+    for y, (tag, lab, _grp) in zip(ys, order):
+        v = ratio(tag)
+        bx.plot([1.0, v], [y, y], color=colour, lw=0.9, zorder=2)
+        bx.plot(v, y, marker=marker, ms=4.0, color=colour, mfc=SURF, mew=1.1,
+                zorder=3)
+
+    bx.set_yticks(ys)
+    bx.set_yticklabels([lab for _, lab, _ in order], fontsize=6.0)
+    for tick in bx.get_yticklabels():
+        tick.set_color(colour)
+    bx.set_ylim(-0.85, len(order) - 0.05)
+    bx.set_xlim(0.845, 1.115)
+    bx.set_xticks([0.85, 0.90, 0.95, 1.00, 1.05, 1.10])
+    bx.set_xticklabels(["0.85", "0.90", "0.95", "1.00", "1.05", "1.10"])
+    bx.set_xlabel("measured error  /  law", fontsize=7, color=INK, labelpad=2)
+    bx.tick_params(axis="x", labelsize=6.4, colors=MUTED, length=2.4, pad=1.8)
+    bx.tick_params(axis="y", length=0, pad=2.0)
+    bx.grid(axis="x", color=GRID, lw=0.6)
+    bx.set_axisbelow(True)
+    for side in ("top", "right", "left"):
+        bx.spines[side].set_visible(False)
+    bx.spines["bottom"].set_color(LIGHT)
+    fig.text(0.015, 0.455, head_b, fontsize=7, color=INK, ha="left", va="bottom")
+    bx.text(0.852, -0.68, "law conservative", fontsize=5.6, color=MUTED, ha="left")
+    bx.text(1.111, -0.68, "law optimistic", fontsize=5.6, color=MUTED, ha="right")
+    bx.text(1.108, len(order) - 0.50, "shaded: $\\pm$10%", fontsize=5.6,
+            color=MUTED, ha="right", va="center")
+
+    fig.savefig(path, dpi=400)
+    print("wrote", path)
+    for tag, lab, _grp in order:
+        print(f"  {lab:<20} ratio {ratio(tag):.4f}")
+    return path
+
+
+render(SYNTHETIC,
+       OUT / "error_vs_survivors_synthetic.png",
+       "(a)  one law, five synthetic families",
+       "(b)  the whole family effect: one factor, the same at every $s$",
+       "4 synthetic corpora + Gaussian", BLUE, "o")
+
+render(RECORDED,
+       OUT / "error_vs_survivors_bearing.png",
+       "(a)  one law, recorded bearing vibration",
+       "(b)  the whole condition effect: one factor, the same at every $s$",
+       "CWRU bearing vibration, 5 conditions", AMBER, "s")
