@@ -80,7 +80,8 @@ arm set.
   `README.md` for their status and for the reproduction check.
 - `../library/host/` — receiver, RS baseline, ARQ sim, energy model, wire format
 - `../library/framemqtt/` — the working MQTT publish/subscribe path
-- the project's `archive/frame-transmission-testbed/esp32/` — old ESP32 UDP sender,
-  outside this repository
+- `esp32-udp-sender/` — the old ESP32 UDP sender, rescued from the deleted
+  archive on 19 Aug 2026. Read its README before reusing it: it sends one
+  coefficient per packet, which the published paper rules out.
   firmware + frame-header exporter; reusable as the starting point for the
   node firmware once exp2's verdict is in

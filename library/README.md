@@ -136,10 +136,12 @@ identically to every arm of the experiment. See the header table in
 ## Provenance
 
 Copied verbatim on 13 Aug 2026 from the project's verified reference
-implementations (`workspace/impl/c`, `workspace/impl/host`, and the
-`frame-transmission-testbed` archive), then moved here on 17 Aug 2026 as part of
-assembling the publication artifact. This is now the **only** copy in the
-repository; the `bench/lib/` location it lived in no longer exists.
+implementations and from the second-generation transmission testbed, then moved
+here on 17 Aug 2026 as part of assembling the publication artifact. This is now
+the **only** copy anywhere: the earlier locations it passed through -- the
+project's `workspace/impl/`, `bench/lib/`, and the testbed archive -- have all
+been removed. The testbed's one surviving piece, an ESP32 that encodes and
+transmits coefficients, is at `../paper2-crossover/esp32-udp-sender/`.
 
 The `out/` result files were deliberately not brought along: they belong to the
 offline experiment runs rather than to the library. The seeded loss

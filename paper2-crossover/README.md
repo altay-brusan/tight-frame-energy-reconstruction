@@ -75,6 +75,14 @@ make_schedule(n_epochs=d["n_epochs"], p=d["p"], P=d["P"], model=d["model"],
 The `.npz` files are therefore a convenience. The manifests are the asset, and
 the commit date is what makes them pre-registration rather than a note.
 
+## `esp32-udp-sender/`
+
+The only code in this repository that encodes a block **and** transmits the
+coefficients. Rescued on 19 Aug 2026 from the project's second-generation
+testbed when that archive was deleted, because `PLAN.md` names it as an asset
+and nothing else does what it does. Not measured, not maintained, and wrong in
+three specific ways that its own README sets out.
+
 ## `PLAN.md`
 
 The protocol: what is measured, the topology, the design constraints that each
@@ -85,10 +93,10 @@ written.** Editing a pre-registered protocol after the fact would defeat its
 purpose; only the paths in it were corrected when this repository was
 reorganised.
 
-## Where its code lives
+## Where the rest of its code lives
 
-Not here. Paper 2's simulators are in `../library/host/`, marked *paper 2*
-throughout `../library/README.md`:
+`esp32-udp-sender/` aside, not here. Paper 2's simulators are in
+`../library/host/`, marked *paper 2* throughout `../library/README.md`:
 
 | | |
 |---|---|
