@@ -83,6 +83,11 @@ A = m / n
 F = eqnorm_tight_frame(m, n, 1234).T          # (16, 32), unit-norm columns
 RES = json.loads((CODE / "results" / "estimator-validation" / "results"
                   / "claim3_parseval_results.json").read_text())
+# the equal-bytes systematic MDS arm, computed over the same 255 packet-loss
+# patterns by results/estimator-validation/packet_erasure_audit.py.  Nothing
+# here is typed in; the curve is read from that run's JSON.
+AUDIT = json.loads((CODE / "results" / "estimator-validation" / "results"
+                    / "packet_erasure_audit.json").read_text())
 VMAX = float(np.abs(F).max())
 LOST = (2, 4, 5, 7)                            # packets that did not arrive
 KEPT = tuple(p for p in range(1, P + 1) if p not in LOST)
@@ -564,13 +569,13 @@ def fig_error_vs_survivors():
                      for pat in combinations(range(P), 4)])
     assert half.size == 70
 
-    fig = plt.figure(figsize=(W, 2.20))
-    ax = fig.add_axes([0.150, 0.185, 0.836, 0.785])
+    fig = plt.figure(figsize=(W, 2.62))
+    ax = fig.add_axes([0.150, 0.160, 0.836, 0.812])
     ax.set_facecolor(SURF)
     # packet erasure makes s discrete, so the spread is drawn as a range at each
     # attainable s rather than as a ribbon interpolated between them
     ax.vlines(s_meas, e_worst, e_best, color="#b7bdc4", lw=3.4, zorder=2,
-              label="spread, best to worst pattern")
+              label="spread over patterns")
     ax.plot(ss, law, color=BLUE, lw=1.6, zorder=3,
             label="closed-form law  "
             r"$\sqrt{\frac{2\,(n-1)\,(m-s)}{(n+2)\,s\,(m-1)}}$")
@@ -589,8 +594,27 @@ def fig_error_vs_survivors():
     mn = np.array([100.0 * math.sqrt(2.0 * (n - s) / (s * (n + 2))) for s in s_mn])
     ax.plot(s_mn, mn, color="#b26000", lw=1.4, ls=(0, (3.2, 1.6)), zorder=3,
             label="rescaled minimum-norm decode")
+    # The equal-bytes systematic erasure code (rs_8_4_32b: 4 data + 4 parity
+    # packets of 8 B, the frame's own 8 packets and 64 B).  It is EXACT from 4
+    # surviving packets up, where the frame is not; below that its surviving
+    # data packets are raw samples and the same rescaled estimator prices them.
+    # It is undefined wherever every survivor is parity.  Drawn on the same
+    # abscissa because each packet carries four values in either arm.
+    mds = AUDIT["systematic_mds_arm"]["by_surviving_packets"]
+    s_mds = np.array([r["surviving_packets"] * g for r in mds], float)
+    e_mds = np.array([100.0 * r["rel_rms_over_defined"] for r in mds])
+    n_none = AUDIT["systematic_mds_arm"]["n_patterns_returning_nothing"]
+    ax.plot(s_mds, e_mds, color=GREEN, lw=1.3, ls=(0, (1.2, 1.4)), zorder=3,
+            marker="s", ms=3.0, mfc=SURF, mew=1.0,
+            label="equal-bytes erasure code")
     ax.plot(s_meas, e_meas, ls="none", marker="o", ms=4.4, mfc=SURF, mec=BLUE,
             mew=1.2, zorder=4, label="measured, all 255 patterns")
+    ax.annotate(f"exact from four packets up;\nundefined on {n_none} of the "
+                f"255 patterns",
+                xy=(20, 0), xytext=(17.9, 1.2), fontsize=5.4, color=GREEN,
+                ha="left", va="bottom", zorder=5,
+                arrowprops=dict(arrowstyle="-", lw=0.0, color=GREEN,
+                                shrinkA=0.0, shrinkB=1.5))
 
     ax.set_xlim(2.6, 33.6); ax.set_ylim(0, 72)
     ax.set_xticks([4, 8, 12, 16, 20, 24, 28, 32])
@@ -608,23 +632,23 @@ def fig_error_vs_survivors():
         ax.spines[side].set_color(LIGHT)
 
     ax.axvline(16, color=INK, lw=0.7, ls=(0, (2.4, 1.8)), zorder=2)
-    ax.text(15.4, 52, "half the packets\nlost", fontsize=5.9, color=MUTED,
+    ax.text(15.4, 33, "half the packets\nlost", fontsize=5.9, color=MUTED,
             ha="right", va="center")
     ax.text(3.2, 3.5, "measurement and the law's exact\ncounterpart agree to 0.18%",
             fontsize=6.1, color=MUTED, ha="left", va="bottom")
-    leg = ax.legend(loc="upper right", fontsize=6.1, frameon=False,
-                    handlelength=1.5, borderaxespad=0.1, labelspacing=0.34,
-                    bbox_to_anchor=(1.01, 1.045))
+    leg = ax.legend(loc="upper right", fontsize=6.0, frameon=False,
+                    handlelength=1.5, borderaxespad=0.1, labelspacing=0.30,
+                    bbox_to_anchor=(1.01, 1.040))
     for t in leg.get_texts():
         t.set_color(INK)
 
     # the inset is a callout, not part of the data plane: give it its own card
-    ax.add_patch(Rectangle((0.505, 0.325), 0.492, 0.400, transform=ax.transAxes,
+    ax.add_patch(Rectangle((0.505, 0.290), 0.492, 0.372, transform=ax.transAxes,
                            fc=SURF, ec=GRID, lw=0.6, zorder=5, clip_on=False))
-    ax.annotate("", xy=(16.15, 23.2), xytext=(0.505, 0.395),
+    ax.annotate("", xy=(16.15, 23.2), xytext=(0.505, 0.360),
                 textcoords=ax.transAxes,
                 arrowprops=dict(arrowstyle="-", lw=0.6, color=GRID), zorder=5)
-    ins = ax.inset_axes([0.555, 0.395, 0.405, 0.185], zorder=6)
+    ins = ax.inset_axes([0.555, 0.352, 0.405, 0.175], zorder=6)
     ins.hist(half, bins=14, color=BLUE, lw=0)
     ins.set_xlim(20.6, 25.0)
     ins.set_yticks([]); ins.set_xticks([21, 22, 23, 24, 25])

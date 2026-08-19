@@ -1,0 +1,284 @@
+{
+ "geometry": {
+  "n": 16,
+  "m": 32,
+  "P": 8,
+  "g": 4,
+  "mode": "stride",
+  "frame_seed": 1234,
+  "audit_seed": 20260819,
+  "n_signals": 4000
+ },
+ "conditioning": {
+  "by_surviving_packets": {
+   "4": {
+    "surviving_coefficients": 16,
+    "worst_cond": 1737.656655046801,
+    "n_patterns": 70,
+    "n_singular": 0
+   },
+   "5": {
+    "surviving_coefficients": 20,
+    "worst_cond": 9.40512482667372,
+    "n_patterns": 56,
+    "n_singular": 0
+   },
+   "6": {
+    "surviving_coefficients": 24,
+    "worst_cond": 3.300761555738729,
+    "n_patterns": 28,
+    "n_singular": 0
+   },
+   "7": {
+    "surviving_coefficients": 28,
+    "worst_cond": 1.9580951750567268,
+    "n_patterns": 8,
+    "n_singular": 0
+   },
+   "8": {
+    "surviving_coefficients": 32,
+    "worst_cond": 1.0000000000000009,
+    "n_patterns": 1,
+    "n_singular": 0
+   }
+  },
+  "n_patterns_checked": 163,
+  "n_singular": 0,
+  "min_surviving_packets": 4,
+  "usable_surviving_packets": 5,
+  "worst_cond_at_min": 1737.656655046801,
+  "worst_cond_at_usable": 9.40512482667372
+ },
+ "arbitrary_subsets": {
+  "n_sampled": 20000,
+  "worst_cond": "inf",
+  "median_cond": 25.226449238416137,
+  "p90_cond": 134.8041580136777,
+  "p99_cond": 1188.141777406764,
+  "frac_cond_gt_1e3": 0.0124,
+  "n_singular": 1,
+  "n_subsets_checked": 20000,
+  "exhaustive": false,
+  "total_subsets": 601080390
+ },
+ "pattern_bookkeeping": {
+  "non_empty_loss_patterns": 255,
+  "decodable_patterns": 163,
+  "rank_deficient_patterns": 92,
+  "pinv_table": [
+   {
+    "surviving_packets": 4,
+    "s": 16,
+    "n_patterns": 70,
+    "pinv_bytes": 1024,
+    "subtotal_bytes": 71680
+   },
+   {
+    "surviving_packets": 5,
+    "s": 20,
+    "n_patterns": 56,
+    "pinv_bytes": 1280,
+    "subtotal_bytes": 71680
+   },
+   {
+    "surviving_packets": 6,
+    "s": 24,
+    "n_patterns": 28,
+    "pinv_bytes": 1536,
+    "subtotal_bytes": 43008
+   },
+   {
+    "surviving_packets": 7,
+    "s": 28,
+    "n_patterns": 8,
+    "pinv_bytes": 1792,
+    "subtotal_bytes": 14336
+   },
+   {
+    "surviving_packets": 8,
+    "s": 32,
+    "n_patterns": 1,
+    "pinv_bytes": 2048,
+    "subtotal_bytes": 2048
+   }
+  ],
+  "pinv_table_bytes": 202752,
+  "pinv_table_kB": 202.752,
+  "pinv_table_KiB": 198.0,
+  "decode_macs_looked_up": 256,
+  "decode_free_macs_at_half": 17
+ },
+ "quantised_decode": {
+  "wire_format": "int16, one mid-tread scale per block (fc_quantize_coeffs)",
+  "by_surviving_packets": [
+   {
+    "surviving_packets": 4,
+    "s": 16,
+    "rel_rms_energy_float64": 1.2637384247515626e-14,
+    "rel_rms_energy_16bit": 0.0004543304893179151,
+    "best_pattern_rel_rms_16bit": 1.708221679755371e-05,
+    "worst_pattern_rel_rms_16bit": 0.0031927252205879693,
+    "worst_pattern": [
+     0,
+     1,
+     4,
+     7
+    ]
+   },
+   {
+    "surviving_packets": 5,
+    "s": 20,
+    "rel_rms_energy_float64": 1.5735240754887731e-15,
+    "rel_rms_energy_16bit": 1.3407110784019246e-05,
+    "best_pattern_rel_rms_16bit": 1.0548865721138026e-05,
+    "worst_pattern_rel_rms_16bit": 1.964827914893637e-05,
+    "worst_pattern": [
+     2,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   {
+    "surviving_packets": 6,
+    "s": 24,
+    "rel_rms_energy_float64": 1.3673371216335564e-15,
+    "rel_rms_energy_16bit": 9.186208543951672e-06,
+    "best_pattern_rel_rms_16bit": 8.435750997585494e-06,
+    "worst_pattern_rel_rms_16bit": 9.843773167988943e-06,
+    "worst_pattern": [
+     0,
+     1,
+     2,
+     3,
+     5,
+     7
+    ]
+   },
+   {
+    "surviving_packets": 7,
+    "s": 28,
+    "rel_rms_energy_float64": 1.179327091142604e-15,
+    "rel_rms_energy_16bit": 7.4620502066065045e-06,
+    "best_pattern_rel_rms_16bit": 7.29549242292361e-06,
+    "worst_pattern_rel_rms_16bit": 7.655025062854263e-06,
+    "worst_pattern": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   {
+    "surviving_packets": 8,
+    "s": 32,
+    "rel_rms_energy_float64": 4.5294291106587e-16,
+    "rel_rms_energy_16bit": 6.461558831653992e-06,
+    "best_pattern_rel_rms_16bit": 6.461558831653992e-06,
+    "worst_pattern_rel_rms_16bit": 6.461558831653992e-06,
+    "worst_pattern": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  ]
+ },
+ "systematic_mds_arm": {
+  "arm": "rs_8_4_32b: 4 systematic data packets + 4 parity, 32 B in, 64 B out",
+  "threshold_packets": 4,
+  "by_surviving_packets": [
+   {
+    "surviving_packets": 1,
+    "n_patterns": 8,
+    "n_exact": 0,
+    "n_undefined": 4,
+    "n_defined": 4,
+    "rel_rms_over_defined": 0.5756381992230923,
+    "best_pattern": 0.5687908778698217,
+    "worst_pattern": 0.5805930497322682
+   },
+   {
+    "surviving_packets": 2,
+    "n_patterns": 28,
+    "n_exact": 0,
+    "n_undefined": 6,
+    "n_defined": 22,
+    "rel_rms_over_defined": 0.5206843423142314,
+    "best_pattern": 0.3298618033345021,
+    "worst_pattern": 0.5805930497322682
+   },
+   {
+    "surviving_packets": 3,
+    "n_patterns": 56,
+    "n_exact": 0,
+    "n_undefined": 4,
+    "n_defined": 52,
+    "rel_rms_over_defined": 0.4546928291362808,
+    "best_pattern": 0.18959695928994058,
+    "worst_pattern": 0.5805930497322682
+   },
+   {
+    "surviving_packets": 4,
+    "n_patterns": 70,
+    "n_exact": 70,
+    "n_undefined": 0,
+    "n_defined": 70,
+    "rel_rms_over_defined": 0.0,
+    "best_pattern": 0.0,
+    "worst_pattern": 0.0
+   },
+   {
+    "surviving_packets": 5,
+    "n_patterns": 56,
+    "n_exact": 56,
+    "n_undefined": 0,
+    "n_defined": 56,
+    "rel_rms_over_defined": 0.0,
+    "best_pattern": 0.0,
+    "worst_pattern": 0.0
+   },
+   {
+    "surviving_packets": 6,
+    "n_patterns": 28,
+    "n_exact": 28,
+    "n_undefined": 0,
+    "n_defined": 28,
+    "rel_rms_over_defined": 0.0,
+    "best_pattern": 0.0,
+    "worst_pattern": 0.0
+   },
+   {
+    "surviving_packets": 7,
+    "n_patterns": 8,
+    "n_exact": 8,
+    "n_undefined": 0,
+    "n_defined": 8,
+    "rel_rms_over_defined": 0.0,
+    "best_pattern": 0.0,
+    "worst_pattern": 0.0
+   },
+   {
+    "surviving_packets": 8,
+    "n_patterns": 1,
+    "n_exact": 1,
+    "n_undefined": 0,
+    "n_defined": 1,
+    "rel_rms_over_defined": 0.0,
+    "best_pattern": 0.0,
+    "worst_pattern": 0.0
+   }
+  ],
+  "n_patterns_returning_nothing": 14,
+  "n_non_empty_patterns": 255
+ }
+}

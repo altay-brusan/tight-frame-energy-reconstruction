@@ -23,8 +23,31 @@ folder with no bench, no boards and no broker.
 |---|---|
 | `claim3_parseval_validation.py` | the validation itself — eight blocks, three signal sources |
 | `cwru_loader.py` | loads the CWRU bearing-vibration benchmark (the real-signal source) |
+| `packet_erasure_audit.py` | what the estimate is compared *against*: conditioning per surviving-packet count, the 255/163 pattern bookkeeping, the pseudo-inverse footprint, the 16-bit decode measured, and the equal-bytes systematic MDS arm |
 | `make_family_figure.py` | renders the per-family figure from the shipped JSONs; recomputes nothing |
-| `results/` | one JSON per signal family — ten in all |
+| `results/` | one JSON per signal family — ten in all — plus `packet_erasure_audit.json` and `integration_check.json` |
+
+`packet_erasure_audit.py` is a **separate file on purpose**. The validation's rng
+stream is a reproducibility contract (see its header), so nothing that merely
+needs new numbers may be appended to it; the audit draws from its own private
+seed and writes its own JSON. Its five blocks answer questions the validation
+does not:
+
+- **A, conditioning.** Worst `cond(A_S)` per surviving-packet count. Invertible
+  and well-conditioned are different properties, and at the minimum surviving
+  count the sub-frame is square and badly conditioned.
+- **B, arbitrary subsets.** The sampled maximal-robustness check, reported and
+  never gated, so the manuscript can say in one place what was enumerated and
+  what was sampled.
+- **C, bookkeeping.** 255 non-empty *loss* patterns and 163 *decodable* ones are
+  different counts and are separate fields so they cannot be crossed.
+- **D, what a decode really delivers.** The least-squares decode run on 16-bit
+  quantised coefficients, reporting the relative RMS error of the recovered
+  block *energy*. It is exact in exact arithmetic and it is not exact on a wire.
+- **E, the equal-bytes systematic MDS arm.** `rs_8_4_32b` is systematic, so its
+  surviving data packets are raw samples and the same rescaled estimator prices
+  them. Exact above its threshold; below it, defined on all but 14 of the 255
+  patterns.
 
 The frame under test is **imported from the shared codec library**, not
 reimplemented here:

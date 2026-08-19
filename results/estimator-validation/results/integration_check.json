@@ -1,0 +1,104 @@
+{
+ "what_this_is": "implementation check over a live broker, source-side packet omission; NOT a channel measurement",
+ "transport": {
+  "protocol": "MQTT over TCP",
+  "broker": "127.0.0.1",
+  "port": 1883,
+  "qos": 0,
+  "topic": "plant/frame7/pkt"
+ },
+ "geometry": {
+  "n": 16,
+  "m": 32,
+  "P": 8,
+  "g": 4,
+  "frame_seed": 1234,
+  "wire": "int16, one scale per block, 20 B codec header"
+ },
+ "run": {
+  "blocks_published": 20000,
+  "blocks_received": 20000,
+  "packets_transmitted": 90179,
+  "packets_omitted": 69821,
+  "omission_rate": 0.43638125,
+  "packets_received": 90179,
+  "packets_lost_in_transit": 0,
+  "publish_seconds": 44.40788817405701,
+  "run_seed": 20260819
+ },
+ "by_survivor_count": [
+  {
+   "s": 4,
+   "surviving_packets": 1,
+   "n_blocks": 2469,
+   "rel_bias": 0.00894815020061569,
+   "rel_rms": 0.5964843128442001,
+   "law": 0.6134688957245553,
+   "rel_gap_to_law": -0.02768613535050553
+  },
+  {
+   "s": 8,
+   "surviving_packets": 2,
+   "n_blocks": 2492,
+   "rel_bias": -0.005624158620573139,
+   "rel_rms": 0.40093093058873874,
+   "law": 0.4016096644512494,
+   "rel_gap_to_law": -0.0016900336884025635
+  },
+  {
+   "s": 12,
+   "surviving_packets": 3,
+   "n_blocks": 2496,
+   "rel_bias": -0.001114095064355044,
+   "rel_rms": 0.30413301438443835,
+   "law": 0.2993421700446248,
+   "rel_gap_to_law": 0.016004575429847807
+  },
+  {
+   "s": 16,
+   "surviving_packets": 4,
+   "n_blocks": 2573,
+   "rel_bias": -0.0038203329409973543,
+   "rel_rms": 0.23595643457325668,
+   "law": 0.23186944788008415,
+   "rel_gap_to_law": 0.01762624067352849
+  },
+  {
+   "s": 20,
+   "surviving_packets": 5,
+   "n_blocks": 2420,
+   "rel_bias": -0.0007985863835469693,
+   "rel_rms": 0.17367122591434492,
+   "law": 0.1796053020267749,
+   "rel_gap_to_law": -0.03303953750510863
+  },
+  {
+   "s": 24,
+   "surviving_packets": 6,
+   "n_blocks": 2525,
+   "rel_bias": -0.002883300360412135,
+   "rel_rms": 0.13358239995427507,
+   "law": 0.13386988815041648,
+   "rel_gap_to_law": -0.002147519506540476
+  },
+  {
+   "s": 28,
+   "surviving_packets": 7,
+   "n_blocks": 2504,
+   "rel_bias": -0.003306047444315256,
+   "rel_rms": 0.08947894396733429,
+   "law": 0.08763841367493648,
+   "rel_gap_to_law": 0.02100141040006269
+  },
+  {
+   "s": 32,
+   "surviving_packets": 8,
+   "n_blocks": 2521,
+   "rel_bias": 1.739865136945433e-07,
+   "rel_rms": 6.69868788761421e-06,
+   "law": 0.0,
+   "rel_gap_to_law": null
+  }
+ ],
+ "all_transmitted_packets_delivered": true
+}

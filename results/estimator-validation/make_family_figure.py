@@ -127,10 +127,24 @@ def curve(tag):
                      for row in DATA[tag]["packet_level"]][:-1])
 
 
+def _law_at(s):
+    """Eq. (12) itself, at survivor count s."""
+    return math.sqrt(2 * (n - 1) * (m - s) / ((n + 2) * s * (m - 1)))
+
+
 def ratio(tag):
+    """Measured error over the LAW, Eq. (12).
+
+    Referenced to the law itself and NOT to its exact counterpart, Eq. (10)
+    evaluated on the enumerated patterns.  The two differ by 0.548 % at this
+    geometry, so which one the residual is taken against has to be stated: the
+    axis says "law", so the law is what it divides by.  Until 19 Aug 2026 this
+    divided by rel_rms_exact while the axis and the manuscript both said "law",
+    which is the conflation the v15 referee round closed.
+    """
     rows = DATA[tag]["packet_level"][:-1]
-    v = [row["rel_rms"] / row["rel_rms_exact"] for row in rows]
-    assert max(v) - min(v) < 1e-12, tag        # constant in s, exactly
+    v = [row["rel_rms"] / _law_at(row["s"]) for row in rows]
+    assert max(v) - min(v) < 1e-9, tag         # constant in s, exactly
     return float(v[0])
 
 

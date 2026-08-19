@@ -90,6 +90,22 @@ assertions.
 | `host/` | 13/13 test stages pass; the Reed-Solomon baseline is verified MDS against `reedsolo` across all 65,536 GF products; end-to-end over live Mosquitto is identical to offline replay |
 | `frametest/` | exercised by the framemqtt self-test |
 | `framemqtt/` | broker-free self-test 228/228 exact; live over Mosquitto 50/50 exact at 30% loss, mean relative error 3e-8 |
+| `framemqtt/integration_check.py` | **the manuscript's end-to-end result.** 20 000 blocks over live Mosquitto, 90 179 packets transmitted and all delivered, 43.6% of packets omitted at the source; the decode-free estimate is inside 3.3% of the closed-form law at every survivor count |
+
+**`demo_framemqtt.py` and `integration_check.py` are not the same experiment,
+and only the second one is reportable in the manuscript.** The demo predates the
+study's arrangement: it *reconstructs* with `lstsq` and scores decode fidelity,
+publishes **one coefficient per message** (which hard-won lesson 1 rules out),
+and runs on a sinusoid. `integration_check.py` runs what Section II describes —
+the shipped equal-norm frame, one 16-bit scale per block, the 32 coefficients
+bundled by stride into **eight** packets, whole packets omitted *at the source*,
+and a subscriber that forms the decode-free estimate while holding no frame table
+and solving nothing.
+
+Because the omitted packets are never transmitted, that run is an
+**implementation check and not a channel measurement**. It does not weaken the
+standing position that software loss injection on 802.11 is invalid, and the
+manuscript labels it as such.
 
 The cross-language check is the important one: `host/tests/test_c_vs_numpy.py`
 compares the C encoder and the numpy reference **byte for byte**, not "within a
