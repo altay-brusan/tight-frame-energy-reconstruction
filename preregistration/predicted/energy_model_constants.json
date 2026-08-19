@@ -1,0 +1,38 @@
+{
+  "WARNING": "ALL VALUES ARE PLACEHOLDERS [?] -- replace with datasheet or PPK2 measurements before publication",
+  "hardware": {
+    "name": "lowpower_802154",
+    "v_dd": 3.3,
+    "i_tx": 0.033,
+    "i_rx": 0.022,
+    "i_cpu": 0.012,
+    "i_idle": 0.002,
+    "i_sleep": 5e-06,
+    "r_bit": 250000.0,
+    "t_radio_wake": 0.0015,
+    "t_turnaround": 0.0002,
+    "net_overhead_bytes": 35,
+    "t_ack_timeout": 0.06,
+    "t_ack_rtt": 0.004,
+    "max_retries": 3,
+    "f_cpu": 72000000.0,
+    "cycles_per_float_mac": 3.0,
+    "cycles_per_int_mac": 4.0,
+    "cycles_per_gf_op": 6.0,
+    "has_fpu": true,
+    "e_sense": 0.0,
+    "sigma_x": 1.0,
+    "quant_bits": 16,
+    "zoh_error_factor": 1.0
+  },
+  "arms": {
+    "n": 32,
+    "P": 8,
+    "frame_m": 64,
+    "rs_k": 4,
+    "dtype": 1,
+    "rep_factor": 2,
+    "arq_fragments": 1
+  },
+  "quantization_floor_nmse": 1.2417634328206384e-09
+}

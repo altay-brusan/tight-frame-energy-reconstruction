@@ -75,6 +75,15 @@ make_schedule(n_epochs=d["n_epochs"], p=d["p"], P=d["P"], model=d["model"],
 The `.npz` files are therefore a convenience. The manifests are the asset, and
 the commit date is what makes them pre-registration rather than a note.
 
+## `predicted/`
+
+What the parametric model said would happen, recorded before it did: the
+predicted crossover at about 7.35 % loss, with every hardware constant a
+placeholder and the figure saying so in its own title. Rescued into version
+control on 19 Aug 2026 from a git-ignored output folder. Experiment 2 has
+already complicated it -- the acknowledgement wait turns out to have two
+regimes, not one -- which is the point of having recorded it.
+
 ## `esp32-udp-sender/`
 
 The only code in this repository that encodes a block **and** transmits the
