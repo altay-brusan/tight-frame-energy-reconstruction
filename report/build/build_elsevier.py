@@ -314,7 +314,9 @@ def postprocess(path, front):
     prepend('')
     prepend('Abstract', bold=True)
     prepend('')
-    prepend(CORRESPONDING)
+    # NOT prepended here. The draft carries its own corresponding-author line
+    # inside the #ELSEVIER block, and CLAUDE.md keeps manuscript content out of
+    # the build scripts, so emitting it here too printed the line twice.
     prepend(front.get('affil', ''))
     prepend(front.get('authors', ''))
     prepend(TITLE, bold=True, size=14)
@@ -424,15 +426,18 @@ def postprocess(path, front):
     for tb in d.tables:
         # pandoc's bare docx carries no table styles, so the rules are set
         # directly rather than by naming one that does not exist
-        b8.set_table_borders(tb, top='single', bottom='single', left='single',
-                             right='single', insideH='single',
-                             insideV='single')
+        # Booktabs, which is what the target journal prints: outer rules and one
+        # rule under the header, no verticals anywhere. A full grid is the IEEE
+        # house style and stays in that build.
+        b8.set_table_borders(tb, top='single', bottom='single', left='none',
+                             right='none', insideH='none', insideV='none')
 
         # Never wider than the text block. Measured at x = 66.1-546.0 pt against
         # a 72-540 text column before this was set.
         set_table_width_full(tb, text_twips)
 
         rows = tb.rows
+        last_header = -1
         for i, row in enumerate(rows):
             keep_row_whole(row)
             # Row 0 is pandoc's header. A following row whose first cell is
@@ -440,7 +445,10 @@ def postprocess(path, front):
             # data -- so it must repeat across a page break with the first.
             if i == 0 or (i == 1 and not row.cells[0].text.strip()):
                 repeat_as_header(row)
+                last_header = i
 
+        if last_header >= 0:
+            rule_under_header(rows[last_header])
         if len(rows):
             merge_spanning_header_cells(rows[0])
 
@@ -454,6 +462,8 @@ def postprocess(path, front):
                         r.font.name = BODY_FONT
                         r.font.size = Pt(10)
 
+    n_tbl = relabel_tables(d)
+    print('   tables: %d label(s) and reference(s) set to Arabic' % n_tbl)
     n_gap = b8.space_around_floats(d)
     print('   spacing: %d blank line(s) opened around figures and tables' % n_gap)
     d.save(str(path))
@@ -552,6 +562,74 @@ def merge_spanning_header_cells(row):
             row.cells[a].merge(row.cells[b])
         except (InvalidSpanError, ValueError):
             pass                     # already merged, or not rectangular
+
+
+
+def rule_under_header(row):
+    """One single rule beneath the last header row -- the booktabs mid-rule."""
+    for cell in row.cells:
+        tcPr = _pr(cell._tc, 'w:tcPr')
+        borders = tcPr.find(qn('w:tcBorders'))
+        if borders is None:
+            borders = OxmlElement('w:tcBorders')
+            tcPr.append(borders)
+        b = borders.find(qn('w:bottom'))
+        if b is None:
+            b = OxmlElement('w:bottom')
+            borders.append(b)
+        b.set(qn('w:val'), 'single')
+        b.set(qn('w:sz'), '6')
+        b.set(qn('w:color'), '000000')
+
+
+TABLE_ROMAN = {'I': 1, 'II': 2, 'III': 3, 'IV': 4, 'V': 5, 'VI': 6,
+               'VII': 7, 'VIII': 8, 'IX': 9, 'X': 10}
+
+
+def relabel_tables(doc):
+    """'TABLE III.' -> 'Table 3', in captions and in every in-text reference.
+
+    The draft numbers tables in Roman and upper-cases the label because that is
+    what IEEE prints. This journal's own articles print "Table 1" in sentence
+    case, and this document already renumbers its sections to Arabic, so leaving
+    the tables Roman made one document carry two numbering systems.
+    """
+    def fix(m):
+        n = TABLE_ROMAN.get(m.group(2).upper())
+        return m.group(0) if n is None else ('%s %d' % (m.group(1).capitalize(), n))
+
+    pat = re.compile(r'\b(TABLE|Table)\s+([IVX]+)\b')
+    n_fixed = 0
+    for p in doc.paragraphs:
+        for r in p.runs:
+            if 'able' in r.text or 'ABLE' in r.text:
+                new = pat.sub(fix, r.text)
+                if new != r.text:
+                    r.text = new
+                    n_fixed += 1
+        # A caption arrives split across runs -- "TABLE", " ", "III." -- so the
+        # run-level pass above cannot see it. Those paragraphs carry uniform
+        # formatting, so the whole caption is collapsed into its first run.
+        whole = p.text
+        if pat.search(whole):
+            fixed = pat.sub(fix, whole)
+            if fixed != whole:
+                runs = list(p.runs)
+                if runs:
+                    runs[0].text = fixed
+                    for r in runs[1:]:
+                        r.text = ''
+                    n_fixed += 1
+    for tb in doc.tables:
+        for row in tb.rows:
+            for cell in row.cells:
+                for p in cell.paragraphs:
+                    for r in p.runs:
+                        new = pat.sub(fix, r.text)
+                        if new != r.text:
+                            r.text = new
+                            n_fixed += 1
+    return n_fixed
 
 
 def section_roman_map(md_path):
