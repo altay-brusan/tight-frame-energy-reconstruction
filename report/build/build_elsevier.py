@@ -26,6 +26,7 @@ from pathlib import Path
 import docx
 from docx.enum.section import WD_SECTION_START
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
+from docx.exceptions import InvalidSpanError
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
@@ -254,6 +255,10 @@ def render(md_name=None, *, out_dir=None):
         md = PAPER / md
     front, body, eq_numbers = b8.preprocess(md, False, venue='elsevier')
 
+    body, n_refs = relabel_section_refs(body, section_roman_map(md))
+    if n_refs:
+        print('   relabelled %d Roman section reference(s) to Arabic' % n_refs)
+
     dest = Path(out_dir) if out_dir else OUT_DIR
     dest.mkdir(parents=True, exist_ok=True)
     tmp = SCRATCH / 'elsevier_pre.md'
@@ -393,14 +398,53 @@ def postprocess(path, front):
             r.font.color.rgb = RGBColor(0, 0, 0)
         double_space(p)
 
+    # The text column, in twips, read off the section. pandoc leaves page_width
+    # unset on the section it emits, so Letter is the stated fallback rather than
+    # a crash or a silently wrong grid.
+    _sec = d.sections[0]
+    _pw = _sec.page_width if _sec.page_width is not None else Inches(8.5)
+    _lm = _sec.left_margin if _sec.left_margin is not None else Inches(1.0)
+    _rm = _sec.right_margin if _sec.right_margin is not None else Inches(1.0)
+    text_twips = int((_pw - _lm - _rm) / 635)
+
     # --- tables: legible, not IEEE -------------------------------------
+    #
+    # Three defects were shipping in the built PDF before 19 Aug 2026, all in
+    # this loop's absence rather than in the markdown:
+    #
+    #   * Table II tore across a page break IN THE MIDDLE OF A ROW, cutting
+    #     "NUCLEO-" from "WB55RG" and "99.2 ohm," from "measured". Word splits
+    #     rows unless told not to, and the document carried no cantSplit at all.
+    #   * Table IV lost its units row across a break, leaving a page of
+    #     unlabelled numeric columns. Pandoc marks only row 0 as a repeating
+    #     header; in this manuscript the units are a second header row.
+    #   * The spanning group labels printed as blank boxes, because a markdown
+    #     pipe table writes a span as empty trailing cells and pandoc cannot
+    #     express the merge.
     for tb in d.tables:
         # pandoc's bare docx carries no table styles, so the rules are set
         # directly rather than by naming one that does not exist
         b8.set_table_borders(tb, top='single', bottom='single', left='single',
                              right='single', insideH='single',
                              insideV='single')
-        for row in tb.rows:
+
+        # Never wider than the text block. Measured at x = 66.1-546.0 pt against
+        # a 72-540 text column before this was set.
+        set_table_width_full(tb, text_twips)
+
+        rows = tb.rows
+        for i, row in enumerate(rows):
+            keep_row_whole(row)
+            # Row 0 is pandoc's header. A following row whose first cell is
+            # empty is this manuscript's units row -- a second header line, not
+            # data -- so it must repeat across a page break with the first.
+            if i == 0 or (i == 1 and not row.cells[0].text.strip()):
+                repeat_as_header(row)
+
+        if len(rows):
+            merge_spanning_header_cells(rows[0])
+
+        for row in rows:
             for cell in row.cells:
                 for p in cell.paragraphs:
                     p.paragraph_format.line_spacing = 1.0
@@ -411,6 +455,140 @@ def postprocess(path, front):
                         r.font.size = Pt(10)
 
     d.save(str(path))
+
+
+
+# ------------------------------------------------------- table integrity ---
+#
+# python-docx exposes none of these, so they are written against the XML. Each
+# is one element in the row or table properties; the verbose part is only
+# finding or creating the properties element to hang it on.
+
+def _pr(el, tag):
+    """The properties child of `el`, created in the right position if absent."""
+    pr = el.find(qn(tag))
+    if pr is None:
+        pr = OxmlElement(tag)
+        el.insert(0, pr)
+    return pr
+
+
+def keep_row_whole(row):
+    """w:cantSplit -- do not break this row across a page."""
+    trPr = _pr(row._tr, 'w:trPr')
+    if trPr.find(qn('w:cantSplit')) is None:
+        trPr.append(OxmlElement('w:cantSplit'))
+
+
+def repeat_as_header(row):
+    """w:tblHeader -- repeat this row at the top of each page the table spans."""
+    trPr = _pr(row._tr, 'w:trPr')
+    if trPr.find(qn('w:tblHeader')) is None:
+        trPr.append(OxmlElement('w:tblHeader'))
+
+
+def set_table_width_full(tb, twips):
+    """Hold the table to the text column instead of letting it overhang.
+
+    Pandoc writes a column grid whose widths sum past the text block, so the
+    tables ran to x = 546 pt against a column ending at 540. A percentage width
+    does not fix that on its own -- Word honours the grid under autofit -- so the
+    grid itself is rescaled and the layout pinned to it.
+    """
+    cols = tb._tbl.findall('.//' + qn('w:gridCol'))
+    total = sum(int(c.get(qn('w:w')) or 0) for c in cols)
+    if not cols or total <= 0 or total <= twips:
+        return          # already inside the column; stretching it would only
+                        # widen a narrow table and cost it a page break
+    tb.autofit = False
+    tblPr = _pr(tb._tbl, 'w:tblPr')
+
+    layout = tblPr.find(qn('w:tblLayout'))
+    if layout is None:
+        layout = OxmlElement('w:tblLayout')
+        tblPr.append(layout)
+    layout.set(qn('w:type'), 'fixed')
+
+    w = tblPr.find(qn('w:tblW'))
+    if w is None:
+        w = OxmlElement('w:tblW')
+        tblPr.append(w)
+    w.set(qn('w:type'), 'dxa')
+    w.set(qn('w:w'), str(twips))
+
+    scale = twips / total
+    running = 0
+    for i, c in enumerate(cols):
+        got = int(int(c.get(qn('w:w'))) * scale) if i < len(cols) - 1 else twips - running
+        c.set(qn('w:w'), str(got))
+        running += got
+
+
+def merge_spanning_header_cells(row):
+    """Merge a group label forward over the empty cells that follow it.
+
+    `| Codec | Cortex-M4F, hardware FPU | | Cortex-M3, no FPU | |` is a markdown
+    pipe table's only way of writing a span. Pandoc emits the empty cells
+    literally, so the built table showed blank boxes where a reader expects the
+    group heading to run across its columns.
+    """
+    texts = [c.text.strip() for c in row.cells]
+    spans, i = [], 0
+    while i < len(texts):
+        if texts[i]:
+            j = i + 1
+            while j < len(texts) and not texts[j]:
+                j += 1
+            if j - i > 1:
+                spans.append((i, j - 1))
+            i = j
+        else:
+            i += 1
+    # applied after the scan, because merging renumbers row.cells underneath it
+    for a, b in reversed(spans):
+        try:
+            row.cells[a].merge(row.cells[b])
+        except (InvalidSpanError, ValueError):
+            pass                     # already merged, or not rectangular
+
+
+def section_roman_map(md_path):
+    """{'I': 1, 'II': 2, ...} from the draft's own H2 order.
+
+    The draft numbers its sections in Roman because that is what IEEE prints;
+    this build renumbers the headings Arabic. The k-th numbered H2 becomes
+    section k, which is exactly the counter postprocess() applies, so the map is
+    read off the source rather than guessed.
+    """
+    out, k = {}, 0
+    for line in Path(md_path).read_text(encoding='utf-8').splitlines():
+        m = re.match(r'^##\s+([IVXLC]+)\.\s', line)
+        if m:
+            k += 1
+            out[m.group(1)] = k
+    return out
+
+
+def relabel_section_refs(text, roman_to_arabic):
+    """'the enumeration of Section IV' -> 'Section 4', to match the headings.
+
+    Until 19 Aug 2026 the Elsevier PDF cited "Section IV" and "Section III" in a
+    document whose sections are numbered 1 to 6, because the heading pass
+    renumbered and the prose was left alone. An unknown numeral is left as it
+    stands rather than guessed at.
+    """
+    if not roman_to_arabic:
+        return text, 0
+    n = [0]
+
+    def sub(m):
+        got = roman_to_arabic.get(m.group(1))
+        if got is None:
+            return m.group(0)
+        n[0] += 1
+        return 'Section %d' % got
+
+    return re.sub(r'\bSection\s+([IVXLC]+)\b', sub, text), n[0]
 
 
 def number_equation(doc, marker_p, number):
