@@ -2,7 +2,7 @@
  *
  * Artifact component: code/firmware/shared/encoder-energy/ -- shared source, compiled
  * unchanged into all three builds.  GENERATED, DO NOT EDIT BY HAND: regenerate
- * with code/frame-library/c/frame_table_gen.py.
+ * with code/library/c/frame_table_gen.py.
  * Contract, dimensions and the Q15 scale: frame_table.h.
  * Only consumer: codecs.c.  Nothing else in the tree includes this file.
  */

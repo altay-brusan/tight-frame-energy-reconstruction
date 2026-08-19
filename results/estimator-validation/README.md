@@ -29,12 +29,12 @@ folder with no bench, no boards and no broker.
 The frame under test is **imported from the shared codec library**, not
 reimplemented here:
 
-- `../frame-library/c/frame_table_gen.py` → `eqnorm_tight_frame`, the shipped
+- `../library/c/frame_table_gen.py` → `eqnorm_tight_frame`, the shipped
   equal-norm tight frame at the same seed (1234) the C table was generated from.
   The estimator is validated against the frame that is actually on the wire.
-- `../frame-library/frametest/frame_codec.py` → `make_tight_frame`, a frame that
+- `../library/frametest/frame_codec.py` → `make_tight_frame`, a frame that
   is tight but *not* equal-norm. This is the **control** in block 2.
-- `../frame-library/host/experiment_offline.py` → `make_corpus`, the declared
+- `../library/host/experiment_offline.py` → `make_corpus`, the declared
   transport corpora, for `--signals corpus`.
 
 ---
@@ -59,7 +59,7 @@ reimplemented here:
    subsets**. This is the erasure event that actually happens on a network; a
    packet loss is not an arbitrary coefficient loss. (Why the stride map spreads
    coefficients the way it does: see the long comment in
-   `../frame-library/host/wire.py`.)
+   `../library/host/wire.py`.)
 5. **Threshold alarm accuracy versus `s`.** The practical corollary: can a
    gateway raise an alarm on `||x||^2 > theta` from `Ehat` alone? The threshold
    is placed at the median epoch power — the hardest placement.
@@ -94,7 +94,7 @@ py -3 claim3_parseval_validation.py --signals cwru --family outer_race
 | Mode | What it is | A1? |
 |---|---|---|
 | `gaussian` | i.i.d. `N(0, I_n)` | holds exactly |
-| `corpus` | the declared transport corpora from `../frame-library/host/experiment_offline.py`, seed 20260810: `white` is A1 again; `smooth` is genuinely coloured (Hanning-17 low pass); `step` is piecewise constant and strongly non-Gaussian; `ar1` is `rho = 0.9` | varies deliberately |
+| `corpus` | the declared transport corpora from `../library/host/experiment_offline.py`, seed 20260810: `white` is A1 again; `smooth` is genuinely coloured (Hanning-17 low pass); `step` is piecewise constant and strongly non-Gaussian; `ar1` is `rho = 0.9` | varies deliberately |
 | `cwru` | real machine-condition vibration: CWRU 12 kHz drive-end bearings, 0 hp / ~1797 rpm, in non-overlapping 16-sample blocks | not by construction |
 
 **Two claims must be told apart when reading the output.** Unbiasedness over

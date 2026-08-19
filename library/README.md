@@ -1,4 +1,4 @@
-# `frame-library/` — the codec itself
+# `library/` — the codec itself
 
 The verified tight-frame payload codec: the C encoder that runs on a node, the
 Python reference that the C is checked against, the host-side receiver and

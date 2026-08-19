@@ -10,7 +10,7 @@ claims to depict.
 |---|---|---|---|
 | `make_fig1_conventional.py` | `F1_conventional.png` | Fig. 1 | nothing — hand-laid diagram |
 | `make_fig2_system.py` | `F2_system.png` | Fig. 2 | nothing — hand-laid diagram |
-| `make_v8_figures.py` | `frame_matrix.png`, `subframe_erasure.png`, `packetisation.png`, `error_vs_survivors.png`, `survival.png` | Figs. 3–5 | `../estimator-validation/results/claim3_parseval_results.json`, and the shipped frame via `../frame-library/c/frame_table_gen.py` |
+| `make_v8_figures.py` | `frame_matrix.png`, `subframe_erasure.png`, `packetisation.png`, `error_vs_survivors.png`, `survival.png` | Figs. 3–5 | `../estimator-validation/results/claim3_parseval_results.json`, and the shipped frame via `../library/c/frame_table_gen.py` |
 | `make_fig7_encoder_energy.py` | `F7_encoder_energy.png` | Fig. 7 | `../../results/encoder-energy/devices/*/results/energy_2026-08-17.txt` |
 | `make_fig8_ackwait_arms.py` | `F8_ackwait_arms.png` | Fig. 8 | `../../results/ackwait-energy/devices/*/results/arms_2026-08-17.txt` |
 | `make_graphical_abstract.py` | `graphical_abstract.png`, `graphical_abstract_300dpi.png` | — | nothing programmatically — see the caveat below |

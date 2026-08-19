@@ -41,7 +41,7 @@ against three kinds of signal rather than one:
     --signals gaussian          i.i.d. N(0, I_n).  A1 holds exactly.
     --signals corpus --family {white|smooth|step|ar1}
                                 the declared transport corpora of
-                                code/frame-library/host/corpora.py: white is
+                                code/library/host/corpora.py: white is
                                 A1 again, smooth is genuinely coloured (Hanning-17
                                 low pass), step is piecewise constant and strongly
                                 non-Gaussian, ar1 is rho = 0.9.
@@ -69,13 +69,13 @@ code/results/encoder-energy/ (Experiment 1) and code/results/ackwait-energy/
 
 Inputs
   * the frame construction itself, imported from the shared codec library:
-      code/frame-library/c/frame_table_gen.py   -> eqnorm_tight_frame  (the SHIPPED
+      code/library/c/frame_table_gen.py   -> eqnorm_tight_frame  (the SHIPPED
           equal-norm tight frame; the same seed 1234 the C table was generated from,
           so the numbers below describe the frame that is actually on the wire)
-      code/frame-library/frametest/frame_codec.py -> make_tight_frame  (tight but NOT
+      code/library/frametest/frame_codec.py -> make_tight_frame  (tight but NOT
           equal-norm: the control frame of block 2, which must FAIL the second
           unbiasedness sense)
-      code/frame-library/host/corpora.py        -> make_corpus (--signals corpus)
+      code/library/host/corpora.py        -> make_corpus (--signals corpus)
   * for --signals cwru only: data/cwru/*.mat, ~29 MB, NOT in this tree.  See
     cwru_loader.py and this folder's README for the download URLs.
 
@@ -151,7 +151,7 @@ def _artifact_root(start):
 HERE = pathlib.Path(__file__).resolve().parent      # results/estimator-validation/
 CODE = _artifact_root(HERE)                         # the artifact root
 REPO = CODE.parent                                  # the author tree above it, if any
-LIB = CODE / "frame-library"                        # the ONE copy of the codec
+LIB = CODE / "library"                        # the ONE copy of the codec
 RESULTS = HERE / "results"
 # The frame under test is imported from the shared library rather than
 # reimplemented here: the estimator must be validated against the frame that is
@@ -271,7 +271,7 @@ if args.signals == "gaussian":
 elif args.signals == "corpus":
     from corpora import make_corpus                                  # noqa: E402
     X = make_corpus(SRC_FAMILY, n, N_SIGNALS, seed=20260810).T       # (n, count)
-    source_meta = {"generator": "code/frame-library/host/corpora.make_corpus",
+    source_meta = {"generator": "code/library/host/corpora.make_corpus",
                    "corpus_seed": 20260810, "unit_rms": True}
 else:
     from cwru_loader import load_group                               # noqa: E402

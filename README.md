@@ -53,8 +53,8 @@ report/       everything downstream of the numbers
   figures-out/  where they write in a standalone checkout
   build/        markdown to .docx/.pdf, and the reference checker
 
-frame-library/  the codec in C and Python — the one copy, imported by both sides
-data/cwru/      the bearing recordings the estimator is validated against
+library/      the codec in C and Python — the one copy, imported by both sides
+data/cwru/    the bearing recordings the estimator is validated against
 ```
 
 **No firmware lives under `results/`, and no results live under `firmware/`.**
@@ -64,7 +64,7 @@ That is the whole rule.
 
 ## The map — what every item is
 
-### `frame-library/` — the codec everything else imports
+### `library/` — the codec everything else imports
 
 The frame itself, in C and in Python, plus the host-side simulation of the whole
 link. This is the only copy; the firmware and the validation both build on it.
@@ -73,7 +73,7 @@ link. This is the only copy; the firmware and the validation both build on it.
 below belong to the retransmission-versus-redundancy crossover study, which the
 Conclusion pre-registers and defers to a separate report. Nothing in the
 published results imports them, and they carry the only dependencies the rest of
-the artifact does not need (`paho-mqtt`, `reedsolo`). `frame-library/README.md`
+the artifact does not need (`paho-mqtt`, `reedsolo`). `library/README.md`
 gives the split as a two-column table.
 
 | Item | What it does |
@@ -213,7 +213,7 @@ Nothing below needs hardware, a broker, or an instrument.
 
 ```bash
 # 1. does the codec do what it claims?  one verdict line.
-py -3 frame-library/host/tests/run_all.py
+py -3 library/host/tests/run_all.py
 
 # 2. the estimator, against the shipped result JSON, bit for bit
 py -3 results/estimator-validation/claim3_parseval_validation.py
@@ -227,7 +227,7 @@ study, whose results are not reported here and whose code is flagged
 throughout as paper 2:
 
 ```bash
-py -3 frame-library/host/experiment_offline.py   # not part of this paper
+py -3 library/host/experiment_offline.py   # not part of this paper
 ```
 
 `py -3`, not `python` — see the environment note below.
@@ -242,7 +242,7 @@ py -3 results/estimator-validation/claim3_parseval_validation.py --signals corpu
 py -3 results/estimator-validation/make_family_figure.py
 
 # codec self-tests (the C stage needs make + gcc)
-py -3 frame-library/host/tests/run_all.py
+py -3 library/host/tests/run_all.py
 
 # firmware — compiles, flashes nothing
 py -3 firmware/generate.py --check                     # per-board copies match shared/

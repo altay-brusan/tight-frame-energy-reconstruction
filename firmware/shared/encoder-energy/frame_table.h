@@ -3,9 +3,9 @@
  *
  * Artifact component: code/firmware/shared/encoder-energy/ -- shared source, compiled
  * unchanged into all three builds.  GENERATED, n=16, m=32.  DO NOT EDIT BY HAND.
- * The generator is code/frame-library/c/frame_table_gen.py; the table used on
+ * The generator is code/library/c/frame_table_gen.py; the table used on
  * the wire (the n=32, m=64 shipped codec table) is a different, larger instance
- * from the same generator and lives in code/frame-library/c/frame_table.h.
+ * from the same generator and lives in code/library/c/frame_table.h.
  *
  * Input to the encoders: nothing -- these are const tables in flash, so no part
  * of the measured region touches RAM to fetch a coefficient.

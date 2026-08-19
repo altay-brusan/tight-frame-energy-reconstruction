@@ -21,7 +21,7 @@ validation result produced elsewhere in code/.
 
 Input:   ../../results/estimator-validation/results/claim3_parseval_results.json (the
          gaussian run of the decode-free estimator validation) and the shipped
-         frame table via ../../frame-library/c/frame_table_gen.py
+         frame table via ../../library/c/frame_table_gen.py
          (eqnorm_tight_frame, seed 1234).  Nothing is invented.
 Output:  <artifact root>/report/figures-out/{frame_matrix, subframe_erasure, packetisation,
          survival, error_vs_survivors}.png -- where paper/build_v8.py expects
@@ -72,8 +72,8 @@ OUT = _MS / "v8_figures" if (_MS / "build_v8.py").exists() else CODE / "report" 
 OUT.mkdir(parents=True, exist_ok=True)
 # Draw F from the SAME generator the C table was built with, so the diagram and
 # the firmware cannot drift apart.
-sys.path.insert(0, str(CODE / "frame-library" / "frametest"))
-sys.path.insert(0, str(CODE / "frame-library" / "c"))
+sys.path.insert(0, str(CODE / "library" / "frametest"))
+sys.path.insert(0, str(CODE / "library" / "c"))
 from frame_table_gen import eqnorm_tight_frame  # noqa: E402
 
 # ------------------------------------------------------------------ constants

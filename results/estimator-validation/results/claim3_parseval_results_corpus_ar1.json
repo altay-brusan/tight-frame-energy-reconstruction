@@ -14,7 +14,7 @@
   "source": "corpus",
   "family": "ar1",
   "tag": "corpus_ar1",
-  "generator": "code/frame-library/host/corpora.make_corpus",
+  "generator": "code/library/host/corpora.make_corpus",
   "corpus_seed": 20260810,
   "unit_rms": true,
   "pool": {
