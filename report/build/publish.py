@@ -97,7 +97,7 @@ def preflight(want_pdf=True):
                    conf.HIGHLIGHTS, conf.IEEE_PDF, conf.IEEE_SUPP_PDF,
                    conf.ELS_PDF):
         if not conf.is_writable(target):
-            bad.append('open in Word, close it: %s' % target)
+            bad.append('locked by another program, close it: %s' % target)
 
     if want_pdf:
         try:
