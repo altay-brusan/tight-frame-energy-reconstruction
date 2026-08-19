@@ -13,16 +13,16 @@ WHAT IT PRODUCES
 
     paper/ieee/<slug>.docx  .pdf              manuscript
     paper/supplement/<slug>_supplement.docx  .pdf
-    paper/elsevier/<slug>.docx  .pdf          manuscript, supplement appended
+    paper/elsevier/<slug>.docx  .pdf          manuscript
     paper/elsevier/highlights.docx
     paper/build_manifest.json
 
-One draft and one supplement feed both venues. The supplement is built beside
-its own source rather than into a journal folder, because it belongs to neither:
-IEEE takes it as a separate upload alongside the manuscript, Elsevier takes it
-appended into one document. Nothing in any of the three folders is hand-made,
-and deleting them and re-running is a supported operation -- it is how you check
-that.
+One draft feeds both venues. The supplement is a SEPARATE document: neither
+manuscript contains it and neither refers to it, and both venues take it as an
+upload alongside. It is built beside its own source rather than into a journal
+folder because it is not either venue's property. Nothing in any of the three
+folders is hand-made, and deleting them and re-running is a supported operation
+-- it is how you check that.
 
 WHY PREFLIGHT COMES FIRST.  Several failures in the original scripts printed a
 complaint and let the run exit 0: a missing template, a non-zero pandoc, a target
@@ -83,9 +83,9 @@ def preflight(want_pdf=True):
     except BuildError as e:
         bad.append('build_ieee did not import: %s' % e)
 
-    # The supplement was a measurement round behind until 19 Aug 2026. Appending
-    # it into the Elsevier manuscript puts its numbers on the same scroll as
-    # Tables III and IV, so a relapse must stop the build, not reach a referee.
+    # The supplement is a separate document, but a referee reads it beside
+    # Tables III and IV all the same. It was a measurement round behind until
+    # 19 Aug 2026, so a relapse must stop the build rather than reach them.
     if conf.SUPPLEMENT.is_file():
         stale = conf.SUPPLEMENT.read_text(encoding='utf-8')
         for marker in ('2026-08-14', '14 August 2026 bench', 'exp1-encoder-energy'):
@@ -94,6 +94,15 @@ def preflight(want_pdf=True):
                 bad.append('supplement still cites %r outside a "voided" note '
                            '-- reconcile it against the 17 Aug records first'
                            % marker)
+
+    # The supplement is standalone as of 19 Aug 2026: the manuscript neither
+    # contains it nor points at it. A citation written back into the draft would
+    # send a referee to a document this build does not put in front of them.
+    if draft is not None and 'of the supplementary material' in draft.read_text(
+            encoding='utf-8'):
+        bad.append('%s cites the supplementary material -- the supplement is a '
+                   'standalone document the manuscript does not refer to'
+                   % draft.name)
 
     for target in (conf.IEEE_DOCX, conf.IEEE_PDF,
                    conf.SUPP_DOCX, conf.SUPP_PDF,
@@ -218,8 +227,7 @@ def main(argv=None):
 
         if a.only in (None, 'elsevier'):
             print('\n=== Elsevier ===')
-            record(bel.render(draft, with_supplement=True,
-                              out_dir=conf.ELSEVIER_DIR))
+            record(bel.render(draft, out_dir=conf.ELSEVIER_DIR))
             bel.build_highlights(out_dir=conf.ELSEVIER_DIR)
             record(conf.HIGHLIGHTS)
 

@@ -240,70 +240,19 @@ def build_highlights(out_dir=None):
 
 # ------------------------------------------------------------- the build ---
 
-APPENDIX_HEAD = 'Appendix A. Supplementary Material'
-APPENDIX_LEAD = (
-    'This appendix carries the derivations, the complete validation tables and '
-    'the full bench detail that the body states and points here for proof. Its '
-    'sections are numbered S1 to S5 and its equations (S1) onward, so a '
-    'reference to Section S2.14 or to (S9) means the same thing here as it does '
-    'in the body.')
-
-SUPP_REF_RE = re.compile(
-    r'Section (S\d+(?:\.\d+)?) of the supplementary material')
+# The supplement is NOT bound into this manuscript. It was appended here as
+# "Appendix A. Supplementary Material" until 19 Aug 2026, and the body carried
+# two "Section S2.14 of the supplementary material" citations that this build
+# rewrote into "Appendix A, Section S2.14". Both are gone. The supplement is now
+# a standalone document that the paper neither contains nor refers to, built by
+# its own publish.py step into paper/supplement/. Nothing below reads it.
 
 
-def relink_supplement_refs(body):
-    """'Section S2.14 of the supplementary material' -> 'Appendix A, Section S2.14'.
-
-    Exactly two of these exist in the draft. The count is asserted rather than
-    trusted: the day a third is written, this build should stop and say so
-    rather than ship one citation pointing at a document the Elsevier reader
-    never receives.
-    """
-    body, n = SUPP_REF_RE.subn(r'Appendix A, Section \1', body)
-    if n != 2:
-        raise BuildError(
-            'expected 2 "of the supplementary material" citations in the draft, '
-            'rewrote %d -- check the draft before shipping' % n)
-    return body
-
-
-def append_supplement(body, supp_md=None):
-    """Concatenate the supplement onto the body as Appendix A.
-
-    preprocess() is called a second time with is_supplement=True. That flag is a
-    per-call argument and its equation counter is local to the call, so the two
-    numbering schemes -- 1..12 in the body, S1..S47 in the appendix -- coexist in
-    one sentinel stream without either half knowing about the other. That is why
-    this is a concatenation and not a rewrite.
-
-    The supplement's own front matter is dropped: it carries a byline and a
-    roadmap paragraph written for a standalone document, which read wrong once
-    bound into the manuscript.
-    """
-    supp = Path(supp_md or conf.SUPPLEMENT)
-    if not supp.is_file():
-        raise BuildError('supplement not found: %s' % supp)
-    _front, sbody, _eqs = b8.preprocess(supp, True)
-    try:
-        sbody = sbody[sbody.index('@@SHEAD1@@'):]
-    except ValueError:
-        raise BuildError('%s has no "## S..." heading; refusing to guess where '
-                         'its front matter ends' % supp.name)
-    return '%s\n\n# %s\n\n%s\n\n%s' % (
-        body.rstrip(), APPENDIX_HEAD, APPENDIX_LEAD, sbody)
-
-
-def render(md_name=None, *, with_supplement=True, out_dir=None):
+def render(md_name=None, *, out_dir=None):
     md = Path(md_name) if md_name else conf.current_draft()
     if not md.is_absolute():
         md = PAPER / md
     front, body, eq_numbers = b8.preprocess(md, False, venue='elsevier')
-
-
-    body = relink_supplement_refs(body)
-    if with_supplement:
-        body = append_supplement(body)
 
     dest = Path(out_dir) if out_dir else OUT_DIR
     dest.mkdir(parents=True, exist_ok=True)
