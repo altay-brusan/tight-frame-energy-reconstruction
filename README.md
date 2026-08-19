@@ -104,6 +104,32 @@ a working receiver would end the wait and destroy the measurement.
 | `devices/esp8266/`, `devices/esp32/` | wiring, procedure, and `results/arms_2026-08-17.txt` — the numbers in the paper, with the exact `.npz` behind each one |
 | `devices/wb55-802154/logger-wb55/` | the 802.15.4 leg: logger firmware only, not yet measured |
 
+### `firmware-per-device/` — one folder, one board, one flash
+
+For anyone who wants to pick up a single board and run it without reading a
+build matrix. Seven folders, one per device, each with its own `platformio.ini`,
+its own copy of the source, and a README carrying that board's wiring, shunt,
+arm table and sanity targets.
+
+Every build here uses the **marker-pulse** method: one binary walks all of that
+device's arms in order, announcing each as *N* pulses on a GPIO pin before
+holding it HIGH for the measurement window. Because the pin says where you are,
+the reading is taken with USB unplugged — which matters, since a live USB cable
+is a second supply that bypasses the current path.
+
+| Item | What it does |
+|---|---|
+| `generate.py` | derives every folder from the shared source; `--check` fails on drift |
+| `encoder-wb55-cortex-m4f-hardfloat/`, `-softfloat/`, `encoder-bluepill-cortex-m3/` | the three PlatformIO encoder builds |
+| `encoder-wb55-cubeide/` | the CubeIDE route, where the float ABI is a project setting |
+| `ackwait-nodemcu-esp8266/`, `ackwait-esp32-devkit/` | the two measured radio legs |
+| `ackwait-wb55-802154/` | hand-authored scaffold for the unmeasured 802.15.4 leg |
+
+**These folders are generated, not authored** — see the organising principle
+below. Note also that Tables III and IV were measured in the fixed-phase /
+fixed-arm mode, which these builds do not carry; `firmware-per-device/README.md`
+says what that means for a number you take with them.
+
 ### `figures/` — the renderers
 
 These compute nothing. They read results produced elsewhere in this tree and
@@ -205,6 +231,23 @@ and in the `SINK` comment in `encoder-energy/firmware/codecs.c`.
 The standing defence is the **integer-codec control**: codecs that use no
 floating point must produce identical cycle counts in both float-ABI builds.
 Reporting that they do is the evidence that the builds differ only as claimed.
+
+### The one place a per-device copy exists, and how it stays honest
+
+`firmware-per-device/` does hold a copy of the source under each board's folder,
+because a reader should be able to open one folder and flash one board. Those
+copies are **derived, never authored**: `firmware-per-device/generate.py` writes
+them from the shared source, and
+
+```
+py firmware-per-device/generate.py --check
+```
+
+exits non-zero if any of them has drifted from it. Run that before believing any
+comparison drawn across two of those folders — on the FPU cell above, A1 against
+A2 is evidence only once `--check` has passed. Every generated file says
+`GENERATED FILE -- DO NOT EDIT` on its first line and names the shared file it
+came from. Fixes go to the shared source, then regenerate.
 
 ---
 
