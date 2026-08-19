@@ -119,7 +119,7 @@ def _artifact_root(start):
 ROOT = _artifact_root(pathlib.Path(__file__).resolve().parent)
 _MS = pathlib.Path(os.environ.get("TIGHT_FRAME_PAPER")
                    or ROOT.parent / "paper")
-FIGDIR = _MS / "v8_figures" if _MS.is_dir() else ROOT / "report" / "figures-out"
+FIGDIR = _MS / "figures" if _MS.is_dir() else ROOT / "report" / "figures-out"
 FIGDIR.mkdir(parents=True, exist_ok=True)
 out = FIGDIR / "graphical_abstract.png"
 fig.savefig(out, dpi=100, facecolor=SURF, bbox_inches=None)

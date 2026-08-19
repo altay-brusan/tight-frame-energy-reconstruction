@@ -58,10 +58,10 @@ HERE = pathlib.Path(__file__).resolve().parent          # results/estimator-vali
 ROOT = _artifact_root(HERE)                             # the artifact root
 RESULTS = HERE / "results"
 # Figures go into the paper tree: paper/build_ieee.py assembles the manuscript from
-# paper/v8_figures/, so that is where every rendering script writes.
+# paper/figures/, so that is where every rendering script writes.
 _MS = pathlib.Path(os.environ.get("TIGHT_FRAME_PAPER")
                    or ROOT.parent / "paper")
-OUT = _MS / "v8_figures" if _MS.is_dir() else ROOT / "report" / "figures-out"
+OUT = _MS / "figures" if _MS.is_dir() else ROOT / "report" / "figures-out"
 OUT.mkdir(parents=True, exist_ok=True)
 
 n, m, P, g = 16, 32, 8, 4

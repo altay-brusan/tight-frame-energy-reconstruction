@@ -55,7 +55,7 @@ to exist. If it does not, run
 ## Where the output goes, and why it goes there
 
 In the author's tree the manuscript sits beside this artifact, and every script
-writes into **`paper/v4_figures/` or `paper/v8_figures/`** there. `build_ieee.py`
+writes into **`paper/figures/`** there. `build_ieee.py`
 assembles the manuscript by looking each figure number up in a `FIGMAP` table
 pointing at those two directories, so that is where a figure has to land to
 appear in the paper.

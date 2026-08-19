@@ -114,7 +114,7 @@ def _artifact_root(start):
 ROOT = _artifact_root(pathlib.Path(__file__).resolve().parent)
 _MS = pathlib.Path(os.environ.get("TIGHT_FRAME_PAPER")
                    or ROOT.parent / "paper")
-_OUTDIR = _MS / "v4_figures" if _MS.is_dir() else ROOT / "report" / "figures-out"
+_OUTDIR = _MS / "figures" if _MS.is_dir() else ROOT / "report" / "figures-out"
 _OUTDIR.mkdir(parents=True, exist_ok=True)
 out = _OUTDIR / "F1_conventional.png"
 out.parent.mkdir(parents=True, exist_ok=True)

@@ -697,13 +697,13 @@ ax2.set_title("(b)  alarm on $\\|x\\|^2>\\theta$ decided from $\\hat{E}$ alone,\
 
 fig.tight_layout()
 # The figure lands in the paper tree, not here: paper/build_ieee.py assembles the
-# manuscript from paper/v4_figures/ and paper/v8_figures/, so every figure-
+# manuscript from paper/figures/, so every figure-
 # rendering script in report/figures/ writes into those two directories.
 # The author's tree keeps the figures next to the manuscript; a standalone
 # checkout has no manuscript, so it writes inside itself instead of walking
 # up out of the repository. build_ieee.py is the marker for the author layout.
 _MS = pathlib.Path(os.environ.get("TIGHT_FRAME_PAPER") or REPO / "paper")
-_OUTDIR = _MS / "v4_figures" if _MS.is_dir() else CODE / "report" / "figures-out"
+_OUTDIR = _MS / "figures" if _MS.is_dir() else CODE / "report" / "figures-out"
 _OUTDIR.mkdir(parents=True, exist_ok=True)
 figpath = _OUTDIR / "parseval_validation.png"
 figpath.parent.mkdir(parents=True, exist_ok=True)

@@ -1,6 +1,6 @@
 """v8 mathematical figures: the diagrams the author asked for repeatedly.
 
-Five PNGs into paper/v8_figures/, each laid out to an exact 3.5-inch IEEE column
+Five PNGs into paper/figures/, each laid out to an exact 3.5-inch IEEE column
 width at 300 dpi (1050 px), so the point sizes below are the point sizes on the
 printed page:
 
@@ -69,7 +69,7 @@ HERE = pathlib.Path(__file__).resolve().parent      # report/figures/
 CODE = _artifact_root(HERE)                         # the artifact root
 REPO = CODE.parent                                  # the author tree above it, if any
 _MS = pathlib.Path(os.environ.get("TIGHT_FRAME_PAPER") or REPO / "paper")          # the author tree keeps figures by the manuscript
-OUT = _MS / "v8_figures" if _MS.is_dir() else CODE / "report" / "figures-out"
+OUT = _MS / "figures" if _MS.is_dir() else CODE / "report" / "figures-out"
 OUT.mkdir(parents=True, exist_ok=True)
 # Draw F from the SAME generator the C table was built with, so the diagram and
 # the firmware cannot drift apart.

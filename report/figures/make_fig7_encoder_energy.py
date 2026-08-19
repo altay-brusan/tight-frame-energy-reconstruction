@@ -45,7 +45,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 CODE = _artifact_root(HERE)          # the artifact root
 REPO = CODE.parent                   # the author tree above it, if any
 _MS = pathlib.Path(os.environ.get("TIGHT_FRAME_PAPER") or REPO / "paper")
-OUT = _MS / "v4_figures" if _MS.is_dir() else CODE / "report" / "figures-out"
+OUT = _MS / "figures" if _MS.is_dir() else CODE / "report" / "figures-out"
 OUT.mkdir(parents=True, exist_ok=True)
 
 WB55 = CODE / "results/encoder-energy/devices/wb55-cortex-m4f/results/energy_2026-08-17.txt"
