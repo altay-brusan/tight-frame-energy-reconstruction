@@ -54,7 +54,8 @@ report/       everything downstream of the numbers
   build/        markdown to .docx/.pdf, and the reference checker
 
 library/      the codec in C and Python — the one copy, imported by both sides
-paper2-crossover/   pre-registered protocol and loss schedules for a study not yet run
+preregistration/  the protocol and loss schedules for the deferred crossover study,
+                  declared in advance and not yet run
 data/         the ten signal families the error law is tested against
   cwru/         five recorded bearing conditions (third-party, checksummed)
   gaussian/ white/ smooth/ step/ ar1/   five synthetic, generated + checkable
@@ -173,7 +174,7 @@ below. Note also that Tables III and IV were measured in the fixed-phase /
 fixed-arm mode, which these builds do not carry; `firmware/README.md` says what
 that means for a number you take with them.
 
-### `paper2-crossover/` — pre-registered, not yet run
+### `preregistration/` — declared in advance, not yet run
 
 **Nothing here contributes to the published paper**: no test, no result, no
 measurement. It holds the protocol for the retransmission-versus-redundancy

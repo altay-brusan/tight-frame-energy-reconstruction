@@ -50,7 +50,7 @@ artifact does not otherwise need — `paho-mqtt` and `reedsolo`. Nothing in the
 left-hand column requires either.
 
 The protocol those modules will be run under, and the seeded loss schedules that
-make the comparison paired, are in `../paper2-crossover/`.
+make the comparison paired, are in `../preregistration/`.
 
 **The folder names are load-bearing. Do not rename them.** Two relative paths are
 resolved at runtime and will break silently:
@@ -141,12 +141,12 @@ here on 17 Aug 2026 as part of assembling the publication artifact. This is now
 the **only** copy anywhere: the earlier locations it passed through -- the
 project's `workspace/impl/`, `bench/lib/`, and the testbed archive -- have all
 been removed. The testbed's one surviving piece, an ESP32 that encodes and
-transmits coefficients, is at `../paper2-crossover/esp32-udp-sender/`.
+transmits coefficients, is at `../preregistration/esp32-udp-sender/`.
 
 The `out/` result files were deliberately not brought along: they belong to the
 offline experiment runs rather than to the library. The seeded loss
 `schedules/` are an experiment asset rather than library code and live in
-`../paper2-crossover/schedules/`, beside the protocol that declares them; that
+`../preregistration/schedules/`, beside the protocol that declares them; that
 study has not been run and is not part of the published paper.
 
 ## Requirements

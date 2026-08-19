@@ -1,4 +1,4 @@
-# `paper2-crossover/` — pre-registered material for a study not yet run
+# `preregistration/` — a study declared in advance, not yet run
 
 > **Nothing here contributes to the published paper.** No test, no test result,
 > no measurement. What it holds is a protocol and a set of loss schedules,
