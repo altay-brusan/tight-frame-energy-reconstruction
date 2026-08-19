@@ -1119,8 +1119,8 @@
   {
    "s": 16,
    "decode_free_macs": 17,
-   "least_squares_macs": 5717,
-   "ratio": 336.29411764705884,
+   "least_squares_macs": 1621,
+   "ratio": 95.3529411764706,
    "decodable": true
   },
   {

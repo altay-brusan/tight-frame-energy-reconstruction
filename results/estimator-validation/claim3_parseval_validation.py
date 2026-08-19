@@ -600,7 +600,16 @@ print(f"{'s':>3} | {'decode-free':>12} | {'least squares':>14} | {'ratio':>7} | 
 costs = []
 for s in (4, 8, 12, 16, 20, 24, 32):
     free = s + 1                                     # s squares + one scaling
-    ls = n * n * s + n**3 // 3 + n * s                # Gram + Cholesky + rhs
+    if s == n:
+        # SQUARE SYSTEM.  F_S^T x = y_S has exactly as many equations as
+        # unknowns, so it is solved directly and no Gram matrix is formed. The
+        # over-determined route below is wasted work at exactly this point, and
+        # this is the point the manuscript foregrounds -- quoting the
+        # over-determined cost here overstated the decode by a factor of 3.5.
+        # Corrected 19 Aug 2026 after the v13 review.
+        ls = n**3 // 3 + n * n                        # LU + forward/back substitution
+    else:
+        ls = n * n * s + n**3 // 3 + n * s            # Gram + Cholesky + rhs
     costs.append({"s": s, "decode_free_macs": free, "least_squares_macs": ls,
                   "ratio": ls / free, "decodable": s >= n})
     print(f"{s:>3} | {free:>12d} | {ls:>14d} | {ls/free:>6.0f}x | "

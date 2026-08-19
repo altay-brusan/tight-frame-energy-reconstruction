@@ -572,8 +572,23 @@ def fig_error_vs_survivors():
     ax.vlines(s_meas, e_worst, e_best, color="#b7bdc4", lw=3.4, zorder=2,
               label="spread, best to worst pattern")
     ax.plot(ss, law, color=BLUE, lw=1.6, zorder=3,
-            label="exact law  "
+            label="closed-form law  "
             r"$\sqrt{\frac{2\,(n-1)\,(m-s)}{(n+2)\,s\,(m-1)}}$")
+
+    # The competitor the decode-free statistic is NOT more accurate than. A
+    # rescaled minimum-norm decode, (n/s) y_S^T (F_S^T F_S)^{-1} y_S, is the
+    # projection of x onto the span of the surviving columns, rescaled. For
+    # isotropic x that squared projection is Beta(s/2, (n-s)/2), giving
+    # sqrt(2(n-s)/(s(n+2))) below the threshold and exact recovery at or above
+    # it. Checked against 4000 signals on every enumerated pattern: predicted
+    # 57.74 / 33.33 / 19.25 against measured 57.62 / 33.26 / 19.20 at s = 4/8/12.
+    # It is MORE accurate than the decode-free estimate wherever it exists, at 7
+    # to 55 times the arithmetic, and it needs to know WHICH coefficients
+    # arrived where the decode-free estimate needs only how many.
+    s_mn = np.linspace(3.6, n, 200)
+    mn = np.array([100.0 * math.sqrt(2.0 * (n - s) / (s * (n + 2))) for s in s_mn])
+    ax.plot(s_mn, mn, color="#b26000", lw=1.4, ls=(0, (3.2, 1.6)), zorder=3,
+            label="rescaled minimum-norm decode")
     ax.plot(s_meas, e_meas, ls="none", marker="o", ms=4.4, mfc=SURF, mec=BLUE,
             mew=1.2, zorder=4, label="measured, all 255 patterns")
 
@@ -595,7 +610,7 @@ def fig_error_vs_survivors():
     ax.axvline(16, color=INK, lw=0.7, ls=(0, (2.4, 1.8)), zorder=2)
     ax.text(15.4, 52, "half the packets\nlost", fontsize=5.9, color=MUTED,
             ha="right", va="center")
-    ax.text(3.2, 3.5, "packet-level law and\nmeasurement agree to 0.18%",
+    ax.text(3.2, 3.5, "measurement and the law's exact\ncounterpart agree to 0.18%",
             fontsize=6.1, color=MUTED, ha="left", va="bottom")
     leg = ax.legend(loc="upper right", fontsize=6.1, frameon=False,
                     handlelength=1.5, borderaxespad=0.1, labelspacing=0.34,
