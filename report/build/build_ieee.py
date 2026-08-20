@@ -538,6 +538,72 @@ def insert_tblpr_child(tblPr, el, tag):
 
 # ------------------------------------------------------- float spacing -----
 
+
+def add_author_footnote(doc, text, anchor_style='Authors'):
+    """Move an @@AUTHNOTE@@ paragraph into a real, unnumbered Word footnote.
+
+    IEEE prints the author block at the foot of the first column, not inline
+    above the abstract, and the reference-template's own instructions say the
+    blank line above the abstract is what sets that footnote. A body paragraph
+    in the flow reads as an editing mistake on a submitted PDF.
+
+    Returns True if the footnote was placed.
+    """
+    from lxml import etree
+
+    fpart = None
+    for rel in doc.part.rels.values():
+        if rel.reltype.endswith('/footnotes'):
+            fpart = rel.target_part
+            break
+    if fpart is None:
+        return False
+
+    root = etree.fromstring(fpart.blob)
+    W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+    ids = [int(f.get(W + 'id')) for f in root.findall(W + 'footnote')
+           if (f.get(W + 'id') or '').lstrip('-').isdigit()]
+    new_id = max(ids + [0]) + 1
+
+    fn = etree.SubElement(root, W + 'footnote')
+    fn.set(W + 'id', str(new_id))
+    para = etree.SubElement(fn, W + 'p')
+    pPr = etree.SubElement(para, W + 'pPr')
+    st = etree.SubElement(pPr, W + 'pStyle')
+    st.set(W + 'val', 'FootnoteText')
+    run = etree.SubElement(para, W + 'r')
+    rPr = etree.SubElement(run, W + 'rPr')
+    sz = etree.SubElement(rPr, W + 'sz')
+    sz.set(W + 'val', '16')                      # 8 pt, the IEEE footnote size
+    tx = etree.SubElement(run, W + 't')
+    tx.set('{http://www.w3.org/XML/1998/namespace}space', 'preserve')
+    tx.text = text
+    fpart._blob = etree.tostring(root, xml_declaration=True,
+                                 encoding='UTF-8', standalone=True)
+
+    # anchor it on the author line, with an empty custom mark so it prints
+    # unnumbered the way an IEEE author footnote does
+    target = None
+    for par in doc.paragraphs:
+        if par.style is not None and par.style.name == anchor_style:
+            target = par
+            break
+    if target is None:
+        target = doc.paragraphs[0]
+
+    r = OxmlElement('w:r')
+    rpr = OxmlElement('w:rPr')
+    vanish = OxmlElement('w:vanish')             # the mark itself is not shown
+    rpr.append(vanish)
+    r.append(rpr)
+    ref = OxmlElement('w:footnoteReference')
+    ref.set(qn('w:customMarkFollows'), '1')
+    ref.set(qn('w:id'), str(new_id))
+    r.append(ref)
+    target._p.append(r)
+    return True
+
+
 def space_around_floats(doc, pt=6):
     """One empty paragraph above and below every image and every table.
 
@@ -1413,6 +1479,18 @@ def postprocess(docx_path, front, is_supplement):
     force_field_update(d)
     print('   -- R6 cross-references --')
     print('   caption bookmarks: %d   in-text REF fields: %d' % (n_marks, n_refs))
+    for _p in list(d.paragraphs):
+        if _p.text.startswith('@@AUTHNOTE@@'):
+            _note = _p.text[len('@@AUTHNOTE@@'):].strip()
+            if add_author_footnote(d, _note):
+                print('   author block placed as a first-column footnote')
+            else:
+                print('   WARNING: no footnotes part; author block left inline')
+                _p.text = _note
+                break
+            _p._p.getparent().remove(_p._p)
+            break
+
     n_gap = space_around_floats(d)
     print('   spacing: %d blank line(s) opened around figures and tables' % n_gap)
     d.save(str(docx_path))
