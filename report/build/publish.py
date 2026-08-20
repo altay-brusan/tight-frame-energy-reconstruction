@@ -76,10 +76,12 @@ def preflight(want_pdf=True):
     try:
         sys.path.insert(0, str(conf.BUILD))
         import build_ieee as b8
-        for _n, paths in sorted(b8.FIGMAP.items()):
-            for p in paths:
-                if not Path(p).is_file():
-                    bad.append('figure missing: %s' % p)
+        maps = [b8.FIGMAP] + list(b8.FIGMAP_VENUE.values())
+        for figmap in maps:
+            for _n, paths in sorted(figmap.items()):
+                for p in paths:
+                    if not Path(p).is_file():
+                        bad.append('figure missing: %s' % p)
     except BuildError as e:
         bad.append('build_ieee did not import: %s' % e)
 

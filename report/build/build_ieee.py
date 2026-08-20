@@ -85,6 +85,33 @@ FIGMAP = {
     9: [conf.FIGURES / 'F8_ackwait_arms.png'],
 }
 
+# The IEEE venue carries a hard 8-page limit and no supplement of its own, so it
+# fuses the two pipeline diagrams into one two-panel before/after figure; the
+# three figures whose results are #ELSEVIER never reach it at all. Keys here are
+# the numbers AFTER renumber_figures() has run, which is why they are
+# contiguous: the draft still writes Fig. 1, 3, 4, 5, 6 and 7, and the
+# renumberer closes the gap the fused caption leaves. Every path is one FIGMAP
+# already names, so no figure is rendered for one venue only and the two builds
+# cannot drift apart in what they show.
+FIGMAP_VENUE = {
+    'ieee': {
+        1: [conf.FIGURES / 'F1_conventional.png',
+            conf.FIGURES / 'F2_system.png'],
+        2: [conf.FIGURES / 'frame_matrix.png',
+            conf.FIGURES / 'subframe_erasure.png'],
+        3: [conf.FIGURES / 'packetisation.png'],
+        4: [conf.FIGURES / 'error_vs_survivors.png'],
+        5: [conf.FIGURES / 'error_vs_survivors_synthetic.png'],
+        6: [conf.FIGURES / 'error_vs_survivors_bearing.png'],
+    },
+}
+
+
+def figmap_for(venue):
+    """The figure -> image map this venue uses, defaulting to the shared one."""
+    return FIGMAP_VENUE.get(venue or '', FIGMAP)
+
+
 ROMAN = re.compile(r'^(?:[IVXLC]+|S\d+(?:\.\d+)?)\.\s+')
 
 # ---------------------------------------------------------------- helpers ---
@@ -137,6 +164,52 @@ def renumber_references(src, where=''):
     return head + sep + '\n\n' + body + '\n' + rest, len(seen), len(entries) - len(seen)
 
 
+def renumber_figures(src, where=''):
+    """Renumber Fig. N per venue in caption order, and every mention with it.
+
+    The same job renumber_references does for citations, and for the same
+    reason: a venue that drops or fuses a caption must not print Fig. 1, 3, 4
+    with a hole where Fig. 2 was. Captions are the authority -- the order in
+    which "**Fig. N.**" lines survive the venue filter fixes the new numbering --
+    and every "Fig. N" or "Figs. N and M" in the body follows.
+
+    Elsevier keeps all nine captions in order, so its map is the identity and
+    its document comes out byte-for-byte unchanged. Returns (text, remap).
+
+    A mention of a figure whose caption this venue does not carry is a dangling
+    reference and raises, which is the whole point of doing this in the build
+    rather than by hand in the draft.
+    """
+    order = [int(m.group(1))
+             for m in re.finditer(r'^\*\*Fig\.\s*(\d+)\.', src, re.M)]
+    remap = {old: i + 1 for i, old in enumerate(order)}
+
+    cited = {int(m.group(1)) for m in re.finditer(r'\bFigs?\.\s*(\d+)', src)}
+    cited |= {int(m.group(2))
+              for m in re.finditer(r'\bFigs\.\s*(\d+)\s+and\s+(\d+)', src)}
+    missing = sorted(cited - set(remap))
+    if missing:
+        raise BuildError('%s mentions %s with no caption in this venue'
+                         % (where, ', '.join('Fig. %d' % n for n in missing)))
+
+    if all(k == v for k, v in remap.items()):
+        return src, remap
+
+    # Two numbers first: "Figs. 6 and 7" would otherwise have only its first
+    # number rewritten. Both passes read the ORIGINAL numbers, and the sentinel
+    # keeps a rewritten number from being rewritten again by the second pass.
+    def two(m):
+        return 'Figs. \x00%d and \x00%d' % (remap[int(m.group(1))],
+                                            remap[int(m.group(2))])
+
+    src = re.sub(r'\bFigs\.\s*(\d+)\s+and\s+(\d+)', two, src)
+    src = re.sub(r'\b(Figs?\.)\s*(\d+)',
+                 lambda m: '%s \x00%d' % (m.group(1), remap[int(m.group(2))]),
+                 src)
+    src = re.sub(r'^\*\*Fig\.\s*\x00(\d+)\.', r'**Fig. \1.', src, flags=re.M)
+    return src.replace('\x00', ''), remap
+
+
 def normalise_panel_refs(text):
     """'Fig. 2a', 'Fig. 2 (a)', 'Fig.2(a)' -> 'Fig. 2(a)'.  Also Figs. -> Fig."""
     text = re.sub(r'\bFig\.?\s*(\d+)\s*\(\s*([a-d])\s*\)', r'Fig. \1(\2)', text)
@@ -174,9 +247,16 @@ def preprocess(md_path, is_supplement, venue=None):
             raise BuildError('venue conditionals are malformed:'
                              + chr(10) + '  ' + (chr(10) + '  ').join(bad))
     src = normalise_panel_refs(src)
+    figmap = figmap_for(venue)
     if not is_supplement:
         src, kept, dropped = renumber_references(src, md_path.name)
         print('   references: %d kept, %d dropped as uncited' % (kept, dropped))
+        src, fig_remap = renumber_figures(src, md_path.name)
+        moved = {k: v for k, v in fig_remap.items() if k != v}
+        print('   figures: %d in this venue%s'
+              % (len(fig_remap),
+                 '' if not moved else ', renumbered '
+                 + ', '.join('%d->%d' % kv for kv in sorted(moved.items()))))
     lines = src.split('\n')
     out = []
     i = 0
@@ -288,7 +368,7 @@ def preprocess(md_path, is_supplement, venue=None):
         if s.startswith('**Fig.'):
             fn = int(re.match(r'\*\*Fig\.\s*(\d+)', s).group(1))
             out.append('')
-            for p in FIGMAP.get(fn, []):
+            for p in figmap.get(fn, []):
                 if p.exists():
                     out.append('@@IMG@@' + p.as_posix())
                     out.append('')

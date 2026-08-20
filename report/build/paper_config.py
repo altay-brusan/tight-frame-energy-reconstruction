@@ -114,7 +114,10 @@ def slugify(text: str) -> str:
     return re.sub(r"_+", "_", re.sub(r"[^a-z0-9]+", "_", text.lower())).strip("_")
 
 
-RUNNING_HEAD = "IEEE Sensors Journal"
+# The IEEE build targets Transactions on Instrumentation and Measurement,
+# and the running head is what a referee sees on every page. It said
+# "IEEE Sensors Journal" until 20 Aug 2026, one venue behind the title.
+RUNNING_HEAD = "IEEE Transactions on Instrumentation and Measurement"
 
 
 # ------------------------------------------------------------------ inputs --
