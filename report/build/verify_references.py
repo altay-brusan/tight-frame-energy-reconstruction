@@ -22,7 +22,7 @@ import time
 import urllib.error
 import urllib.request
 
-MAILTO = 'altay.bn@gmail.com'          # CrossRef polite pool
+MAILTO = 'altay.brusan@bogazici.edu.tr'          # CrossRef polite pool
 
 
 def norm(s):

@@ -327,7 +327,9 @@ IEEE_TITLE = read_title(venue="ieee")
 IEEE_SLUG = slugify(IEEE_TITLE)
 ELS_TITLE = read_title(venue="elsevier")
 ELS_SLUG = slugify(ELS_TITLE)
-CORRESPONDING = "Corresponding author: Altay Brusan (altay.bn@gmail.com)"
+# The draft owns this line, inside each venue's own block. It is kept here only
+# because build_elsevier still imports the name; nothing prints it any more.
+CORRESPONDING = "Corresponding author: Altay Brusan (altay.brusan@bogazici.edu.tr)"
 
 
 IEEE_DOCX = IEEE_DIR / (IEEE_SLUG + ".docx")
