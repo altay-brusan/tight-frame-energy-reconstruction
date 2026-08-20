@@ -97,19 +97,29 @@ FIGMAP_VENUE = {
     'ieee': {
         1: [conf.FIGURES / 'F1_conventional.png',
             conf.FIGURES / 'F2_system.png'],
-        2: [conf.FIGURES / 'frame_matrix.png',
-            conf.FIGURES / 'subframe_erasure.png'],
-        3: [conf.FIGURES / 'packetisation.png'],
-        4: [conf.FIGURES / 'error_vs_survivors.png'],
-        5: [conf.FIGURES / 'error_vs_survivors_synthetic.png'],
-        6: [conf.FIGURES / 'error_vs_survivors_bearing.png'],
+        2: [conf.FIGURES / 'error_vs_survivors.png'],
+        3: [conf.FIGURES / 'error_vs_survivors_synthetic.png'],
+        4: [conf.FIGURES / 'error_vs_survivors_bearing.png'],
     },
+}
+
+# Panel labels drawn by the build rather than by the figure scripts, because the
+# panels of a fused figure are separate numbered figures in the other venue,
+# where an "(a)" baked into the image would be wrong. Keys are venue and the
+# RENUMBERED figure number, values one label per stacked panel.
+PANEL_LABELS_VENUE = {
+    'ieee': {1: ['(a)', '(b)']},
 }
 
 
 def figmap_for(venue):
     """The figure -> image map this venue uses, defaulting to the shared one."""
     return FIGMAP_VENUE.get(venue or '', FIGMAP)
+
+
+def panels_for(venue):
+    """The figure -> panel-label map this venue uses; empty for most venues."""
+    return PANEL_LABELS_VENUE.get(venue or '', {})
 
 
 ROMAN = re.compile(r'^(?:[IVXLC]+|S\d+(?:\.\d+)?)\.\s+')
@@ -248,6 +258,7 @@ def preprocess(md_path, is_supplement, venue=None):
                              + chr(10) + '  ' + (chr(10) + '  ').join(bad))
     src = normalise_panel_refs(src)
     figmap = figmap_for(venue)
+    panels = panels_for(venue)
     if not is_supplement:
         src, kept, dropped = renumber_references(src, md_path.name)
         print('   references: %d kept, %d dropped as uncited' % (kept, dropped))
@@ -257,6 +268,19 @@ def preprocess(md_path, is_supplement, venue=None):
               % (len(fig_remap),
                  '' if not moved else ', renumbered '
                  + ', '.join('%d->%d' % kv for kv in sorted(moved.items()))))
+        # The images are looked up by the RENUMBERED caption number, so a map
+        # carrying more slots than the venue has captions never consults its
+        # tail, and the captions that do exist are filled from the wrong end of
+        # the list. That is a silent failure and it shipped once, on 20 Aug
+        # 2026. renumber_figures already raises on the mirror case, a mention
+        # with no caption; this is that guard's other half.
+        caps, slots = set(fig_remap.values()), set(figmap)
+        if caps != slots:
+            raise BuildError(
+                '%s: the %s figure map does not match this venue. '
+                '%d captions %s against %d image slots %s'
+                % (md_path.name, venue or 'default', len(caps), sorted(caps),
+                   len(slots), sorted(slots)))
     lines = src.split('\n')
     out = []
     i = 0
@@ -368,9 +392,12 @@ def preprocess(md_path, is_supplement, venue=None):
         if s.startswith('**Fig.'):
             fn = int(re.match(r'\*\*Fig\.\s*(\d+)', s).group(1))
             out.append('')
-            for p in figmap.get(fn, []):
+            labels = panels.get(fn, [])
+            for j, p in enumerate(figmap.get(fn, [])):
                 if p.exists():
-                    out.append('@@IMG@@' + p.as_posix())
+                    lab = labels[j] if j < len(labels) else ''
+                    out.append('@@IMG@@' + p.as_posix()
+                               + ('|' + lab if lab else ''))
                     out.append('')
             out.append('@@FIGCAP@@' + s.replace('**', ''))
             out.append('')
@@ -1045,7 +1072,14 @@ def relocate_figures(doc, fig_blocks):
 
     for n in sorted(fig_blocks):
         els = fig_blocks[n]
-        pat = re.compile(r'\bFig\.\s*0*%d\b(?!\d)' % n)
+        # "Figs. 3 and 4" is the only place IEEE Fig. 3 is mentioned, and
+        # a pattern anchored on "Fig." with the period sees neither number
+        # in it. renumber_figures already handles this form; without it here
+        # the figure is reported as unmentioned and left at the end of the
+        # document, detached from the paragraph that reads it.
+        pat = re.compile(r'\bFigs?\.\s*0*%d\b(?!\d)'
+                         r'|\bFigs\.\s*\d+\s+and\s+0*%d\b(?!\d)'
+                         % (n, n))
         children = list(body)
         ref_idx = None
         for idx, el in enumerate(children):
@@ -1219,7 +1253,9 @@ def postprocess(docx_path, front, is_supplement):
         if not txt.strip() and not p.runs:
             continue
         if txt.startswith('@@IMG@@'):
-            path = Path(txt[len('@@IMG@@'):].strip())
+            spec, _, label = txt[len('@@IMG@@'):].strip().partition('|')
+            path = Path(spec.strip())
+            label = label.strip()
             for r in list(p.runs):
                 r._r.getparent().remove(r._r)
             p.style = d.styles['Normal']
@@ -1232,6 +1268,11 @@ def postprocess(docx_path, front, is_supplement):
                     w, h = im.size
                 run = p.add_run()
                 run.add_picture(str(path), width=COL_W)
+                if label:
+                    lr = p.add_run()
+                    lr.add_break()
+                    lr.add_text(label)
+                    lr.bold = True
                 figs_placed.append((path.name, round(COL_W.inches * h / w, 2)))
             else:
                 imgs_missing.append(str(path))
