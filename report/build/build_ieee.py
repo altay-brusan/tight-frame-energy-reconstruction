@@ -286,6 +286,8 @@ def preprocess(md_path, is_supplement, venue=None):
     i = 0
     front = {}
     in_table = False
+    want_abstract = False     # set by the Abstract heading, cleared by the
+                              # paragraph underneath it
     eq_seq = 0
     eq_numbers = []           # (displayed_number, source_number_or_None, kind)
 
@@ -365,6 +367,11 @@ def preprocess(md_path, is_supplement, venue=None):
         if m:
             lvl, txt = len(m.group(1)), m.group(2).strip()
             if txt.lower() == 'abstract':
+                # The heading is dropped because IEEE prints no Abstract
+                # heading: it prints the word as a bold lead-in on the
+                # paragraph itself.  Which paragraph that is gets settled
+                # here, by position, while the heading is still in view.
+                want_abstract = not is_supplement
                 out.append('@@SKIP@@'); i += 1; continue
             if txt.lower() == 'references':
                 out.append(''); out.append('@@REFHEAD@@References'); out.append('')
@@ -380,6 +387,18 @@ def preprocess(md_path, is_supplement, venue=None):
                 i += 1; continue
             txt_nonum = ROMAN.sub('', txt)
             out.append(''); out.append('# ' + txt_nonum); out.append('')
+            i += 1; continue
+
+        # The abstract itself: the first ordinary paragraph after the
+        # heading that was just dropped, in whichever venue arm the filter
+        # left behind.  Marking it by position keeps the manuscript's own
+        # sentences out of this file, which CLAUDE.md requires and which a
+        # wording match cannot honour -- the wording this branch replaces
+        # went stale at draft_v19 and the label stopped being printed with
+        # nothing anywhere to say so.
+        if want_abstract and not s.startswith(('**', '|', '@@', '$$', '>')):
+            out.append('@@ABSTRACT@@' + s)
+            want_abstract = False
             i += 1; continue
 
         # abstract / index terms
@@ -1314,6 +1333,7 @@ def postprocess(docx_path, front, is_supplement):
     # 2. walk paragraphs, strip sentinels, collect figure blocks
     figs_placed, imgs_missing = [], []
     fig_blocks, pending_imgs = {}, []
+    abstract = None
     for p in list(d.paragraphs):
         txt = p.text
         if not txt.strip() and not p.runs:
@@ -1391,6 +1411,12 @@ def postprocess(docx_path, front, is_supplement):
             strip_sentinel(p, '@@REF@@ '); set_style(p, 'References'); continue
         if txt.startswith('@@REFHEAD@@'):
             strip_sentinel(p, '@@REFHEAD@@'); set_style(p, 'Reference Head'); continue
+        if txt.startswith('@@ABSTRACT@@'):
+            strip_sentinel(p, '@@ABSTRACT@@'); set_style(p, 'Abstract')
+            if p.runs:
+                p.runs[0].text = 'Abstract\u2014' + p.runs[0].text.lstrip()
+            abstract = p.text.strip()
+            continue
         if txt.startswith('@@INDEX@@'):
             strip_sentinel(p, '@@INDEX@@'); set_style(p, 'IndexTerms')
             if p.runs:
@@ -1411,16 +1437,20 @@ def postprocess(docx_path, front, is_supplement):
                   'Body Text1', 'Body Text2'):
             set_style(p, 'Text')
 
-    # 3. abstract paragraph
-    if not is_supplement:
-        for p in d.paragraphs:
-            body_p = p.text.strip()
-            if body_p.startswith('In machine condition monitoring') or \
-               body_p.startswith('Abstract\u2014'):
-                set_style(p, 'Abstract')
-                if p.runs and not body_p.startswith('Abstract\u2014'):
-                    p.runs[0].text = 'Abstract\u2014' + p.runs[0].text.lstrip()
-                break
+    # 3. the abstract paragraph must carry its label
+    #
+    # IEEE TIM sent the submission back on 25 Aug 2026 for exactly this: the
+    # abstract printed as ordinary body text while the Index Terms paragraph
+    # beside it carried its label.  The cause was a match on the abstract's
+    # first words, which draft_v19 rewrote.  A build that cannot find the
+    # paragraph now stops instead of shipping an unlabelled one.
+    if not is_supplement and abstract is None:
+        raise BuildError(
+            'no abstract paragraph found: nothing carried the @@ABSTRACT@@ '
+            'sentinel, so neither the label nor the Abstract style was '
+            'applied.  preprocess() sets that sentinel on the paragraph under '
+            'the Abstract heading -- check the draft still has a "## Abstract" '
+            'heading and that this venue leaves a paragraph under it.')
 
     # 4. R3 -- content tables (done before equation wrapping so that
     #    d.tables holds content tables only)
@@ -1500,7 +1530,7 @@ def postprocess(docx_path, front, is_supplement):
     return dict(figs_placed=figs_placed, imgs_missing=imgs_missing,
                 fig_report=fig_report, table_report=table_report,
                 eq_wrapped=eq_wrapped, n_omml=n_omml, n_plain=n_plain,
-                n_sep=n_sep)
+                n_sep=n_sep, abstract=abstract)
 
 
 # ------------------------------------------------------ Word verification ---
@@ -1667,6 +1697,13 @@ def build(md_name, out_name, is_supplement, verify=True, *,
     if r.stderr.strip():
         print('  pandoc warnings:', r.stderr.strip()[:500])
     rep = postprocess(out, front, is_supplement)
+
+    if not is_supplement:
+        print('   -- front matter --')
+        # the label is glued to the first word, so the token count is the
+        # abstract's own word count -- IEEE's ceiling is 250
+        print('   abstract: labelled %r, %d words'
+              % (rep['abstract'][:9], len(rep['abstract'].split())))
 
     for n, h in rep['figs_placed']:
         print('   img %-28s height at column width = %s in' % (n, h))
