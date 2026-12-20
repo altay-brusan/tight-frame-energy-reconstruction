@@ -114,10 +114,11 @@ def slugify(text: str) -> str:
     return re.sub(r"_+", "_", re.sub(r"[^a-z0-9]+", "_", text.lower())).strip("_")
 
 
-# The IEEE build targets Transactions on Instrumentation and Measurement,
-# and the running head is what a referee sees on every page. It said
-# "IEEE Sensors Journal" until 20 Aug 2026, one venue behind the title.
-RUNNING_HEAD = "IEEE Transactions on Instrumentation and Measurement"
+# The IEEE build targets Transactions on Signal and Information Processing
+# over Networks (TSIPN) since 20 Dec 2026, after TIM returned the paper as
+# reject-and-resubmit. The running head is what a referee sees on every page:
+# it said "IEEE Sensors Journal" until 20 Aug 2026 and TIM until 20 Dec 2026.
+RUNNING_HEAD = "IEEE Transactions on Signal and Information Processing over Networks"
 
 
 # ------------------------------------------------------------------ inputs --
@@ -132,7 +133,9 @@ REVIEW = PAPER / "review"
 
 # ----------------------------------------------------------------- outputs --
 
-IEEE_DIR = PAPER / "ieee"
+# The IEEE venue's folder is named for the journal. paper/tim/ is the frozen
+# record of the TIM submission and its returns; nothing builds into it.
+IEEE_DIR = PAPER / "tsipn"
 IEEE_TEMPLATE = IEEE_DIR / "template" / "trans_jour_ieee_canada.docx"
 # output paths are built at the bottom, once SLUG is known
 
@@ -265,7 +268,7 @@ SCRATCH = Path(os.environ.get("TIGHT_FRAME_SCRATCH")
 def find_drafts(paper: Path | None = None) -> list[Path]:
     """Every draft_v<N>.md at the paper ROOT, oldest first.
 
-    Non-recursive by design: a draft that has found its way into ieee/ or
+    Non-recursive by design: a draft that has found its way into tsipn/ or
     elsevier/ is an accident, and must never become a build source.
 
     Files that look like drafts but do not match draft_v<N>.md -- an editor's
@@ -322,7 +325,7 @@ TITLE = read_title()                       # canonical: the supplement's name
 SLUG = slugify(TITLE)
 
 # Each venue prints its own title, so each names its own file. A reader picking
-# up paper/ieee/ should not find it named after the Elsevier paper.
+# up paper/tsipn/ should not find it named after the Elsevier paper.
 IEEE_TITLE = read_title(venue="ieee")
 IEEE_SLUG = slugify(IEEE_TITLE)
 ELS_TITLE = read_title(venue="elsevier")

@@ -128,7 +128,86 @@ def docx_to_pdf(src, out=None, *, session=None):
         if own_session:
             ctx.__exit__(None, None, None)
 
-    return {'path': out, 'pages': pages, 'bytes': out.stat().st_size}
+    restored = restore_full_resolution(out, src)
+    return {'path': out, 'pages': pages, 'bytes': out.stat().st_size,
+            'images_restored': restored}
+
+
+def restore_full_resolution(pdf, docx):
+    """Put the .docx's own pictures back into the PDF Word exported.
+
+    WHY.  TIM's Reviewer 1 called the figures blurred (24 Sep 2026). The figure
+    files are 300 to 400 dpi and the .docx carries them unchanged, but Word's
+    PDF export downsamples every picture to 200 ppi, and re-encoded one of them
+    as JPEG, whatever the document's no-compression setting says. The layout
+    Word produced is right and only the pixels are wrong, so each image in the
+    PDF is swapped for the .docx picture it was made from, in place.
+
+    Matching is by content, not by order: every PDF image is compared with
+    every .docx picture of the same aspect ratio, scaled down to the PDF
+    image's size, and the closest wins. A PDF image with no close match is left
+    alone and reported, so a picture this cannot place never becomes a wrong
+    one. Returns the number of images replaced.
+    """
+    import io
+    import zipfile
+    try:
+        import fitz
+        import numpy as np
+        from PIL import Image
+    except ImportError:
+        raise BuildError('restoring full-resolution figures needs PyMuPDF, '
+                         'numpy and Pillow: py -m pip install pymupdf numpy pillow')
+
+    with zipfile.ZipFile(str(docx)) as z:
+        media = [z.read(n) for n in z.namelist()
+                 if n.startswith('word/media/')
+                 and n.lower().endswith(('.png', '.jpg', '.jpeg'))]
+    if not media:
+        return 0
+    cands = []
+    for raw in media:
+        im = Image.open(io.BytesIO(raw)).convert('L')
+        cands.append((raw, im))
+
+    doc = fitz.open(str(pdf))
+    done, replaced = set(), 0
+    for page in doc:
+        for info in page.get_images(full=True):
+            xref = info[0]
+            if xref in done:
+                continue
+            done.add(xref)
+            pix = fitz.Pixmap(doc, xref)
+            if pix.alpha or pix.n not in (1, 3):
+                pix = fitz.Pixmap(fitz.csRGB, pix)
+            small = Image.frombytes('RGB' if pix.n >= 3 else 'L',
+                                    (pix.width, pix.height), pix.samples).convert('L')
+            a = np.asarray(small, dtype=float)
+            best, best_err = None, None
+            for raw, im in cands:
+                if im.width <= small.width:
+                    continue
+                if abs(im.width / im.height - small.width / small.height) > 0.01:
+                    continue
+                b = np.asarray(im.resize(small.size, Image.LANCZOS), dtype=float)
+                err = float(np.mean(np.abs(a - b)))
+                if best_err is None or err < best_err:
+                    best, best_err = raw, err
+            if best is None or best_err > 12.0:
+                print('   figure resolution: PDF image %dx%d left as exported '
+                      '(no .docx picture matches it)' % (small.width, small.height))
+                continue
+            page.replace_image(xref, stream=best)
+            replaced += 1
+    if replaced:
+        tmp = Path(str(pdf) + '.tmp')
+        doc.save(str(tmp), garbage=3, deflate=True)
+        doc.close()
+        tmp.replace(pdf)
+    else:
+        doc.close()
+    return replaced
 
 
 if __name__ == '__main__':

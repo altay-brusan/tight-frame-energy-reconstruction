@@ -1143,6 +1143,36 @@ def force_field_update(doc):
     if settings.find(qn('w:updateFields')) is None:
         e = OxmlElement('w:updateFields'); e.set(qn('w:val'), 'true')
         settings.append(e)
+    keep_full_resolution_pictures(doc)
+
+
+# Elements that CT_Settings places AFTER w:doNotAutoCompressPictures. Word is
+# strict about the order of settings children, so the new element goes before
+# the first of these that is present.
+_AFTER_NO_COMPRESS = ('w:forceUpgrade', 'w:captions', 'w:readModeInkLockDown',
+                      'w:smartTagType', 'w:schemaLibrary', 'w:shapeDefaults',
+                      'w:doNotEmbedSmartTags', 'w:decimalSymbol',
+                      'w:listSeparator')
+
+
+def keep_full_resolution_pictures(doc):
+    """Stop Word downsampling the figures when it saves or exports the PDF.
+
+    TIM's Reviewer 1 called the figures blurred (TIM-26-10279, 24 Sep 2026).
+    The source PNGs are 300 to 400 dpi, but the submitted PDF carried every
+    figure at 200 ppi and one of them re-encoded as JPEG: Word compresses
+    pictures to its default target resolution unless the document carries
+    w:doNotAutoCompressPictures."""
+    settings = doc.settings.element
+    if settings.find(qn('w:doNotAutoCompressPictures')) is not None:
+        return
+    e = OxmlElement('w:doNotAutoCompressPictures')
+    for tag in _AFTER_NO_COMPRESS:
+        later = settings.find(qn(tag))
+        if later is not None:
+            later.addprevious(e)
+            return
+    settings.append(e)
 
 
 def relocate_figures(doc, fig_blocks):

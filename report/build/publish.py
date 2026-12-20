@@ -11,7 +11,7 @@ Artifact component: report/build/.
 
 WHAT IT PRODUCES
 
-    paper/ieee/<slug>.docx  .pdf              manuscript
+    paper/tsipn/<slug>.docx  .pdf             manuscript (IEEE TSIPN)
     paper/supplement/<slug>_supplement.docx  .pdf
     paper/elsevier/<slug>.docx  .pdf          manuscript
     paper/elsevier/highlights.docx
