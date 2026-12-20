@@ -15,3 +15,7 @@ library/host/out/
 **/wifi_credentials.h
 # Figure output in a standalone checkout (the author tree writes to paper/ instead).
 report/figures-out/
+
+# Paderborn Bearing DataCenter archives and extracted .mat files (CC BY-NC 4.0,
+# about 1 GB for the subset used); fetched by data/paderborn/fetch.py, never committed.
+data/paderborn/raw/
