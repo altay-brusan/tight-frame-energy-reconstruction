@@ -337,8 +337,8 @@ CORRESPONDING = "Corresponding author: Altay Brusan (altay.brusan@bogazici.edu.t
 
 IEEE_DOCX = IEEE_DIR / (IEEE_SLUG + ".docx")
 IEEE_PDF = IEEE_DIR / (IEEE_SLUG + ".pdf")
-SUPP_DOCX = SUPP_DIR / (SLUG + "_supplement.docx")
-SUPP_PDF = SUPP_DIR / (SLUG + "_supplement.pdf")
+SUPP_DOCX = SUPP_DIR / (IEEE_SLUG + "_supplement.docx")
+SUPP_PDF = SUPP_DIR / (IEEE_SLUG + "_supplement.pdf")
 ELS_DOCX = ELSEVIER_DIR / (ELS_SLUG + ".docx")
 ELS_PDF = ELSEVIER_DIR / (ELS_SLUG + ".pdf")
 
