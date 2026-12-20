@@ -1,0 +1,1253 @@
+{
+ "geometry": {
+  "n": 16,
+  "m": 32,
+  "P": 8,
+  "frame_seed": 1234,
+  "n_signals": 4000,
+  "block_slots": "first eight of nine transmissions per minute, time order",
+  "min_mass_for_worst_case": 0.01
+ },
+ "links": {
+  "5563": {
+   "minutes": 135474,
+   "minutes_with_a_survivor_in_8": 135455,
+   "slot_survival": [
+    0.8669078291683585,
+    0.7542947842456904,
+    0.5868517219740873,
+    0.9340445166291388,
+    0.7940792144992802,
+    0.5880107784873205,
+    0.9379055774980621,
+    0.8110516407663062
+   ],
+   "loss_rate_8": 0.21585674209146954,
+   "p_loss_after_loss": 0.45775709958429994,
+   "p_loss_after_receive": 0.19753827396734724,
+   "gilbert_p_gb": 0.19753827396734724,
+   "gilbert_p_bg": 0.5422429004157,
+   "gilbert_loss_rate": 0.2670225747932658,
+   "gilbert_mean_burst": 1.844191964954026,
+   "count_distribution": [
+    0,
+    2915,
+    8248,
+    11498,
+    7380,
+    7483,
+    16052,
+    22455,
+    59424
+   ]
+  },
+  "5565": {
+   "minutes": 138542,
+   "minutes_with_a_survivor_in_8": 138335,
+   "slot_survival": [
+    0.7040517584125493,
+    0.8244623558752304,
+    0.650110239635667,
+    0.9104275852098167,
+    0.9525644269346153,
+    0.8773556945097047,
+    0.9058228214117903,
+    0.9457187262804062
+   ],
+   "loss_rate_8": 0.15368579896627754,
+   "p_loss_after_loss": 0.41867506710842745,
+   "p_loss_after_receive": 0.08016557779796904,
+   "gilbert_p_gb": 0.08016557779796904,
+   "gilbert_p_bg": 0.5813249328915726,
+   "gilbert_loss_rate": 0.12118930884496583,
+   "gilbert_mean_burst": 1.7202083437672158,
+   "count_distribution": [
+    0,
+    1461,
+    2150,
+    4323,
+    4771,
+    15608,
+    21949,
+    15533,
+    72540
+   ]
+  },
+  "5599": {
+   "minutes": 134746,
+   "minutes_with_a_survivor_in_8": 133822,
+   "slot_survival": [
+    0.8568097921119099,
+    0.8494193779797043,
+    0.7276157881364798,
+    0.7652553391818984,
+    0.7578798702754405,
+    0.6308603966462913,
+    0.858932014168074,
+    0.8547772414102315
+   ],
+   "loss_rate_8": 0.21230627251124623,
+   "p_loss_after_loss": 0.5603923607264298,
+   "p_loss_after_receive": 0.19376107275586218,
+   "gilbert_p_gb": 0.19376107275586218,
+   "gilbert_p_bg": 0.4396076392735702,
+   "gilbert_loss_rate": 0.3059214468220498,
+   "gilbert_mean_burst": 2.2747557382133996,
+   "count_distribution": [
+    0,
+    5333,
+    2931,
+    3552,
+    9181,
+    20040,
+    19299,
+    19171,
+    54315
+   ]
+  },
+  "55ad": {
+   "minutes": 135693,
+   "minutes_with_a_survivor_in_8": 135041,
+   "slot_survival": [
+    0.8804881480439274,
+    0.8610199865226117,
+    0.9280662909782955,
+    0.8576062084848305,
+    0.8471797454106531,
+    0.8811694226197969,
+    0.7906783865640805,
+    0.7789115898134641
+   ],
+   "loss_rate_8": 0.1468600276952925,
+   "p_loss_after_loss": 0.5840498434763506,
+   "p_loss_after_receive": 0.09121693098730459,
+   "gilbert_p_gb": 0.09121693098730459,
+   "gilbert_p_bg": 0.4159501565236494,
+   "gilbert_loss_rate": 0.1798557777772487,
+   "gilbert_mean_burst": 2.404134207707994,
+   "count_distribution": [
+    0,
+    5309,
+    5483,
+    1693,
+    2229,
+    4525,
+    19942,
+    17756,
+    78104
+   ]
+  },
+  "55b3": {
+   "minutes": 138988,
+   "minutes_with_a_survivor_in_8": 138936,
+   "slot_survival": [
+    0.9682443715091841,
+    0.9727356480681753,
+    0.7999438590430126,
+    0.9642497264927736,
+    0.9661786721943917,
+    0.8686949386768008,
+    0.7868299072954453,
+    0.799627166465135
+   ],
+   "loss_rate_8": 0.1091869637818852,
+   "p_loss_after_loss": 0.47697411641045856,
+   "p_loss_after_receive": 0.112886414685778,
+   "gilbert_p_gb": 0.112886414685778,
+   "gilbert_p_bg": 0.5230258835895415,
+   "gilbert_loss_rate": 0.17751884181504476,
+   "gilbert_mean_burst": 1.9119512654650503,
+   "count_distribution": [
+    0,
+    182,
+    476,
+    1188,
+    3539,
+    7362,
+    26415,
+    22218,
+    77556
+   ]
+  },
+  "55dd": {
+   "minutes": 136525,
+   "minutes_with_a_survivor_in_8": 135723,
+   "slot_survival": [
+    0.9380134538729619,
+    0.9180315790249257,
+    0.8240312990429035,
+    0.929731880373997,
+    0.9243238065766304,
+    0.816899125424578,
+    0.9330400890048113,
+    0.9332611274433957
+   ],
+   "loss_rate_8": 0.09783345490447459,
+   "p_loss_after_loss": 0.43375472736634646,
+   "p_loss_after_receive": 0.08034337936089543,
+   "gilbert_p_gb": 0.08034337936089543,
+   "gilbert_p_bg": 0.5662452726336535,
+   "gilbert_loss_rate": 0.12425732977691165,
+   "gilbert_mean_burst": 1.7660191587100011,
+   "count_distribution": [
+    0,
+    2181,
+    1885,
+    2047,
+    3033,
+    5395,
+    12143,
+    16811,
+    92228
+   ]
+  },
+  "55e4": {
+   "minutes": 136222,
+   "minutes_with_a_survivor_in_8": 135095,
+   "slot_survival": [
+    0.7955438765313299,
+    0.8228209778304156,
+    0.7352159591398646,
+    0.7478441097005811,
+    0.793412043376883,
+    0.700810540730597,
+    0.5715163403530849,
+    0.609200932677005
+   ],
+   "loss_rate_8": 0.2779544024575299,
+   "p_loss_after_loss": 0.5389990239740415,
+   "p_loss_after_receive": 0.20282229438283456,
+   "gilbert_p_gb": 0.20282229438283456,
+   "gilbert_p_bg": 0.4610009760259584,
+   "gilbert_loss_rate": 0.30553658394339406,
+   "gilbert_mean_burst": 2.1691928043633713,
+   "count_distribution": [
+    0,
+    6098,
+    7159,
+    8181,
+    10142,
+    11184,
+    42393,
+    14951,
+    34987
+   ]
+  },
+  "560b": {
+   "minutes": 129400,
+   "minutes_with_a_survivor_in_8": 128452,
+   "slot_survival": [
+    0.758890480490767,
+    0.771938155887024,
+    0.7161352100395478,
+    0.8892582443247283,
+    0.8829290318562576,
+    0.7040295207548345,
+    0.8291268333696634,
+    0.833175038146545
+   ],
+   "loss_rate_8": 0.2018146856413291,
+   "p_loss_after_loss": 0.5714418621960069,
+   "p_loss_after_receive": 0.16868480471283595,
+   "gilbert_p_gb": 0.16868480471283595,
+   "gilbert_p_bg": 0.4285581378039931,
+   "gilbert_loss_rate": 0.28243917626215026,
+   "gilbert_mean_burst": 2.3334056964223686,
+   "count_distribution": [
+    0,
+    8473,
+    2972,
+    2209,
+    6140,
+    14765,
+    18487,
+    13371,
+    62035
+   ]
+  },
+  "5632": {
+   "minutes": 138837,
+   "minutes_with_a_survivor_in_8": 138759,
+   "slot_survival": [
+    0.9725927687573419,
+    0.9277452273366051,
+    0.8245447142167355,
+    0.9451567105557117,
+    0.897534574333917,
+    0.7942115466384162,
+    0.9761168644916726,
+    0.9292154022441788
+   ],
+   "loss_rate_8": 0.09161027392817767,
+   "p_loss_after_loss": 0.29413201978146564,
+   "p_loss_after_receive": 0.09308116599132468,
+   "gilbert_p_gb": 0.09308116599132468,
+   "gilbert_p_bg": 0.7058679802185344,
+   "gilbert_loss_rate": 0.1165044939754841,
+   "gilbert_mean_burst": 1.4166955125098653,
+   "count_distribution": [
+    0,
+    378,
+    543,
+    1769,
+    3282,
+    7663,
+    17194,
+    16440,
+    91490
+   ]
+  },
+  "5653": {
+   "minutes": 135201,
+   "minutes_with_a_survivor_in_8": 134290,
+   "slot_survival": [
+    0.7236205227492739,
+    0.7492590662000149,
+    0.7429518206865738,
+    0.81848238885993,
+    0.8470176483729243,
+    0.763340531685159,
+    0.7405242385881302,
+    0.8133889343957108
+   ],
+   "loss_rate_8": 0.22517685605778537,
+   "p_loss_after_loss": 0.501701444622793,
+   "p_loss_after_receive": 0.15519432778156866,
+   "gilbert_p_gb": 0.15519432778156866,
+   "gilbert_p_bg": 0.4982985553772071,
+   "gilbert_loss_rate": 0.2374843426471745,
+   "gilbert_mean_burst": 2.006829016879268,
+   "count_distribution": [
+    0,
+    4750,
+    6987,
+    6711,
+    7773,
+    11827,
+    19433,
+    27746,
+    49063
+   ]
+  },
+  "630a": {
+   "minutes": 134341,
+   "minutes_with_a_survivor_in_8": 134071,
+   "slot_survival": [
+    0.920795697801911,
+    0.8957865608520859,
+    0.3374033161533814,
+    0.887574494111329,
+    0.8557779087200066,
+    0.2988491172587659,
+    0.8961594975796406,
+    0.8710608558152024
+   ],
+   "loss_rate_8": 0.2545740689634597,
+   "p_loss_after_loss": 0.3251867678265167,
+   "p_loss_after_receive": 0.32974284570742446,
+   "gilbert_p_gb": 0.32974284570742446,
+   "gilbert_p_bg": 0.6748132321734833,
+   "gilbert_loss_rate": 0.3282473253290258,
+   "gilbert_mean_burst": 1.481891510602324,
+   "count_distribution": [
+    0,
+    2052,
+    2437,
+    4185,
+    10806,
+    15484,
+    55593,
+    22275,
+    21239
+   ]
+  }
+ },
+ "pooled_slot_survival": [
+  0.8540147407994333,
+  0.8506040743854584,
+  0.7162984155018317,
+  0.877806743240328,
+  0.8659201507548158,
+  0.7217104542470021,
+  0.8392416828463305,
+  0.8348881267813592
+ ],
+ "pooled_loss_rate": 0.1799394514304301,
+ "pooled_count_distribution": [
+  0,
+  39132,
+  41271,
+  47356,
+  68276,
+  121336,
+  268900,
+  208727,
+  692981
+ ],
+ "families": {
+  "corpus_white": {
+   "empirical_pooled": {
+    "by_k": [
+     {
+      "packets_surviving": 1,
+      "probability": 0.026298758248604316,
+      "max_block_bias_index_order": 0.8152532554508667,
+      "pool_mean_bias_index_order": -0.00015246056311002398,
+      "rrms_index_order": 0.6070563265715435,
+      "gap_to_law": -0.01045296541960461,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 2,
+      "probability": 0.02773627853618902,
+      "max_block_bias_index_order": 0.27916071631405504,
+      "pool_mean_bias_index_order": -0.0005003234629100684,
+      "rrms_index_order": 0.3959954805607617,
+      "gap_to_law": -0.01397920515224349,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 3,
+      "probability": 0.031825717970482115,
+      "max_block_bias_index_order": 0.215178136929582,
+      "pool_mean_bias_index_order": 0.00021656539771441885,
+      "rrms_index_order": 0.29749118547395315,
+      "gap_to_law": -0.0061835075572403975,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 4,
+      "probability": 0.04588505617350783,
+      "max_block_bias_index_order": 0.2156974073470408,
+      "pool_mean_bias_index_order": 0.0010867915659809047,
+      "rrms_index_order": 0.22930520375878735,
+      "gap_to_law": -0.011058999556608051,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 5,
+      "probability": 0.08154416157754915,
+      "max_block_bias_index_order": 0.13160158660033505,
+      "pool_mean_bias_index_order": 0.0005701034146126105,
+      "rrms_index_order": 0.17643256595505144,
+      "gap_to_law": -0.01766504683280723,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 6,
+      "probability": 0.18071491600351888,
+      "max_block_bias_index_order": 0.20032910144620897,
+      "pool_mean_bias_index_order": 0.001216401180209603,
+      "rrms_index_order": 0.12964549050570767,
+      "gap_to_law": -0.03155599592316283,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 7,
+      "probability": 0.14027550119994972,
+      "max_block_bias_index_order": 0.11991895670250263,
+      "pool_mean_bias_index_order": 0.00022416423540194685,
+      "rrms_index_order": 0.08670720101135851,
+      "gap_to_law": -0.010625622082024111,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 8,
+      "probability": 0.465719610290199,
+      "max_block_bias_index_order": 1.5543122344752192e-15,
+      "pool_mean_bias_index_order": 2.220446049250313e-16,
+      "rrms_index_order": 4.804296920456722e-16,
+      "gap_to_law": 0.0,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     }
+    ],
+    "level_bias_index_order": 0.0002772587518433678,
+    "worst_block_bias_index_order": 0.8152532554508667,
+    "worst_pool_mean_bias_index_order": 0.001216401180209603,
+    "worst_gap_to_law_index_order": 0.03155599592316283,
+    "worst_block_bias_random_order": 1.5543122344752192e-15
+   },
+   "empirical_per_node_worst": {
+    "worst_block_bias_index_order": 2.000869331246609,
+    "worst_pool_mean_bias_index_order": 0.010652483753209818,
+    "worst_level_bias_index_order": 0.0008513509629268778,
+    "worst_gap_to_law_index_order": 0.060125342728799214,
+    "worst_block_bias_random_order": 1.5543122344752192e-15
+   },
+   "gilbert_fitted_per_node_worst": {
+    "worst_block_bias_index_order": 0.5467991581187499,
+    "worst_pool_mean_bias_index_order": 0.0055112076250866116,
+    "worst_level_bias_index_order": 0.0002702340008361448,
+    "worst_gap_to_law_index_order": 0.02276709201412952
+   }
+  },
+  "corpus_smooth": {
+   "empirical_pooled": {
+    "by_k": [
+     {
+      "packets_surviving": 1,
+      "probability": 0.026298758248604316,
+      "max_block_bias_index_order": 0.627874569114546,
+      "pool_mean_bias_index_order": -0.1180195322520573,
+      "rrms_index_order": 0.5019915290137092,
+      "gap_to_law": -0.18171641217307766,
+      "max_block_bias_random_order": 1.1102230246251565e-15
+     },
+     {
+      "packets_surviving": 2,
+      "probability": 0.02773627853618902,
+      "max_block_bias_index_order": 0.2335972073261139,
+      "pool_mean_bias_index_order": 0.014955336837248812,
+      "rrms_index_order": 0.4066729591079898,
+      "gap_to_law": 0.012607502022290218,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 3,
+      "probability": 0.031825717970482115,
+      "max_block_bias_index_order": 0.22314562237664481,
+      "pool_mean_bias_index_order": 0.07324814310740879,
+      "rrms_index_order": 0.3518862339760927,
+      "gap_to_law": 0.17553177998153346,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 4,
+      "probability": 0.04588505617350783,
+      "max_block_bias_index_order": 0.1620376398838116,
+      "pool_mean_bias_index_order": 0.033462005237777426,
+      "rrms_index_order": 0.22586282890055623,
+      "gap_to_law": -0.025905176531210605,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 5,
+      "probability": 0.08154416157754915,
+      "max_block_bias_index_order": 0.0887773414694294,
+      "pool_mean_bias_index_order": 0.030206558475160294,
+      "rrms_index_order": 0.15689829367728408,
+      "gap_to_law": -0.12642727187477876,
+      "max_block_bias_random_order": 1.7763568394002505e-15
+     },
+     {
+      "packets_surviving": 6,
+      "probability": 0.18071491600351888,
+      "max_block_bias_index_order": 0.15467436534968715,
+      "pool_mean_bias_index_order": 0.022506925598962058,
+      "rrms_index_order": 0.10684588621556686,
+      "gap_to_law": -0.20186766649483856,
+      "max_block_bias_random_order": 1.1102230246251565e-15
+     },
+     {
+      "packets_surviving": 7,
+      "probability": 0.14027550119994972,
+      "max_block_bias_index_order": 0.09487744807383314,
+      "pool_mean_bias_index_order": 0.016956392386366037,
+      "rrms_index_order": 0.07112541914084748,
+      "gap_to_law": -0.18842187850795744,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 8,
+      "probability": 0.465719610290199,
+      "max_block_bias_index_order": 1.1102230246251565e-15,
+      "pool_mean_bias_index_order": 4.440892098500626e-16,
+      "rrms_index_order": 5.632125403081463e-16,
+      "gap_to_law": 0.0,
+      "max_block_bias_random_order": 1.1102230246251565e-15
+     }
+    ],
+    "level_bias_index_order": 0.010317126600291049,
+    "worst_block_bias_index_order": 0.627874569114546,
+    "worst_pool_mean_bias_index_order": 0.1180195322520573,
+    "worst_gap_to_law_index_order": 0.20186766649483856,
+    "worst_block_bias_random_order": 1.7763568394002505e-15
+   },
+   "empirical_per_node_worst": {
+    "worst_block_bias_index_order": 1.404524735546525,
+    "worst_pool_mean_bias_index_order": 0.3734641756088315,
+    "worst_level_bias_index_order": 0.08179208147499262,
+    "worst_gap_to_law_index_order": 0.5337517464248771,
+    "worst_block_bias_random_order": 1.7763568394002505e-15
+   },
+   "gilbert_fitted_per_node_worst": {
+    "worst_block_bias_index_order": 0.41137913220258904,
+    "worst_pool_mean_bias_index_order": 0.046626543991264535,
+    "worst_level_bias_index_order": 0.0027212538951247867,
+    "worst_gap_to_law_index_order": 0.22392269437131795
+   }
+  },
+  "corpus_step": {
+   "empirical_pooled": {
+    "by_k": [
+     {
+      "packets_surviving": 1,
+      "probability": 0.026298758248604316,
+      "max_block_bias_index_order": 0.5956378415441528,
+      "pool_mean_bias_index_order": -0.0778234189353505,
+      "rrms_index_order": 0.44076153600567036,
+      "gap_to_law": -0.28152586206494445,
+      "max_block_bias_random_order": 1.1102230246251565e-15
+     },
+     {
+      "packets_surviving": 2,
+      "probability": 0.02773627853618902,
+      "max_block_bias_index_order": 0.24033824574092089,
+      "pool_mean_bias_index_order": 0.03433879225482461,
+      "rrms_index_order": 0.3728751873520176,
+      "gap_to_law": -0.0715482709772286,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 3,
+      "probability": 0.031825717970482115,
+      "max_block_bias_index_order": 0.2411786813098662,
+      "pool_mean_bias_index_order": 0.04857337216735447,
+      "rrms_index_order": 0.30713882980253754,
+      "gap_to_law": 0.026045978609530396,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 4,
+      "probability": 0.04588505617350783,
+      "max_block_bias_index_order": 0.1523660967068522,
+      "pool_mean_bias_index_order": 0.016285183377179324,
+      "rrms_index_order": 0.2047276240926022,
+      "gap_to_law": -0.1170564903467527,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 5,
+      "probability": 0.08154416157754915,
+      "max_block_bias_index_order": 0.08941764772563743,
+      "pool_mean_bias_index_order": 0.018303098543378304,
+      "rrms_index_order": 0.1477610457919079,
+      "gap_to_law": -0.1773013150253202,
+      "max_block_bias_random_order": 1.9984014443252818e-15
+     },
+     {
+      "packets_surviving": 6,
+      "probability": 0.18071491600351888,
+      "max_block_bias_index_order": 0.15117570486844234,
+      "pool_mean_bias_index_order": 0.016547662186812806,
+      "rrms_index_order": 0.09117984495320562,
+      "gap_to_law": -0.3188920509834462,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 7,
+      "probability": 0.14027550119994972,
+      "max_block_bias_index_order": 0.09306290535483941,
+      "pool_mean_bias_index_order": 0.010155254238807254,
+      "rrms_index_order": 0.06120949292648355,
+      "gap_to_law": -0.30156776737746094,
+      "max_block_bias_random_order": 1.1102230246251565e-15
+     },
+     {
+      "packets_surviving": 8,
+      "probability": 0.465719610290199,
+      "max_block_bias_index_order": 1.3322676295501878e-15,
+      "pool_mean_bias_index_order": 4.440892098500626e-16,
+      "rrms_index_order": 6.018622337413142e-16,
+      "gap_to_law": 0.0,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     }
+    ],
+    "level_bias_index_order": 0.006969464810162362,
+    "worst_block_bias_index_order": 0.5956378415441528,
+    "worst_pool_mean_bias_index_order": 0.0778234189353505,
+    "worst_gap_to_law_index_order": 0.3188920509834462,
+    "worst_block_bias_random_order": 1.9984014443252818e-15
+   },
+   "empirical_per_node_worst": {
+    "worst_block_bias_index_order": 1.4065696754391221,
+    "worst_pool_mean_bias_index_order": 0.359513356115039,
+    "worst_level_bias_index_order": 0.06450193728585085,
+    "worst_gap_to_law_index_order": 0.4222413344006495,
+    "worst_block_bias_random_order": 1.9984014443252818e-15
+   },
+   "gilbert_fitted_per_node_worst": {
+    "worst_block_bias_index_order": 0.41304318009501717,
+    "worst_pool_mean_bias_index_order": 0.10032417122417292,
+    "worst_level_bias_index_order": 0.0045066827884693295,
+    "worst_gap_to_law_index_order": 0.2358159397527625
+   }
+  },
+  "corpus_ar1": {
+   "empirical_pooled": {
+    "by_k": [
+     {
+      "packets_surviving": 1,
+      "probability": 0.026298758248604316,
+      "max_block_bias_index_order": 0.6623023073232133,
+      "pool_mean_bias_index_order": -0.07312677805144197,
+      "rrms_index_order": 0.5119858309814663,
+      "gap_to_law": -0.16542495544656666,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 2,
+      "probability": 0.02773627853618902,
+      "max_block_bias_index_order": 0.23321426714832572,
+      "pool_mean_bias_index_order": 0.023736662778699236,
+      "rrms_index_order": 0.3903887741397912,
+      "gap_to_law": -0.02793979155553994,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 3,
+      "probability": 0.031825717970482115,
+      "max_block_bias_index_order": 0.22651804355217253,
+      "pool_mean_bias_index_order": 0.04767006236467464,
+      "rrms_index_order": 0.32034307664542855,
+      "gap_to_law": 0.07015685961544604,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 4,
+      "probability": 0.04588505617350783,
+      "max_block_bias_index_order": 0.16177437506367787,
+      "pool_mean_bias_index_order": 0.017886324968482192,
+      "rrms_index_order": 0.21734249794720453,
+      "gap_to_law": -0.06265141900192261,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 5,
+      "probability": 0.08154416157754915,
+      "max_block_bias_index_order": 0.10424182694654083,
+      "pool_mean_bias_index_order": 0.018948871789825628,
+      "rrms_index_order": 0.15717312776555686,
+      "gap_to_law": -0.12489706043240267,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 6,
+      "probability": 0.18071491600351888,
+      "max_block_bias_index_order": 0.16145083017559947,
+      "pool_mean_bias_index_order": 0.012827147802467298,
+      "rrms_index_order": 0.10857032816653475,
+      "gap_to_law": -0.18898618900357256,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 7,
+      "probability": 0.14027550119994972,
+      "max_block_bias_index_order": 0.09140571031298639,
+      "pool_mean_bias_index_order": 0.009865191930904738,
+      "rrms_index_order": 0.07236092445174905,
+      "gap_to_law": -0.17432411864338215,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 8,
+      "probability": 0.465719610290199,
+      "max_block_bias_index_order": 1.3322676295501878e-15,
+      "pool_mean_bias_index_order": 4.440892098500626e-16,
+      "rrms_index_order": 5.695536093125404e-16,
+      "gap_to_law": 0.0,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     }
+    ],
+    "level_bias_index_order": 0.00694197429271215,
+    "worst_block_bias_index_order": 0.6623023073232133,
+    "worst_pool_mean_bias_index_order": 0.07312677805144197,
+    "worst_gap_to_law_index_order": 0.18898618900357256,
+    "worst_block_bias_random_order": 1.5543122344752192e-15
+   },
+   "empirical_per_node_worst": {
+    "worst_block_bias_index_order": 1.7123252936451197,
+    "worst_pool_mean_bias_index_order": 0.29481250921792657,
+    "worst_level_bias_index_order": 0.06340084323625494,
+    "worst_gap_to_law_index_order": 0.3148759946000812,
+    "worst_block_bias_random_order": 1.5543122344752192e-15
+   },
+   "gilbert_fitted_per_node_worst": {
+    "worst_block_bias_index_order": 0.5114010243691394,
+    "worst_pool_mean_bias_index_order": 0.05943508539365938,
+    "worst_level_bias_index_order": 0.0038167113805824826,
+    "worst_gap_to_law_index_order": 0.1763405760574943
+   }
+  },
+  "cwru_all": {
+   "empirical_pooled": {
+    "by_k": [
+     {
+      "packets_surviving": 1,
+      "probability": 0.026298758248604316,
+      "max_block_bias_index_order": 0.5340594872786082,
+      "pool_mean_bias_index_order": -0.051895684942291354,
+      "rrms_index_order": 0.565112906647531,
+      "gap_to_law": -0.07882386444370915,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 2,
+      "probability": 0.02773627853618902,
+      "max_block_bias_index_order": 0.2987347878397594,
+      "pool_mean_bias_index_order": -0.02226932188621622,
+      "rrms_index_order": 0.3862815333818107,
+      "gap_to_law": -0.03816673856786468,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 3,
+      "probability": 0.031825717970482115,
+      "max_block_bias_index_order": 0.2340042763232817,
+      "pool_mean_bias_index_order": -0.005310358494941991,
+      "rrms_index_order": 0.31274973685007984,
+      "gap_to_law": 0.044790103591005215,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 4,
+      "probability": 0.04588505617350783,
+      "max_block_bias_index_order": 0.19478548450406874,
+      "pool_mean_bias_index_order": 0.012639293268517982,
+      "rrms_index_order": 0.23954441378338104,
+      "gap_to_law": 0.03310037598082416,
+      "max_block_bias_random_order": 1.7763568394002505e-15
+     },
+     {
+      "packets_surviving": 5,
+      "probability": 0.08154416157754915,
+      "max_block_bias_index_order": 0.12690195337085697,
+      "pool_mean_bias_index_order": 0.00539765140060533,
+      "rrms_index_order": 0.1823568310774687,
+      "gap_to_law": 0.015319865391744347,
+      "max_block_bias_random_order": 1.7763568394002505e-15
+     },
+     {
+      "packets_surviving": 6,
+      "probability": 0.18071491600351888,
+      "max_block_bias_index_order": 0.17815464558828076,
+      "pool_mean_bias_index_order": 0.015286985610710513,
+      "rrms_index_order": 0.12420214394366914,
+      "gap_to_law": -0.07221746682782493,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 7,
+      "probability": 0.14027550119994972,
+      "max_block_bias_index_order": 0.08636955798292079,
+      "pool_mean_bias_index_order": 0.006160179496279783,
+      "rrms_index_order": 0.08071505419198936,
+      "gap_to_law": -0.07899914195876312,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 8,
+      "probability": 0.465719610290199,
+      "max_block_bias_index_order": 1.3322676295501878e-15,
+      "pool_mean_bias_index_order": 2.220446049250313e-16,
+      "rrms_index_order": 5.017176342080944e-16,
+      "gap_to_law": 0.0,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     }
+    ],
+    "level_bias_index_order": 0.0026355495798913164,
+    "worst_block_bias_index_order": 0.5340594872786082,
+    "worst_pool_mean_bias_index_order": 0.051895684942291354,
+    "worst_gap_to_law_index_order": 0.07899914195876312,
+    "worst_block_bias_random_order": 1.7763568394002505e-15
+   },
+   "empirical_per_node_worst": {
+    "worst_block_bias_index_order": 1.4233993446296833,
+    "worst_pool_mean_bias_index_order": 0.08333257480019962,
+    "worst_level_bias_index_order": 0.020426689306802137,
+    "worst_gap_to_law_index_order": 0.15953253060154815,
+    "worst_block_bias_random_order": 1.7763568394002505e-15
+   },
+   "gilbert_fitted_per_node_worst": {
+    "worst_block_bias_index_order": 0.5370921319106379,
+    "worst_pool_mean_bias_index_order": 0.06497308929900081,
+    "worst_level_bias_index_order": 0.004232764113605847,
+    "worst_gap_to_law_index_order": 0.018370540179792005
+   }
+  },
+  "cwru_normal": {
+   "empirical_pooled": {
+    "by_k": [
+     {
+      "packets_surviving": 1,
+      "probability": 0.026298758248604316,
+      "max_block_bias_index_order": 0.6370899470548557,
+      "pool_mean_bias_index_order": 0.02315092333199109,
+      "rrms_index_order": 0.5270022424258709,
+      "gap_to_law": -0.14094708615431994,
+      "max_block_bias_random_order": 1.1102230246251565e-15
+     },
+     {
+      "packets_surviving": 2,
+      "probability": 0.02773627853618902,
+      "max_block_bias_index_order": 0.24448006202701666,
+      "pool_mean_bias_index_order": 0.03506125924334169,
+      "rrms_index_order": 0.37552073638427164,
+      "gap_to_law": -0.06496090701060475,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 3,
+      "probability": 0.031825717970482115,
+      "max_block_bias_index_order": 0.2231458088421414,
+      "pool_mean_bias_index_order": 0.03405157687422267,
+      "rrms_index_order": 0.30223790709889226,
+      "gap_to_law": 0.00967366894492594,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 4,
+      "probability": 0.04588505617350783,
+      "max_block_bias_index_order": 0.17385726405333624,
+      "pool_mean_bias_index_order": 0.007780964876339391,
+      "rrms_index_order": 0.22059595206088628,
+      "gap_to_law": -0.04862001407373073,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 5,
+      "probability": 0.08154416157754915,
+      "max_block_bias_index_order": 0.09657848447845718,
+      "pool_mean_bias_index_order": 0.017087294381380902,
+      "rrms_index_order": 0.15488136106478959,
+      "gap_to_law": -0.1376570773968553,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 6,
+      "probability": 0.18071491600351888,
+      "max_block_bias_index_order": 0.18666825357657324,
+      "pool_mean_bias_index_order": -0.014381421730657928,
+      "rrms_index_order": 0.12103657509965708,
+      "gap_to_law": -0.09586407539490782,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 7,
+      "probability": 0.14027550119994972,
+      "max_block_bias_index_order": 0.09951299877186737,
+      "pool_mean_bias_index_order": -0.0010174604959461986,
+      "rrms_index_order": 0.07415861639522323,
+      "gap_to_law": -0.1538115161430439,
+      "max_block_bias_random_order": 1.1102230246251565e-15
+     },
+     {
+      "packets_surviving": 8,
+      "probability": 0.465719610290199,
+      "max_block_bias_index_order": 1.3322676295501878e-15,
+      "pool_mean_bias_index_order": 2.220446049250313e-16,
+      "rrms_index_order": 4.884098096556288e-16,
+      "gap_to_law": 0.0,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     }
+    ],
+    "level_bias_index_order": 0.0015610999073067955,
+    "worst_block_bias_index_order": 0.6370899470548557,
+    "worst_pool_mean_bias_index_order": 0.03506125924334169,
+    "worst_gap_to_law_index_order": 0.1538115161430439,
+    "worst_block_bias_random_order": 1.5543122344752192e-15
+   },
+   "empirical_per_node_worst": {
+    "worst_block_bias_index_order": 1.2603461976697496,
+    "worst_pool_mean_bias_index_order": 0.16332807528104043,
+    "worst_level_bias_index_order": 0.03479326800251492,
+    "worst_gap_to_law_index_order": 0.2550034274814965,
+    "worst_block_bias_random_order": 1.5543122344752192e-15
+   },
+   "gilbert_fitted_per_node_worst": {
+    "worst_block_bias_index_order": 0.424936657242555,
+    "worst_pool_mean_bias_index_order": 0.03292483837958393,
+    "worst_level_bias_index_order": 0.0011409143316818415,
+    "worst_gap_to_law_index_order": 0.15202876975373147
+   }
+  },
+  "cwru_inner_race": {
+   "empirical_pooled": {
+    "by_k": [
+     {
+      "packets_surviving": 1,
+      "probability": 0.026298758248604316,
+      "max_block_bias_index_order": 0.6295671764587805,
+      "pool_mean_bias_index_order": -0.08033199325289064,
+      "rrms_index_order": 0.5950259973518404,
+      "gap_to_law": -0.03006329823932219,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 2,
+      "probability": 0.02773627853618902,
+      "max_block_bias_index_order": 0.2987347878397594,
+      "pool_mean_bias_index_order": -0.040962231554839024,
+      "rrms_index_order": 0.40405471745121774,
+      "gap_to_law": 0.0060881328722732775,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 3,
+      "probability": 0.031825717970482115,
+      "max_block_bias_index_order": 0.2183089158136291,
+      "pool_mean_bias_index_order": -0.00995444853587002,
+      "rrms_index_order": 0.32590433707571725,
+      "gap_to_law": 0.08873513219715301,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 4,
+      "probability": 0.04588505617350783,
+      "max_block_bias_index_order": 0.1762863366792864,
+      "pool_mean_bias_index_order": 0.01696450528918736,
+      "rrms_index_order": 0.25086124688497846,
+      "gap_to_law": 0.08190729386096729,
+      "max_block_bias_random_order": 1.7763568394002505e-15
+     },
+     {
+      "packets_surviving": 5,
+      "probability": 0.08154416157754915,
+      "max_block_bias_index_order": 0.10703246045447501,
+      "pool_mean_bias_index_order": 0.004380224453432335,
+      "rrms_index_order": 0.19068370150403244,
+      "gap_to_law": 0.061681917806669206,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 6,
+      "probability": 0.18071491600351888,
+      "max_block_bias_index_order": 0.17815464558828076,
+      "pool_mean_bias_index_order": 0.024374849900904216,
+      "rrms_index_order": 0.13037275096080495,
+      "gap_to_law": -0.026123404134633654,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 7,
+      "probability": 0.14027550119994972,
+      "max_block_bias_index_order": 0.08933734274739602,
+      "pool_mean_bias_index_order": 0.009621400370828814,
+      "rrms_index_order": 0.08526879599419139,
+      "gap_to_law": -0.027038573399266963,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 8,
+      "probability": 0.465719610290199,
+      "max_block_bias_index_order": 1.3322676295501878e-15,
+      "pool_mean_bias_index_order": 4.440892098500626e-16,
+      "rrms_index_order": 5.262211195496066e-16,
+      "gap_to_law": 0.0,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     }
+    ],
+    "level_bias_index_order": 0.004196208185800465,
+    "worst_block_bias_index_order": 0.6295671764587805,
+    "worst_pool_mean_bias_index_order": 0.08033199325289064,
+    "worst_gap_to_law_index_order": 0.08873513219715301,
+    "worst_block_bias_random_order": 1.7763568394002505e-15
+   },
+   "empirical_per_node_worst": {
+    "worst_block_bias_index_order": 1.670215035318109,
+    "worst_pool_mean_bias_index_order": 0.15452976662899065,
+    "worst_level_bias_index_order": 0.02801614295088961,
+    "worst_gap_to_law_index_order": 0.12506393617232447,
+    "worst_block_bias_random_order": 1.7763568394002505e-15
+   },
+   "gilbert_fitted_per_node_worst": {
+    "worst_block_bias_index_order": 0.40543751612538315,
+    "worst_pool_mean_bias_index_order": 0.07906711794524879,
+    "worst_level_bias_index_order": 0.003639532319096306,
+    "worst_gap_to_law_index_order": 0.06396207936193177
+   }
+  },
+  "cwru_ball": {
+   "empirical_pooled": {
+    "by_k": [
+     {
+      "packets_surviving": 1,
+      "probability": 0.026298758248604316,
+      "max_block_bias_index_order": 0.5886086500592762,
+      "pool_mean_bias_index_order": -0.045445698867750295,
+      "rrms_index_order": 0.5584463247685748,
+      "gap_to_law": -0.08969088952911708,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 2,
+      "probability": 0.02773627853618902,
+      "max_block_bias_index_order": 0.267797584680024,
+      "pool_mean_bias_index_order": -0.02129619279422612,
+      "rrms_index_order": 0.3775264321618784,
+      "gap_to_law": -0.05996676479954177,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 3,
+      "probability": 0.031825717970482115,
+      "max_block_bias_index_order": 0.23400427632328213,
+      "pool_mean_bias_index_order": -0.011757050879626307,
+      "rrms_index_order": 0.30947454085446413,
+      "gap_to_law": 0.03384879186360146,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 4,
+      "probability": 0.04588505617350783,
+      "max_block_bias_index_order": 0.16975881072345866,
+      "pool_mean_bias_index_order": 0.009167902815699014,
+      "rrms_index_order": 0.2371944000022792,
+      "gap_to_law": 0.022965302979239155,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 5,
+      "probability": 0.08154416157754915,
+      "max_block_bias_index_order": 0.10655560874620496,
+      "pool_mean_bias_index_order": 0.002208230342123363,
+      "rrms_index_order": 0.1824153178186062,
+      "gap_to_law": 0.01564550578474777,
+      "max_block_bias_random_order": 1.9984014443252818e-15
+     },
+     {
+      "packets_surviving": 6,
+      "probability": 0.18071491600351888,
+      "max_block_bias_index_order": 0.17551462233895077,
+      "pool_mean_bias_index_order": 0.015062389598947457,
+      "rrms_index_order": 0.12087608365728088,
+      "gap_to_law": -0.09706293680125988,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 7,
+      "probability": 0.14027550119994972,
+      "max_block_bias_index_order": 0.08297871843509697,
+      "pool_mean_bias_index_order": 0.004957409829528414,
+      "rrms_index_order": 0.07973653480412801,
+      "gap_to_law": -0.09016455843344762,
+      "max_block_bias_random_order": 1.3322676295501878e-15
+     },
+     {
+      "packets_surviving": 8,
+      "probability": 0.465719610290199,
+      "max_block_bias_index_order": 1.5543122344752192e-15,
+      "pool_mean_bias_index_order": 2.220446049250313e-16,
+      "rrms_index_order": 4.987330174447941e-16,
+      "gap_to_law": 0.0,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     }
+    ],
+    "level_bias_index_order": 0.0025079458824537326,
+    "worst_block_bias_index_order": 0.5886086500592762,
+    "worst_pool_mean_bias_index_order": 0.045445698867750295,
+    "worst_gap_to_law_index_order": 0.09706293680125988,
+    "worst_block_bias_random_order": 1.9984014443252818e-15
+   },
+   "empirical_per_node_worst": {
+    "worst_block_bias_index_order": 1.7733771086816104,
+    "worst_pool_mean_bias_index_order": 0.07383717229718245,
+    "worst_level_bias_index_order": 0.011766577101115061,
+    "worst_gap_to_law_index_order": 0.2029104115387509,
+    "worst_block_bias_random_order": 1.9984014443252818e-15
+   },
+   "gilbert_fitted_per_node_worst": {
+    "worst_block_bias_index_order": 0.4245404273632045,
+    "worst_pool_mean_bias_index_order": 0.07587913599492424,
+    "worst_level_bias_index_order": 0.0035080189617541224,
+    "worst_gap_to_law_index_order": 0.0326592066198933
+   }
+  },
+  "cwru_outer_race": {
+   "empirical_pooled": {
+    "by_k": [
+     {
+      "packets_surviving": 1,
+      "probability": 0.026298758248604316,
+      "max_block_bias_index_order": 0.5180699861699791,
+      "pool_mean_bias_index_order": -0.0637842575994435,
+      "rrms_index_order": 0.5629553703433751,
+      "gap_to_law": -0.0823408093437562,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 2,
+      "probability": 0.02773627853618902,
+      "max_block_bias_index_order": 0.26657982729504237,
+      "pool_mean_bias_index_order": -0.030089698476707394,
+      "rrms_index_order": 0.38918872162900636,
+      "gap_to_law": -0.030927898209856974,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 3,
+      "probability": 0.031825717970482115,
+      "max_block_bias_index_order": 0.20711054718714594,
+      "pool_mean_bias_index_order": -0.006670147817738226,
+      "rrms_index_order": 0.312088617504311,
+      "gap_to_law": 0.04258152955123551,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 4,
+      "probability": 0.04588505617350783,
+      "max_block_bias_index_order": 0.16921552622560765,
+      "pool_mean_bias_index_order": 0.015943608142617416,
+      "rrms_index_order": 0.23909182465577075,
+      "gap_to_law": 0.031148462385703235,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 5,
+      "probability": 0.08154416157754915,
+      "max_block_bias_index_order": 0.11746629553602306,
+      "pool_mean_bias_index_order": 0.006425611275651999,
+      "rrms_index_order": 0.18288614079680338,
+      "gap_to_law": 0.018266937183955667,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 6,
+      "probability": 0.18071491600351888,
+      "max_block_bias_index_order": 0.16262163038394095,
+      "pool_mean_bias_index_order": 0.019021716997429827,
+      "rrms_index_order": 0.12658051412877946,
+      "gap_to_law": -0.05445118482094091,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 7,
+      "probability": 0.14027550119994972,
+      "max_block_bias_index_order": 0.08933286487210312,
+      "pool_mean_bias_index_order": 0.007651091811628152,
+      "rrms_index_order": 0.08054232553057623,
+      "gap_to_law": -0.08097006605665713,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     },
+     {
+      "packets_surviving": 8,
+      "probability": 0.465719610290199,
+      "max_block_bias_index_order": 1.5543122344752192e-15,
+      "pool_mean_bias_index_order": 4.440892098500626e-16,
+      "rrms_index_order": 5.066407617829617e-16,
+      "gap_to_law": 0.0,
+      "max_block_bias_random_order": 1.5543122344752192e-15
+     }
+    ],
+    "level_bias_index_order": 0.0015042896098227398,
+    "worst_block_bias_index_order": 0.5180699861699791,
+    "worst_pool_mean_bias_index_order": 0.0637842575994435,
+    "worst_gap_to_law_index_order": 0.0823408093437562,
+    "worst_block_bias_random_order": 1.5543122344752192e-15
+   },
+   "empirical_per_node_worst": {
+    "worst_block_bias_index_order": 1.3918207255910375,
+    "worst_pool_mean_bias_index_order": 0.10292479316982484,
+    "worst_level_bias_index_order": 0.018757896488104553,
+    "worst_gap_to_law_index_order": 0.16102553161167188,
+    "worst_block_bias_random_order": 1.5543122344752192e-15
+   },
+   "gilbert_fitted_per_node_worst": {
+    "worst_block_bias_index_order": 0.48003917669541285,
+    "worst_pool_mean_bias_index_order": 0.07264714650222592,
+    "worst_level_bias_index_order": 0.004618130257108111,
+    "worst_gap_to_law_index_order": 0.018279019866135116
+   }
+  }
+ }
+}
