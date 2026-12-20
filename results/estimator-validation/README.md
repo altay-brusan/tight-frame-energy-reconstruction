@@ -26,7 +26,8 @@ folder with no bench, no boards and no broker.
 | `packet_erasure_audit.py` | what the estimate is compared *against*: conditioning per surviving-packet count, the 255/163 pattern bookkeeping, the pseudo-inverse footprint, the 16-bit decode measured, and the equal-bytes systematic MDS arm |
 | `make_family_figure.py` | renders the per-family figure from the shipped JSONs; recomputes nothing |
 | `erasure_bias_bound.py` | what happens when erasures are **not** uniform: the worst-case bias per pattern over all blocks, the exact pattern-conditional bias as a function of the pool's direction second moment, the rank test that makes equal per-packet survival necessary as well as sufficient, and exact Gilbert-Elliott burst-loss enumeration with the packets sent in index order and in a per-block random order. Rebuilds the ten pools with the validation's own seeds and checks that they match |
-| `results/` | one JSON per signal family — ten in all — plus `packet_erasure_audit.json`, `erasure_bias_bound.json` and `integration_check.json` |
+| `equal_bytes_and_correction.py` | the energy estimate of the frame against an interleaved repetition code at the same 64 B and the raw samples at 32 B, at every packet count; the exact packet-level error law with its frame constant c; the packet-level error scale per family; the pattern-aware correction Ehat / tr(M_S Rhat), within a condition and transferred from the normal baseline; and the energy-weighted bias of a level. Rebuilds the nine pools with the validation's seeds |
+| `results/` | one JSON per signal family — ten in all — plus `packet_erasure_audit.json`, `erasure_bias_bound.json`, `equal_bytes_and_correction.json` and `integration_check.json` |
 
 `packet_erasure_audit.py` is a **separate file on purpose**. The validation's rng
 stream is a reproducibility contract (see its header), so nothing that merely
