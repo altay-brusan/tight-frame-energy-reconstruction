@@ -70,7 +70,8 @@ REP_OFFSET = 3
 IMPULSIVE_SEED = 20261224
 SEARCH_SEED = 4242
 SEARCH_STARTS = 4000
-SEARCH_STEPS = 400
+SEARCH_STEPS = 3000
+SEARCH_STEP = 0.1       # a step of 0.5 overshoots on the ascent and never settles
 
 F = eqnorm_tight_frame(m, n, FRAME_SEED).T
 PK = [np.asarray(p, dtype=int) for p in packet_map(m, P, "stride")]
@@ -208,17 +209,19 @@ def search(sign: float, rs):
     sum_p (u' G_p u)^2 over the unit sphere, from random starts."""
     U = rs.standard_normal((n, SEARCH_STARTS))
     U /= np.linalg.norm(U, axis=0)
-    step = 0.5 if sign > 0 else 0.1
     for _ in range(SEARCH_STEPS):
         _, T = kappa_unit(U)
         grad = 4 * np.einsum("pb,pij,jb->ib", T, G_p, U)
         grad -= U * np.sum(U * grad, axis=0)
-        U = U + sign * step * grad
+        U = U + sign * SEARCH_STEP * grad
         U /= np.linalg.norm(U, axis=0)
     kap, _ = kappa_unit(U)
     return kap
 
 
+_ev = [np.linalg.eigh(G) for G in G_p]
+_pstar = int(np.argmax([w[-1] for w, _ in _ev]))
+lam_star, v_star = float(_ev[_pstar][0][-1]), _ev[_pstar][1][:, -1]
 rs_search = np.random.default_rng(SEARCH_SEED)
 kap_hi = search(+1.0, rs_search)
 kap_lo = search(-1.0, rs_search)
@@ -226,7 +229,13 @@ out["C_frame"] = {
     "c": c_frame,
     "kappa_isotropic": kap_frame_iso,
     "search_starts": SEARCH_STARTS, "search_steps": SEARCH_STEPS, "search_seed": SEARCH_SEED,
+    # A certificate: T_p <= lambda* E and sum_p T_p = A E give
+    # kappa <= P lambda* / A - 1, lambda* the largest eigenvalue of any G_p.
+    "largest_packet_eigenvalue": lam_star,
+    "kappa_upper_bound": P * lam_star / A - 1,
+    "kappa_at_top_packet_eigenvector": float(kappa_unit(v_star[:, None])[0][0]),
     "kappa_largest_found": float(kap_hi.max()),
+    "share_of_starts_above_repetition_maximum": float(np.mean(kap_hi > P / A - 1)),
     "kappa_smallest_found": float(kap_lo.min()),
     "starts_within_1e-6_of_largest": int(np.sum(kap_hi > kap_hi.max() - 1e-6)),
     "starts_within_1e-6_of_smallest": int(np.sum(kap_lo < kap_lo.min() + 1e-6)),
