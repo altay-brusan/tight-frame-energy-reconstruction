@@ -23,3 +23,7 @@ data/paderborn/raw/
 # Tuset-Peiro et al. IEEE 802.15.4g industrial traces (wine-uoc/wisun_traces); fetched
 # by data/wisun/fetch.py, never committed.
 data/wisun/raw/
+
+# LoED LoRaWAN traces (Zenodo 4121430, CC BY 4.0, about 400 MB packed); fetched by
+# data/loed/fetch.py, never committed.
+data/loed/raw/

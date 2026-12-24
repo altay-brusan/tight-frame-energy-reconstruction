@@ -257,12 +257,27 @@ py -3 library/host/experiment_offline.py   # not part of this paper
 
 ## Full reproduction
 
+The numerical results need Python 3.10 or later and the four packages in
+`requirements.txt` (`py -3 -m pip install -r requirements.txt`). No script needs an
+account, a key or a password.
+
 ```bash
 # numerical results
 py -3 results/estimator-validation/claim3_parseval_validation.py
 py -3 results/estimator-validation/claim3_parseval_validation.py --signals corpus --family white
 #   ... repeat for smooth, step, ar1, and --signals cwru for each condition
 py -3 results/estimator-validation/make_family_figure.py
+
+# nonuniform loss, the codes of equal size and the kurtosis rule (no data to fetch)
+py -3 results/estimator-validation/erasure_bias_bound.py
+py -3 results/estimator-validation/equal_bytes_and_correction.py
+py -3 results/estimator-validation/concentration_rule.py
+py -3 results/estimator-validation/make_concentration_figure.py
+
+# third-party data, fetched on demand and never redistributed here
+py -3 data/paderborn/fetch.py && py -3 results/estimator-validation/paderborn_validation.py
+py -3 data/wisun/fetch.py     && py -3 results/estimator-validation/trace_driven_loss.py
+py -3 data/loed/fetch.py      && py -3 results/estimator-validation/lora_trace_loss.py
 
 # codec self-tests (the C stage needs make + gcc)
 py -3 library/host/tests/run_all.py

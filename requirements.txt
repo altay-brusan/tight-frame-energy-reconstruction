@@ -1,0 +1,6 @@
+# Python packages for the numerical results and figures (Python 3.10 or later).
+# The codec library has its own, wider list in library/host/requirements.txt.
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.6
+pandas>=2.0

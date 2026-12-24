@@ -1,0 +1,1343 @@
+{
+ "geometry": {
+  "n": 16,
+  "m": 32,
+  "P": 8,
+  "g": 4,
+  "A": 2.0,
+  "frame_seed": 1234,
+  "n_signals": 4000,
+  "repetition_packets": [
+   [
+    0,
+    8,
+    3,
+    11
+   ],
+   [
+    1,
+    9,
+    4,
+    12
+   ],
+   [
+    2,
+    10,
+    5,
+    13
+   ],
+   [
+    3,
+    11,
+    6,
+    14
+   ],
+   [
+    4,
+    12,
+    7,
+    15
+   ],
+   [
+    5,
+    13,
+    0,
+    8
+   ],
+   [
+    6,
+    14,
+    1,
+    9
+   ],
+   [
+    7,
+    15,
+    2,
+    10
+   ]
+  ],
+  "impulsive_seed": 20261224
+ },
+ "B_repetition": {
+  "kappa_max_closed_form": 3.0,
+  "kappa_one_nonzero_sample_min": 3.0,
+  "kappa_one_nonzero_sample_max": 3.0,
+  "exchangeable_slope": 0.2,
+  "gaussian_block_kurtosis": 2.6666666666666665,
+  "kappa_isotropic": 0.3333333333333333,
+  "rrms_worst_by_k": {
+   "1": 1.7320508075688772,
+   "2": 1.1338934190276817,
+   "3": 0.8451542547285166,
+   "4": 0.6546536707079771,
+   "5": 0.50709255283711,
+   "6": 0.3779644730092272,
+   "7": 0.24743582965269675
+  }
+ },
+ "C_frame": {
+  "c": 34.80227980395094,
+  "kappa_isotropic": 0.3722538861659852,
+  "search_starts": 4000,
+  "search_steps": 400,
+  "search_seed": 4242,
+  "kappa_largest_found": 2.2303403005758575,
+  "kappa_smallest_found": -1.3322676295501878e-15,
+  "starts_within_1e-6_of_largest": 1,
+  "starts_within_1e-6_of_smallest": 3999,
+  "rrms_largest_found_by_k": {
+   "1": 1.4934323890206271,
+   "2": 0.9776809954265372,
+   "3": 0.728720388694466,
+   "4": 0.5644643858910925,
+   "5": 0.43723223321667964,
+   "6": 0.32589366514217905,
+   "7": 0.21334748414580385
+  },
+  "kappa_largest_over_all_blocks_of_all_families": 1.9822678391878497
+ },
+ "E_rule": {
+  "gamma_at_tie_with_isotropic_frame": 2.861269430829926,
+  "gamma_at_tie_with_orthonormal_packets": 2.6666666666666665,
+  "sweep_crossing_kurtosis": 2.8600502959550576,
+  "sweep_crossing_snr_db": -7.363604936912772,
+  "families_where_rule_selects_the_more_accurate_code": 20,
+  "families_total": 20,
+  "families_where_rule_fails": []
+ },
+ "F_sweep": [
+  {
+   "snr_db": -10.0,
+   "mean_block_kurtosis": 2.7547110283686878,
+   "kappa_frame": 0.3697565113273879,
+   "kappa_repetition": 0.352952402596194,
+   "frame_rrms_half_loss": 0.22983115272098215,
+   "repetition_rrms_half_loss": 0.22454792762227016,
+   "repetition_rrms_half_loss_exchangeable_formula": 0.22390757202590075
+  },
+  {
+   "snr_db": -7.5,
+   "mean_block_kurtosis": 2.841005842719631,
+   "kappa_frame": 0.3719128784863628,
+   "kappa_repetition": 0.36768443176745846,
+   "frame_rrms_half_loss": 0.23050034970111768,
+   "repetition_rrms_half_loss": 0.22918627226636243,
+   "repetition_rrms_half_loss_exchangeable_formula": 0.22934726275856576
+  },
+  {
+   "snr_db": -5.0,
+   "mean_block_kurtosis": 3.190073704934838,
+   "kappa_frame": 0.3648378991305014,
+   "kappa_repetition": 0.43811311389310054,
+   "frame_rrms_half_loss": 0.22829739349319325,
+   "repetition_rrms_half_loss": 0.250175114068155,
+   "repetition_rrms_half_loss_exchangeable_formula": 0.25014702562035324
+  },
+  {
+   "snr_db": -2.5,
+   "mean_block_kurtosis": 3.9980610840482966,
+   "kappa_frame": 0.35907317769636227,
+   "kappa_repetition": 0.5998282375585268,
+   "frame_rrms_half_loss": 0.22648657408848205,
+   "repetition_rrms_half_loss": 0.2927281131402426,
+   "repetition_rrms_half_loss_exchangeable_formula": 0.2926753971820413
+  },
+  {
+   "snr_db": 0.0,
+   "mean_block_kurtosis": 5.374922629923477,
+   "kappa_frame": 0.3526669936770105,
+   "kappa_repetition": 0.8768510421326284,
+   "frame_rrms_half_loss": 0.22445712084207928,
+   "repetition_rrms_half_loss": 0.35392716000665375,
+   "repetition_rrms_half_loss_exchangeable_formula": 0.35355026435626524
+  },
+  {
+   "snr_db": 2.5,
+   "mean_block_kurtosis": 7.459361585803642,
+   "kappa_frame": 0.33592320918086643,
+   "kappa_repetition": 1.2900418075092337,
+   "frame_rrms_half_loss": 0.21906398581916864,
+   "repetition_rrms_half_loss": 0.4292920763152208,
+   "repetition_rrms_half_loss_exchangeable_formula": 0.42959654114741
+  },
+  {
+   "snr_db": 5.0,
+   "mean_block_kurtosis": 9.7926423175952,
+   "kappa_frame": 0.31577591708936875,
+   "kappa_repetition": 1.7543889538055628,
+   "frame_rrms_half_loss": 0.21239313853908098,
+   "repetition_rrms_half_loss": 0.5006266007722668,
+   "repetition_rrms_half_loss_exchangeable_formula": 0.5012168711558814
+  },
+  {
+   "snr_db": 7.5,
+   "mean_block_kurtosis": 11.862320106437295,
+   "kappa_frame": 0.3017634991169979,
+   "kappa_repetition": 2.1740508594249985,
+   "frame_rrms_half_loss": 0.20762724123396784,
+   "repetition_rrms_half_loss": 0.5572958767150276,
+   "repetition_rrms_half_loss_exchangeable_formula": 0.5570924546617604
+  },
+  {
+   "snr_db": 10.0,
+   "mean_block_kurtosis": 13.409938585349417,
+   "kappa_frame": 0.29169719279361483,
+   "kappa_repetition": 2.4828227946170522,
+   "frame_rrms_half_loss": 0.2041348268717148,
+   "repetition_rrms_half_loss": 0.5955576971709616,
+   "repetition_rrms_half_loss_exchangeable_formula": 0.5954575332188906
+  },
+  {
+   "snr_db": 12.5,
+   "mean_block_kurtosis": 14.444010854853145,
+   "kappa_frame": 0.2809414688792473,
+   "kappa_repetition": 2.6883275927885912,
+   "frame_rrms_half_loss": 0.2003359567181543,
+   "repetition_rrms_half_loss": 0.6197150949991446,
+   "repetition_rrms_half_loss_exchangeable_formula": 0.6197697926270261
+  },
+  {
+   "snr_db": 15.0,
+   "mean_block_kurtosis": 15.09556580434823,
+   "kappa_frame": 0.28000128867969043,
+   "kappa_repetition": 2.818745452640537,
+   "frame_rrms_half_loss": 0.20000046024221702,
+   "repetition_rrms_half_loss": 0.6345690835565431,
+   "repetition_rrms_half_loss_exchangeable_formula": 0.6346104722999822
+  },
+  {
+   "snr_db": 17.5,
+   "mean_block_kurtosis": 15.481701119681764,
+   "kappa_frame": 0.27438938209754177,
+   "kappa_repetition": 2.8965340786046516,
+   "frame_rrms_half_loss": 0.19798606808760982,
+   "repetition_rrms_half_loss": 0.643265561535675,
+   "repetition_rrms_half_loss_exchangeable_formula": 0.643244035443598
+  },
+  {
+   "snr_db": 20.0,
+   "mean_block_kurtosis": 15.705041160953497,
+   "kappa_frame": 0.2692925966824673,
+   "kappa_repetition": 2.940984315057138,
+   "frame_rrms_half_loss": 0.19613865237285125,
+   "repetition_rrms_half_loss": 0.6481825486980762,
+   "repetition_rrms_half_loss_exchangeable_formula": 0.6481851843185711
+  },
+  {
+   "snr_db": 22.5,
+   "mean_block_kurtosis": 15.832613451146765,
+   "kappa_frame": 0.27160812792453587,
+   "kappa_repetition": 2.96651162494023,
+   "frame_rrms_half_loss": 0.1969801033913744,
+   "repetition_rrms_half_loss": 0.6509895352395931,
+   "repetition_rrms_half_loss_exchangeable_formula": 0.6509907493559723
+  },
+  {
+   "snr_db": 25.0,
+   "mean_block_kurtosis": 15.905494688926492,
+   "kappa_frame": 0.2702994796980488,
+   "kappa_repetition": 2.981152594025084,
+   "frame_rrms_half_loss": 0.19650499073925715,
+   "repetition_rrms_half_loss": 0.6525940100886487,
+   "repetition_rrms_half_loss_exchangeable_formula": 0.652588137209428
+  }
+ ],
+ "A_per_block_law": {
+  "max_abs_rrms_gap_law_vs_enumeration": 9.992007221626409e-16,
+  "max_abs_gap_quadratic_form_vs_packet_energies": 6.217248937900877e-15
+ },
+ "families": {
+  "white": {
+   "label": "White",
+   "group": "main",
+   "blocks": 4000,
+   "mean_block_kurtosis": 2.657127220064349,
+   "kappa_frame": 0.3699603282057858,
+   "kappa_frame_block_max": 1.4214292495666565,
+   "kappa_repetition": 0.32937169032219993,
+   "kappa_repetition_block_max": 1.6698771282670948,
+   "kappa_repetition_exchangeable_formula": 0.33142544401286983,
+   "ratio_repetition_to_frame_rrms": 0.9435513846027646,
+   "more_accurate_code": "repetition",
+   "kurtosis_rule_selects": "repetition",
+   "frame_departure_from_count_only_law_half_loss": -0.008517552591964073,
+   "frame_departure_from_count_only_law_max_abs": 0.008517552591964184,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.6082436421416874,
+     "repetition_rrms": 0.5739091307186182
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.39818893301284486,
+     "repetition_rrms": 0.37571171907776774
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.2967925073682771,
+     "repetition_rrms": 0.28003898126706434
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.22989448766329587,
+     "repetition_rrms": 0.21691726214724621
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.17807550442096626,
+     "repetition_rrms": 0.16802338876023865
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.13272964433761497,
+     "repetition_rrms": 0.1252372396925892
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.0868919488773839,
+     "repetition_rrms": 0.08198701867408831
+    }
+   ]
+  },
+  "smooth": {
+   "label": "Low-pass",
+   "group": "main",
+   "blocks": 4000,
+   "mean_block_kurtosis": 1.9060946294431746,
+   "kappa_frame": 0.33645194566714626,
+   "kappa_frame_block_max": 0.8534705320814382,
+   "kappa_repetition": 0.05701088900692951,
+   "kappa_repetition_block_max": 0.8990260475106349,
+   "kappa_repetition_exchangeable_formula": 0.18121892588863495,
+   "ratio_repetition_to_frame_rrms": 0.41163982469877797,
+   "more_accurate_code": "repetition",
+   "kurtosis_rule_selects": "repetition",
+   "frame_departure_from_count_only_law_half_loss": -0.05448380013810872,
+   "frame_departure_from_count_only_law_max_abs": 0.05448380013810894,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.5800447790189524,
+     "repetition_rrms": 0.23876953115280333
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.3797284437597546,
+     "repetition_rrms": 0.1563113500224054
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.2830328710790057,
+     "repetition_rrms": 0.11650760143495391
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.21923631922365203,
+     "repetition_rrms": 0.09024640001282956
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.16981972264740344,
+     "repetition_rrms": 0.06990456086097235
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.1265761479199182,
+     "repetition_rrms": 0.05210378334080179
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.08286353985985033,
+     "repetition_rrms": 0.03410993302182904
+    }
+   ]
+  },
+  "step": {
+   "label": "Piecewise-constant",
+   "group": "main",
+   "blocks": 4000,
+   "mean_block_kurtosis": 1.6395013677558739,
+   "kappa_frame": 0.280012543445238,
+   "kappa_frame_block_max": 1.2409276621436076,
+   "kappa_repetition": 0.07090146080019477,
+   "kappa_repetition_block_max": 2.989411113308909,
+   "kappa_repetition_exchangeable_formula": 0.12790027355117478,
+   "ratio_repetition_to_frame_rrms": 0.5031979328593932,
+   "more_accurate_code": "repetition",
+   "kurtosis_rule_selects": "repetition",
+   "frame_departure_from_count_only_law_half_loss": -0.13742633373959567,
+   "frame_departure_from_count_only_law_max_abs": 0.13742633373959579,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.5291621145218514,
+     "repetition_rrms": 0.2662732821749016
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.34641792067132493,
+     "repetition_rrms": 0.1743167815872603
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.2582046730817374,
+     "repetition_rrms": 0.12992805774936592
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.2000044797516999,
+     "repetition_rrms": 0.10064184077367393
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.15492280384904247,
+     "repetition_rrms": 0.07795683464961954
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.11547264022377499,
+     "repetition_rrms": 0.0581055938624201
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.0755945877888359,
+     "repetition_rrms": 0.038039040310700226
+    }
+   ]
+  },
+  "ar1": {
+   "label": "Autoregressive",
+   "group": "main",
+   "blocks": 4000,
+   "mean_block_kurtosis": 2.0967872221105517,
+   "kappa_frame": 0.3195277208751563,
+   "kappa_frame_block_max": 1.0307333488466202,
+   "kappa_repetition": 0.13765662620957653,
+   "kappa_repetition_block_max": 1.3656956555050335,
+   "kappa_repetition_exchangeable_formula": 0.21935744442211036,
+   "ratio_repetition_to_frame_rrms": 0.65636329996479,
+   "more_accurate_code": "repetition",
+   "kurtosis_rule_selects": "repetition",
+   "frame_departure_from_count_only_law_half_loss": -0.07857132604712413,
+   "frame_departure_from_count_only_law_max_abs": 0.07857132604712413,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.5652678310988123,
+     "repetition_rrms": 0.3710210589839565
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.3700546605619742,
+     "repetition_rrms": 0.24289029817380803
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.275822458802395,
+     "repetition_rrms": 0.1810397392639426
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.2136511578903314,
+     "repetition_rrms": 0.14023277903419654
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.16549347528143699,
+     "repetition_rrms": 0.10862384355836556
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.12335155352065807,
+     "repetition_rrms": 0.08096343272460269
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.08075254729983031,
+     "repetition_rrms": 0.0530030084262795
+    }
+   ]
+  },
+  "all": {
+   "label": "Bearing, pooled",
+   "group": "main",
+   "blocks": 4000,
+   "mean_block_kurtosis": 2.4325351302095632,
+   "kappa_frame": 0.3870004828081034,
+   "kappa_frame_block_max": 1.6999304192496623,
+   "kappa_repetition": 0.22017712333804168,
+   "kappa_repetition_block_max": 1.956004073957855,
+   "kappa_repetition_exchangeable_formula": 0.28650702604191264,
+   "ratio_repetition_to_frame_rrms": 0.7542760936550867,
+   "more_accurate_code": "repetition",
+   "kurtosis_rule_selects": "repetition",
+   "frame_departure_from_count_only_law_half_loss": 0.014058957163924912,
+   "frame_departure_from_count_only_law_max_abs": 0.014058957163924912,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.6220936286509472,
+     "repetition_rrms": 0.4692303521065551
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.4072558775203878,
+     "repetition_rrms": 0.3071833724141529
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.3035506087906385,
+     "repetition_rrms": 0.22896096742522654
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.23512929051545317,
+     "repetition_rrms": 0.17735240275388825
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.18213036527438312,
+     "repetition_rrms": 0.13737658045513593
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.13575195917346258,
+     "repetition_rrms": 0.1023944574713843
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.08887051837870674,
+     "repetition_rrms": 0.06703290744379359
+    }
+   ]
+  },
+  "normal": {
+   "label": "Bearing, normal",
+   "group": "main",
+   "blocks": 4000,
+   "mean_block_kurtosis": 2.1171990446895315,
+   "kappa_frame": 0.3173867181776928,
+   "kappa_frame_block_max": 0.9015025211636105,
+   "kappa_repetition": 0.10567948909976911,
+   "kappa_repetition_block_max": 1.0780748336181358,
+   "kappa_repetition_exchangeable_formula": 0.2234398089379063,
+   "ratio_repetition_to_frame_rrms": 0.5770334350077025,
+   "more_accurate_code": "repetition",
+   "kurtosis_rule_selects": "repetition",
+   "frame_departure_from_count_only_law_half_loss": -0.08166354141966714,
+   "frame_departure_from_count_only_law_max_abs": 0.08166354141966714,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.5633708531488757,
+     "repetition_rrms": 0.3250838185757161
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.3688127969837962,
+     "repetition_rrms": 0.21281731511835864
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.2748968283425326,
+     "repetition_rrms": 0.15862466113121454
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.21293416761917355,
+     "repetition_rrms": 0.12287013417179778
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.16493809700551956,
+     "repetition_rrms": 0.09517479667872873
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.12293759899459873,
+     "repetition_rrms": 0.07093910503945287
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.08048155044983939,
+     "repetition_rrms": 0.04644054551081658
+    }
+   ]
+  },
+  "inner_race": {
+   "label": "Bearing, inner race",
+   "group": "main",
+   "blocks": 4000,
+   "mean_block_kurtosis": 2.5587269480933563,
+   "kappa_frame": 0.4257595939910656,
+   "kappa_frame_block_max": 1.9822678391878497,
+   "kappa_repetition": 0.23689723790843403,
+   "kappa_repetition_block_max": 1.5534355964486184,
+   "kappa_repetition_exchangeable_formula": 0.31174538961867126,
+   "ratio_repetition_to_frame_rrms": 0.7459294898160452,
+   "more_accurate_code": "repetition",
+   "kurtosis_rule_selects": "repetition",
+   "frame_departure_from_count_only_law_half_loss": 0.06362778453432694,
+   "frame_departure_from_count_only_law_max_abs": 0.06362778453432694,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.6525025624402289,
+     "repetition_rrms": 0.48672090350470254
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.4271631976478569,
+     "repetition_rrms": 0.3186336260896566
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.31838864914226206,
+     "repetition_rrms": 0.2374954826179076
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.24662278714989147,
+     "repetition_rrms": 0.18396320979572986
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.19103318948535725,
+     "repetition_rrms": 0.14249728957074456
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.1423877325492856,
+     "repetition_rrms": 0.10621120869655222
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.09321465177717554,
+     "repetition_rrms": 0.06953155764352893
+    }
+   ]
+  },
+  "ball": {
+   "label": "Bearing, ball",
+   "group": "main",
+   "blocks": 4000,
+   "mean_block_kurtosis": 2.3135326071403126,
+   "kappa_frame": 0.37624049086787276,
+   "kappa_frame_block_max": 1.8037532394164977,
+   "kappa_repetition": 0.20565351102257715,
+   "kappa_repetition_block_max": 1.444366809683057,
+   "kappa_repetition_exchangeable_formula": 0.26270652142806256,
+   "ratio_repetition_to_frame_rrms": 0.7393248401107333,
+   "more_accurate_code": "repetition",
+   "kurtosis_rule_selects": "repetition",
+   "frame_departure_from_count_only_law_half_loss": -0.00013764303405838785,
+   "frame_departure_from_count_only_law_max_abs": 0.00013764303405838785,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.6133844560044475,
+     "repetition_rrms": 0.4534903648618977
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.40155438567852725,
+     "repetition_rrms": 0.2968791319875412
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.29930096768011827,
+     "repetition_rrms": 0.22128064007509143
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.2318375326657725,
+     "repetition_rrms": 0.17140324676978935
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.179580580608071,
+     "repetition_rrms": 0.1327683840450549
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.13385146189284242,
+     "repetition_rrms": 0.09895971066251372
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.0876263508577782,
+     "repetition_rrms": 0.06478433783741396
+    }
+   ]
+  },
+  "outer_race": {
+   "label": "Bearing, outer race",
+   "group": "main",
+   "blocks": 4000,
+   "mean_block_kurtosis": 2.5038143551579837,
+   "kappa_frame": 0.39006966885957306,
+   "kappa_frame_block_max": 1.6953734918352201,
+   "kappa_repetition": 0.25214409810641525,
+   "kappa_repetition_block_max": 2.514357249727515,
+   "kappa_repetition_exchangeable_formula": 0.30076287103159677,
+   "ratio_repetition_to_frame_rrms": 0.8039949349379778,
+   "more_accurate_code": "repetition",
+   "kurtosis_rule_selects": "repetition",
+   "frame_departure_from_count_only_law_half_loss": 0.018072116501719915,
+   "frame_departure_from_count_only_law_max_abs": 0.018072116501720137,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.6245555770782711,
+     "repetition_rrms": 0.5021395205581963
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.4088676010954291,
+     "repetition_rrms": 0.328727480340967
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.30475191661554896,
+     "repetition_rrms": 0.24501899737154262
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.2360598195553625,
+     "repetition_rrms": 0.18979089926488468
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.1828511499693294,
+     "repetition_rrms": 0.1470113984229256
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.13628920036514305,
+     "repetition_rrms": 0.10957582678032232
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.08922222529689586,
+     "repetition_rrms": 0.07173421722259947
+    }
+   ]
+  },
+  "sparse_1": {
+   "label": "1 nonzero of 16",
+   "group": "impulsive",
+   "blocks": 4000,
+   "mean_block_kurtosis": 16.0,
+   "kappa_frame": 0.2708263829848988,
+   "kappa_frame_block_max": 0.5071498788803057,
+   "kappa_repetition": 3.0,
+   "kappa_repetition_block_max": 3.0,
+   "kappa_repetition_exchangeable_formula": 3.0,
+   "ratio_repetition_to_frame_rrms": 3.3282438836955217,
+   "more_accurate_code": "frame",
+   "kurtosis_rule_selects": "frame",
+   "frame_departure_from_count_only_law_half_loss": -0.1516932223103733,
+   "frame_departure_from_count_only_law_max_abs": 0.1516932223103734,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.5204098221449112,
+     "repetition_rrms": 1.7320508075688772
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.34068820033965164,
+     "repetition_rrms": 1.1338934190276817
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.25393399169717595,
+     "repetition_rrms": 0.8451542547285166
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.19669642417582703,
+     "repetition_rrms": 0.6546536707079771
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.1523603950183056,
+     "repetition_rrms": 0.5070925528371101
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.11356273344655053,
+     "repetition_rrms": 0.3779644730092272
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.07434426030641587,
+     "repetition_rrms": 0.24743582965269675
+    }
+   ]
+  },
+  "sparse_2": {
+   "label": "2 nonzero of 16",
+   "group": "impulsive",
+   "blocks": 4000,
+   "mean_block_kurtosis": 12.039052800609236,
+   "kappa_frame": 0.30147511817253203,
+   "kappa_frame_block_max": 1.3595481722747031,
+   "kappa_repetition": 2.2106178695836305,
+   "kappa_repetition_block_max": 3.0,
+   "kappa_repetition_exchangeable_formula": 2.2078105601218474,
+   "ratio_repetition_to_frame_rrms": 2.7078905155570006,
+   "more_accurate_code": "frame",
+   "kurtosis_rule_selects": "frame",
+   "frame_departure_from_count_only_law_half_loss": -0.10497907462538059,
+   "frame_departure_from_count_only_law_max_abs": 0.10497907462538059,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.5490674987399374,
+     "repetition_rrms": 1.486814672238484
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.35944905351654766,
+     "repetition_rrms": 0.9733486828434016
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.2679175060369868,
+     "repetition_rrms": 0.725491273549243
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.207528007807735,
+     "repetition_rrms": 0.5619631240550055
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.1607505036221921,
+     "repetition_rrms": 0.4352947641295459
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.11981635117218256,
+     "repetition_rrms": 0.3244495609478005
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.07843821410570535,
+     "repetition_rrms": 0.21240209603406915
+    }
+   ]
+  },
+  "sparse_4": {
+   "label": "4 nonzero of 16",
+   "group": "impulsive",
+   "blocks": 4000,
+   "mean_block_kurtosis": 8.007471868288192,
+   "kappa_frame": 0.331077192654206,
+   "kappa_frame_block_max": 1.865286108687806,
+   "kappa_repetition": 1.3921128434770011,
+   "kappa_repetition_block_max": 2.9961750257515964,
+   "kappa_repetition_exchangeable_formula": 1.4014943736576386,
+   "ratio_repetition_to_frame_rrms": 2.050560503972512,
+   "more_accurate_code": "frame",
+   "kurtosis_rule_selects": "frame",
+   "frame_departure_from_count_only_law_half_loss": -0.06206642152867192,
+   "frame_departure_from_count_only_law_max_abs": 0.06206642152867192,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.5753930766477863,
+     "repetition_rrms": 1.1798783172331802
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.3766831897274297,
+     "repetition_rrms": 0.7724116713654526
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.28076307273732776,
+     "repetition_rrms": 0.5757216679291266
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.21747814098833843,
+     "repetition_rrms": 0.44595208638805284
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.1684578436423967,
+     "repetition_rrms": 0.34543300075747596
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.12556106324247657,
+     "repetition_rrms": 0.2574705571218175
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.08219901094968375,
+     "repetition_rrms": 0.16855404531902574
+    }
+   ]
+  },
+  "sparse_8": {
+   "label": "8 nonzero of 16",
+   "group": "impulsive",
+   "blocks": 4000,
+   "mean_block_kurtosis": 4.812742424757757,
+   "kappa_frame": 0.35732823400057356,
+   "kappa_frame_block_max": 1.8501297529722378,
+   "kappa_repetition": 0.7615607133684309,
+   "kappa_repetition_block_max": 2.711650112800033,
+   "kappa_repetition_exchangeable_formula": 0.7625484849515515,
+   "ratio_repetition_to_frame_rrms": 1.4598848426825157,
+   "more_accurate_code": "frame",
+   "kurtosis_rule_selects": "frame",
+   "frame_departure_from_count_only_law_half_loss": -0.02559137697263103,
+   "frame_departure_from_count_only_law_max_abs": 0.02559137697263103,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.5977693819530847,
+     "repetition_rrms": 0.8726744601330044
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.3913319201324257,
+     "repetition_rrms": 0.5712995386591736
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.2916815917272074,
+     "repetition_rrms": 0.4258215346520604
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.2259355894309491,
+     "repetition_rrms": 0.3298399424327829
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.17500895503632447,
+     "repetition_rrms": 0.25549292079123626
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.13044397337747524,
+     "repetition_rrms": 0.19043317955305789
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.08539562599329781,
+     "repetition_rrms": 0.12466778001900063
+    }
+   ]
+  },
+  "spike_20dB": {
+   "label": "Spike in noise, 20 dB",
+   "group": "impulsive",
+   "blocks": 4000,
+   "mean_block_kurtosis": 15.70370147289844,
+   "kappa_frame": 0.2730073829570028,
+   "kappa_frame_block_max": 0.6989373704304678,
+   "kappa_repetition": 2.9408122606283014,
+   "kappa_repetition_block_max": 2.992074549720614,
+   "kappa_repetition_exchangeable_formula": 2.940740294579688,
+   "ratio_repetition_to_frame_rrms": 3.2820595316652295,
+   "more_accurate_code": "frame",
+   "kurtosis_rule_selects": "frame",
+   "frame_departure_from_count_only_law_half_loss": -0.1482843094251095,
+   "frame_departure_from_count_only_law_max_abs": 0.14828430942510962,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.5225010841682551,
+     "repetition_rrms": 1.7148796635998405
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.34205725269964593,
+     "repetition_rrms": 1.1226522665980965
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.2549544230777439,
+     "repetition_rrms": 0.8367755944025201
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.19748684692440446,
+     "repetition_rrms": 0.6481635883267546
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.15297265384664635,
+     "repetition_rrms": 0.5020653566415121
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.11401908423321531,
+     "repetition_rrms": 0.3742174221993655
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.07464301202403645,
+     "repetition_rrms": 0.24498280908569148
+    }
+   ]
+  },
+  "spike_10dB": {
+   "label": "Spike in noise, 10 dB",
+   "group": "impulsive",
+   "blocks": 4000,
+   "mean_block_kurtosis": 13.42987359411865,
+   "kappa_frame": 0.2854672961637681,
+   "kappa_frame_block_max": 1.0513822557637753,
+   "kappa_repetition": 2.485311882094817,
+   "kappa_repetition_block_max": 2.9083743398552175,
+   "kappa_repetition_exchangeable_formula": 2.48597471882373,
+   "ratio_repetition_to_frame_rrms": 2.95061310708125,
+   "more_accurate_code": "frame",
+   "kurtosis_rule_selects": "frame",
+   "frame_departure_from_count_only_law_half_loss": -0.1290652223332457,
+   "frame_departure_from_count_only_law_max_abs": 0.1290652223332457,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.5342913963033349,
+     "repetition_rrms": 1.5764871969333645
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.34977582381766875,
+     "repetition_rrms": 1.0320531302965568
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.2607075063140991,
+     "repetition_rrms": 0.7692469852448496
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.20194316603715418,
+     "repetition_rrms": 0.595856152594713
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.15642450378845948,
+     "repetition_rrms": 0.46154819114690976
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.11659194127255625,
+     "repetition_rrms": 0.3440177100988523
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.07632734232904785,
+     "repetition_rrms": 0.22521245670476636
+    }
+   ]
+  },
+  "spike_0dB": {
+   "label": "Spike in noise, 0 dB",
+   "group": "impulsive",
+   "blocks": 4000,
+   "mean_block_kurtosis": 5.343776393343484,
+   "kappa_frame": 0.35064350625528845,
+   "kappa_frame_block_max": 1.6233393380605556,
+   "kappa_repetition": 0.867348865700535,
+   "kappa_repetition_block_max": 2.618456068965381,
+   "kappa_repetition_exchangeable_formula": 0.8687552786686968,
+   "ratio_repetition_to_frame_rrms": 1.5727656205100695,
+   "more_accurate_code": "frame",
+   "kurtosis_rule_selects": "frame",
+   "frame_departure_from_count_only_law_half_loss": -0.03474879536476916,
+   "frame_departure_from_count_only_law_max_abs": 0.03474879536476916,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.592151590604372,
+     "repetition_rrms": 0.9313156638329106
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.3876542124047195,
+     "repetition_rrms": 0.6096892179160514
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.2889403902336983,
+     "repetition_rrms": 0.45443551213632455
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.2238122638843571,
+     "repetition_rrms": 0.3520042340858447
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.17336423414021898,
+     "repetition_rrms": 0.2726613072817948
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.12921807080157313,
+     "repetition_rrms": 0.20322973930535046
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.08459308437205314,
+     "repetition_rrms": 0.13304509483327295
+    }
+   ]
+  },
+  "ringdown_tau1": {
+   "label": "Decaying resonance, decay 1 samples",
+   "group": "impulsive",
+   "blocks": 4000,
+   "mean_block_kurtosis": 12.290269809500831,
+   "kappa_frame": 0.27320517661519783,
+   "kappa_frame_block_max": 0.8160900515052172,
+   "kappa_repetition": 2.080312047449687,
+   "kappa_repetition_block_max": 3.0,
+   "kappa_repetition_exchangeable_formula": 2.2580539619001665,
+   "ratio_repetition_to_frame_rrms": 2.75943253224244,
+   "more_accurate_code": "frame",
+   "kurtosis_rule_selects": "frame",
+   "frame_departure_from_count_only_law_half_loss": -0.14797583157663652,
+   "frame_departure_from_count_only_law_max_abs": 0.14797583157663685,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.5226903257333132,
+     "repetition_rrms": 1.4423286891169043
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.34218114038486175,
+     "repetition_rrms": 0.9442257706978061
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.25504676350631644,
+     "repetition_rrms": 0.7037843364624745
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.1975583735128131,
+     "repetition_rrms": 0.5451490028881602
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.15302805810378992,
+     "repetition_rrms": 0.4222706018774847
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.11406038012828724,
+     "repetition_rrms": 0.31474192356593533
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.07467004653333047,
+     "repetition_rrms": 0.20604695558812916
+    }
+   ]
+  },
+  "ringdown_tau2": {
+   "label": "Decaying resonance, decay 2 samples",
+   "group": "impulsive",
+   "blocks": 4000,
+   "mean_block_kurtosis": 9.457894615134915,
+   "kappa_frame": 0.2974218292007647,
+   "kappa_frame_block_max": 1.008032596245375,
+   "kappa_repetition": 1.4473789722776311,
+   "kappa_repetition_block_max": 3.0,
+   "kappa_repetition_exchangeable_formula": 1.691578923026983,
+   "ratio_repetition_to_frame_rrms": 2.2059959423610507,
+   "more_accurate_code": "frame",
+   "kurtosis_rule_selects": "frame",
+   "frame_departure_from_count_only_law_half_loss": -0.11101614805488591,
+   "frame_departure_from_count_only_law_max_abs": 0.11101614805488591,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.5453639419697308,
+     "repetition_rrms": 1.2030706430952554
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.3570245064822565,
+     "repetition_rrms": 0.7875946126233155
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.26611035537587996,
+     "repetition_rrms": 0.5870383641794492
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.20612819492482407,
+     "repetition_rrms": 0.4547179616103702
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.15966621322552796,
+     "repetition_rrms": 0.3522230185076695
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.11900816882741884,
+     "repetition_rrms": 0.2625315375411052
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.0779091345671044,
+     "repetition_rrms": 0.17186723472789361
+    }
+   ]
+  },
+  "ringdown_tau4": {
+   "label": "Decaying resonance, decay 4 samples",
+   "group": "impulsive",
+   "blocks": 4000,
+   "mean_block_kurtosis": 6.888416728137639,
+   "kappa_frame": 0.3216107760953605,
+   "kappa_frame_block_max": 0.8475752892067245,
+   "kappa_repetition": 0.9659700537167132,
+   "kappa_repetition_block_max": 3.0,
+   "kappa_repetition_exchangeable_formula": 1.177683345627528,
+   "ratio_repetition_to_frame_rrms": 1.7330717194960263,
+   "more_accurate_code": "frame",
+   "kurtosis_rule_selects": "frame",
+   "frame_departure_from_count_only_law_half_loss": -0.07557273056126512,
+   "frame_departure_from_count_only_law_max_abs": 0.07557273056126512,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.5671073761602469,
+     "repetition_rrms": 0.98283775554092
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.3712589254888751,
+     "repetition_rrms": 0.6434183443752528
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.27672006488221806,
+     "repetition_rrms": 0.4795757186644782
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.21434644057005325,
+     "repetition_rrms": 0.3714777543265956
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.16603203892933083,
+     "repetition_rrms": 0.28774543119868695
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.12375297516295838,
+     "repetition_rrms": 0.21447278145841758
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.08101533945146383,
+     "repetition_rrms": 0.14040539364870286
+    }
+   ]
+  },
+  "ringdown_tau8": {
+   "label": "Decaying resonance, decay 8 samples",
+   "group": "impulsive",
+   "blocks": 4000,
+   "mean_block_kurtosis": 5.352846970133643,
+   "kappa_frame": 0.33637835407630384,
+   "kappa_frame_block_max": 1.0440040450991512,
+   "kappa_repetition": 0.7128218540099244,
+   "kappa_repetition_block_max": 3.0,
+   "kappa_repetition_exchangeable_formula": 0.8705693940267287,
+   "ratio_repetition_to_frame_rrms": 1.4557154200616655,
+   "more_accurate_code": "frame",
+   "kurtosis_rule_selects": "frame",
+   "frame_departure_from_count_only_law_half_loss": -0.05458721140904832,
+   "frame_departure_from_count_only_law_max_abs": 0.05458721140904843,
+   "by_k": [
+    {
+     "packets_surviving": 1,
+     "frame_rrms": 0.5799813394207636,
+     "repetition_rrms": 0.8442877791428254
+    },
+    {
+     "packets_surviving": 2,
+     "frame_rrms": 0.3796869127939322,
+     "repetition_rrms": 0.5527160937497365
+    },
+    {
+     "packets_surviving": 3,
+     "frame_rrms": 0.2830019157247556,
+     "repetition_rrms": 0.4119702526275192
+    },
+    {
+     "packets_surviving": 4,
+     "frame_rrms": 0.21921234130935469,
+     "repetition_rrms": 0.31911078551184885
+    },
+    {
+     "packets_surviving": 5,
+     "frame_rrms": 0.16980114943485336,
+     "repetition_rrms": 0.24718215157651152
+    },
+    {
+     "packets_surviving": 6,
+     "frame_rrms": 0.12656230426464404,
+     "repetition_rrms": 0.18423869791657885
+    },
+    {
+     "packets_surviving": 7,
+     "frame_rrms": 0.08285447706010908,
+     "repetition_rrms": 0.12061253987754647
+    }
+   ]
+  }
+ },
+ "summary_half_loss": {
+  "frame_rrms_range_all_families": [
+   0.19669642417582703,
+   0.24662278714989147
+  ],
+  "repetition_rrms_range_all_families": [
+   0.09024640001282956,
+   0.6546536707079771
+  ],
+  "frame_rrms_range_impulsive": [
+   0.19669642417582703,
+   0.2259355894309491
+  ],
+  "repetition_rrms_range_impulsive": [
+   0.31911078551184885,
+   0.6546536707079771
+  ],
+  "frame_departure_from_law_range_impulsive": [
+   -0.1516932223103733,
+   -0.02559137697263103
+  ],
+  "frame_departure_from_law_max_abs_all_families_all_counts": 0.1516932223103734,
+  "kappa_frame_range_all_families": [
+   0.2708263829848988,
+   0.4257595939910656
+  ],
+  "kappa_repetition_range_all_families": [
+   0.05701088900692951,
+   3.0
+  ]
+ }
+}

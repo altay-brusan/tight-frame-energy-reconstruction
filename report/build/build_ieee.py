@@ -83,6 +83,9 @@ FIGMAP = {
     7: [conf.FIGURES / 'error_vs_survivors_bearing.png'],
     8: [conf.FIGURES / 'F7_encoder_energy.png'],
     9: [conf.FIGURES / 'F8_ackwait_arms.png'],
+    # the frame against the repetition code as the block turns impulsive;
+    # rendered by results/estimator-validation/make_concentration_figure.py
+    10: [conf.FIGURES / 'error_vs_kurtosis.png'],
 }
 
 # The IEEE venue carries a hard 8-page limit and no supplement of its own, so it
@@ -98,8 +101,11 @@ FIGMAP_VENUE = {
         1: [conf.FIGURES / 'F1_conventional.png',
             conf.FIGURES / 'F2_system.png'],
         2: [conf.FIGURES / 'error_vs_survivors.png'],
-        3: [conf.FIGURES / 'error_vs_survivors_synthetic.png'],
-        4: [conf.FIGURES / 'error_vs_survivors_bearing.png'],
+        # the synthetic-family panel left this venue on 24 Dec 2026 to make
+        # room for the kurtosis figure inside ten pages; its numbers stay in
+        # the text and the other venue still prints it
+        3: [conf.FIGURES / 'error_vs_survivors_bearing.png'],
+        4: [conf.FIGURES / 'error_vs_kurtosis.png'],
     },
 }
 
