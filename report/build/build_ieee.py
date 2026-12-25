@@ -86,6 +86,9 @@ FIGMAP = {
     # the frame against the repetition code as the block turns impulsive;
     # rendered by results/estimator-validation/make_concentration_figure.py
     10: [conf.FIGURES / 'error_vs_kurtosis.png'],
+    # block shape, packet energy shares and loss patterns in one figure;
+    # rendered by results/estimator-validation/make_block_shape_figure.py
+    11: [conf.FIGURES / 'block_shape_and_loss.png'],
 }
 
 # The IEEE venue carries a hard 8-page limit and no supplement of its own, so it
@@ -98,8 +101,10 @@ FIGMAP = {
 # cannot drift apart in what they show.
 FIGMAP_VENUE = {
     'ieee': {
-        1: [conf.FIGURES / 'F1_conventional.png',
-            conf.FIGURES / 'F2_system.png'],
+        # the two pipeline diagrams left this venue on 25 Dec 2026; the
+        # opening figure now shows block shape and loss patterns, and its
+        # panel labels are drawn by the figure script
+        1: [conf.FIGURES / 'block_shape_and_loss.png'],
         2: [conf.FIGURES / 'error_vs_survivors.png'],
         # the synthetic-family panel left this venue on 24 Dec 2026 to make
         # room for the kurtosis figure inside ten pages; its numbers stay in
@@ -109,12 +114,16 @@ FIGMAP_VENUE = {
     },
 }
 
+# The Elsevier text carries the first nine captions only; slots 10 and 11 exist
+# for the IEEE venue, and a map with more slots than captions is refused below.
+FIGMAP_VENUE['elsevier'] = {k: FIGMAP[k] for k in range(1, 10)}
+
 # Panel labels drawn by the build rather than by the figure scripts, because the
 # panels of a fused figure are separate numbered figures in the other venue,
 # where an "(a)" baked into the image would be wrong. Keys are venue and the
 # RENUMBERED figure number, values one label per stacked panel.
 PANEL_LABELS_VENUE = {
-    'ieee': {1: ['(a)', '(b)']},
+    'ieee': {},
 }
 
 
