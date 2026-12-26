@@ -13,10 +13,9 @@ block_shape_and_loss.png, three panels in one column.
 code_mechanisms.png, three panels in one column.
 
 (a) A block of two samples, with a peak in the first, under a repetition
-    code. The code is drawn as what it is, a frame whose four vectors are
-    the two sample axes, each taken twice: every transmitted number is the
-    projection of the block on one axis. The four boxes give the share of
-    the signal energy each number carries.
+    code: the block is drawn once as it is and twice as it is sent, so the
+    four transmitted numbers are the two samples, each twice. The four boxes
+    give the share of the signal energy each number carries.
 (b) The same block under a tight frame of four unit vectors, 45 degrees
     apart and turned 22.5 degrees from the sample axes. Every transmitted
     number is the projection of the block on one frame vector.
@@ -182,42 +181,51 @@ def toy_code(angles):
 fig = plt.figure(figsize=(W, 3.35))
 gs = fig.add_gridspec(3, 2, height_ratios=[0.86, 0.2, 1.15], hspace=0.3, wspace=0.1,
                       left=0.12, right=0.985, top=0.945, bottom=0.095)
-for col, (angles, colour, tag, names, places) in enumerate((
-        (ang_rep, AMBER, "(a) repetition code", ("$f_1 = f_3$", "$f_2 = f_4$", None, None),
-         ((0.5, -0.17), (0.09, 0.75), None, None)),
-        (ang_frm, BLUE, "(b) tight frame", ("$f_1$", "$f_2$", "$f_3$", "$f_4$"), None))):
+for col, (angles, colour, tag, sent) in enumerate((
+        (ang_rep, AMBER, "(a) repetition code", ("$x_1$", "$x_2$", "$x_1$", "$x_2$")),
+        (ang_frm, BLUE, "(b) tight frame", ("$y_1$", "$y_2$", "$y_3$", "$y_4$")))):
     V, y, share = toy_code(angles)
     ax = fig.add_subplot(gs[0, col])
     ax.set_aspect("equal")
-    ax.plot([-1.2, 1.2], [0, 0], color=GRID, linewidth=0.6, zorder=1)
-    ax.plot([0, 0], [-0.2, 1.2], color=GRID, linewidth=0.6, zorder=1)
-    for j in range(4):
-        v = V[:, j]
-        if names[j] is None:
-            continue
-        ax.annotate("", xy=v, xytext=(0, 0), zorder=3,
-                    arrowprops=dict(arrowstyle="-|>", color=colour, linewidth=1.0,
-                                    mutation_scale=6, shrinkA=0, shrinkB=0))
-        lx, ly = places[j] if places else 1.17 * v
-        ax.text(lx, ly, names[j], color=colour, fontsize=6.3,
-                ha="left" if places and j == 1 else "center", va="center")
-        foot = y[j] * v
-        if y[j] < 0:
-            ax.plot([0, foot[0]], [0, foot[1]], color=colour, linewidth=0.5, alpha=0.45, zorder=2)
-        ax.plot([toy[0], foot[0]], [toy[1], foot[1]], color=MUTED, linewidth=0.6,
-                linestyle=(0, (2, 1.5)), zorder=4)
-        ax.plot(*foot, marker="o", markersize=2.2, color=colour, zorder=5)
-    ax.annotate("", xy=toy, xytext=(0, 0), zorder=6,
-                arrowprops=dict(arrowstyle="-|>", color=INK, linewidth=1.3,
-                                mutation_scale=7, shrinkA=0, shrinkB=0))
-    ax.text(toy[0] + 0.07, toy[1] - 0.05, "$x$", color=INK, fontsize=7,
-            ha="left", va="center")
     ax.set_xlim(-1.3, 1.3)
     ax.set_ylim(-0.42, 1.25)
     ax.set_title(tag, fontsize=7, color=INK, loc="left", pad=2)
     ax.axis("off")
-    ax.text(-1.2, 0.04, "sample 1", color=MUTED, fontsize=5.6, ha="left", va="bottom")
-    ax.text(-0.05, 1.2, "sample 2", color=MUTED, fontsize=5.6, ha="right", va="top", rotation=90)
+    if col == 0:
+        # the block, then the block again: what is sent is the samples, twice
+        groups = ((-1.08, INK, "block $x$"), (0.02, colour, "copy 1"), (0.78, colour, "copy 2"))
+        for x0, c, name in groups:
+            ax.plot([x0 - 0.08, x0 + 0.5], [0, 0], color=MUTED, linewidth=0.5)
+            for k in range(2):
+                xb = x0 + 0.3 * k
+                ax.add_patch(plt.Rectangle((xb, 0), 0.2, 0.95 * toy[k], facecolor=c, edgecolor="none"))
+                ax.text(xb + 0.1, -0.06, f"$x_{k + 1}$", color=c, fontsize=6.3, ha="center", va="top")
+            ax.text(x0 + 0.25, -0.26, name, color=c, fontsize=6.3, ha="center", va="top")
+        ax.annotate("", xy=(-0.1, 0.45), xytext=(-0.48, 0.45),
+                    arrowprops=dict(arrowstyle="-|>", color=MUTED, linewidth=1.2,
+                                    mutation_scale=8, shrinkA=0, shrinkB=0))
+    else:
+        ax.plot([-1.2, 1.2], [0, 0], color=GRID, linewidth=0.6, zorder=1)
+        ax.plot([0, 0], [-0.2, 1.2], color=GRID, linewidth=0.6, zorder=1)
+        for j in range(4):
+            v = V[:, j]
+            ax.annotate("", xy=v, xytext=(0, 0), zorder=3,
+                        arrowprops=dict(arrowstyle="-|>", color=colour, linewidth=1.0,
+                                        mutation_scale=6, shrinkA=0, shrinkB=0))
+            ax.text(1.17 * v[0], 1.17 * v[1], f"$f_{j + 1}$", color=colour, fontsize=6.3,
+                    ha="center", va="center")
+            foot = y[j] * v
+            if y[j] < 0:
+                ax.plot([0, foot[0]], [0, foot[1]], color=colour, linewidth=0.5, alpha=0.45, zorder=2)
+            ax.plot([toy[0], foot[0]], [toy[1], foot[1]], color=MUTED, linewidth=0.6,
+                    linestyle=(0, (2, 1.5)), zorder=4)
+            ax.plot(*foot, marker="o", markersize=2.2, color=colour, zorder=5)
+        ax.annotate("", xy=toy, xytext=(0, 0), zorder=6,
+                    arrowprops=dict(arrowstyle="-|>", color=INK, linewidth=1.3,
+                                    mutation_scale=7, shrinkA=0, shrinkB=0))
+        ax.text(toy[0] + 0.07, toy[1] - 0.05, "$x$", color=INK, fontsize=7, ha="left", va="center")
+        ax.text(-1.2, 0.04, "sample 1", color=MUTED, fontsize=5.6, ha="left", va="bottom")
+        ax.text(-0.05, 1.2, "sample 2", color=MUTED, fontsize=5.6, ha="right", va="top", rotation=90)
 
     bx = fig.add_subplot(gs[1, col])
     for j in range(4):
@@ -226,7 +234,7 @@ for col, (angles, colour, tag, names, places) in enumerate((
                                    alpha=min(shade, 1.0), edgecolor=colour, linewidth=0.6))
         bx.text(j + 0.5, 0.5, f"{100 * share[j]:.0f}%", ha="center", va="center",
                 color=SURF if share[j] > 0.2 else INK, fontsize=6.3)
-        bx.text(j + 0.5, 1.12, f"$y_{j + 1}$", ha="center", va="bottom", color=MUTED, fontsize=6.3)
+        bx.text(j + 0.5, 1.12, sent[j], ha="center", va="bottom", color=MUTED, fontsize=6.3)
     bx.set_xlim(0, 4)
     bx.set_ylim(0, 1.6)
     bx.axis("off")
