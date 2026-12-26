@@ -120,7 +120,11 @@ def docx_to_pdf(src, out=None, *, session=None):
                 OpenAfterExport=False,
                 OptimizeFor=0,                  # print quality
                 IncludeDocProps=True,
-                CreateBookmarks=0)
+                CreateBookmarks=0,
+                # Word attaches one MathML file to the PDF for every equation
+                # when it writes structure tags, and a reader then lists
+                # hundreds of attachments. No venue asks for a tagged PDF.
+                DocStructureTags=False)
             pages = int(doc.ComputeStatistics(WD_STAT_PAGES))
         finally:
             doc.Close(SaveChanges=0)
@@ -128,9 +132,36 @@ def docx_to_pdf(src, out=None, *, session=None):
         if own_session:
             ctx.__exit__(None, None, None)
 
+    strip_attachments(out)
     restored = restore_full_resolution(out, src)
     return {'path': out, 'pages': pages, 'bytes': out.stat().st_size,
             'images_restored': restored}
+
+
+def strip_attachments(pdf):
+    """Remove every file embedded in the PDF. Returns how many were removed.
+
+    The export above no longer produces any; this is the guard for a Word
+    version that attaches them regardless.
+    """
+    try:
+        import fitz
+    except ImportError:
+        raise BuildError('checking the PDF for attachments needs PyMuPDF: '
+                         'py -m pip install pymupdf')
+    doc = fitz.open(str(pdf))
+    names = list(doc.embfile_names())
+    for name in names:
+        doc.embfile_del(name)
+    if names:
+        tmp = Path(str(pdf) + '.tmp')
+        doc.save(str(tmp), garbage=3, deflate=True)
+        doc.close()
+        tmp.replace(pdf)
+        print('   attachments removed from the PDF: %d' % len(names))
+    else:
+        doc.close()
+    return len(names)
 
 
 def restore_full_resolution(pdf, docx):
