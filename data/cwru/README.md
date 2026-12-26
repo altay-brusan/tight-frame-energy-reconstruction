@@ -10,10 +10,11 @@ signals. They are third-party data, not measurements taken for this study;
 everything measured here is under `../../results/encoder-energy/devices/` and
 `../../results/ackwait-energy/devices/`.
 
-They are included so the validation runs offline, without a download. If you
-would rather not keep third-party data in this tree, delete the `.mat` files —
-`../../results/estimator-validation/` ships the result JSONs, so nothing needs re-running to
-*read* the numbers, and the table below is enough to fetch them again.
+The files carry no stated licence, so they are not redistributed here.
+`fetch.py` downloads them from the university and checks each against the
+SHA-256 of the copy the published results were computed from.
+`../../results/estimator-validation/` ships the result JSONs, so nothing needs
+fetching or re-running to *read* the numbers.
 
 **Source:** <https://engineering.case.edu/bearingdatacenter/download-data-file>
 **Accessed:** 16 August 2026
@@ -45,9 +46,7 @@ isotropy.
 ## Re-fetching
 
 ```bash
-for n in 97 105 118 130 169 185 197 209 222 234; do
-  curl -L -o "data/cwru/$n.mat" "https://engineering.case.edu/sites/default/files/$n.mat"
-done
+py -3 data/cwru/fetch.py
 ```
 
 `../../results/estimator-validation/cwru_loader.py` reads them with `scipy.io.loadmat`, picks

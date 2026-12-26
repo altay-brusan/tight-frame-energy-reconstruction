@@ -16,6 +16,10 @@ library/host/out/
 # Figure output in a standalone checkout (the author tree writes to paper/ instead).
 report/figures-out/
 
+# Case Western Reserve University bearing recordings (third-party, no stated
+# licence, about 30 MB); fetched by data/cwru/fetch.py, never committed.
+data/cwru/*.mat
+
 # Paderborn Bearing DataCenter archives and extracted .mat files (CC BY-NC 4.0,
 # about 1 GB for the subset used); fetched by data/paderborn/fetch.py, never committed.
 data/paderborn/raw/

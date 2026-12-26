@@ -1,0 +1,28 @@
+{
+  "title": "Tight-frame signal energy estimation under packet erasures: frame tables, validation scripts, result records and firmware",
+  "description": "Code, result records and firmware for the manuscript \"Decode-Free Energy Estimation From Erased Tight-Frame Coefficients: A Count-Only Error Law Under Nonuniform Packet Loss\". The package holds the frame codec in C and Python, the scripts that enumerate every packet-loss pattern and produce each reported number, the result records those scripts wrote, the figure scripts, and the firmware used for the encoder-energy and acknowledgment-wait measurements. Third-party data (Case Western Reserve University and Paderborn bearing recordings, an IEEE 802.15.4g industrial loss record and the LoED LoRaWAN record) are not redistributed: a fetch script for each downloads the files from their sources. No script needs an account, a key or a password.",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Brusan, Altay",
+      "affiliation": "Institute of Biomedical Engineering, Bogazici University",
+      "orcid": "0000-0003-3983-7222"
+    },
+    {
+      "name": "Öztürk, Cengizhan",
+      "affiliation": "Institute of Biomedical Engineering, Bogazici University",
+      "orcid": "0000-0002-6966-0774"
+    }
+  ],
+  "keywords": [
+    "tight frames",
+    "packet erasures",
+    "signal energy estimation",
+    "wireless sensor networks",
+    "repetition code",
+    "LoRaWAN",
+    "IEEE 802.15.4g"
+  ]
+}

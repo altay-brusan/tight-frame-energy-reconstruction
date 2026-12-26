@@ -56,8 +56,9 @@ holds to five percent.
 
 ## Real versus generated, and why the distinction matters
 
-`cwru/` is **recorded** third-party data that could not be reproduced if lost,
-so the `.mat` files are checked in with SHA-256 prefixes and a re-fetch command.
+`cwru/` is **recorded** third-party data with no stated licence. The `.mat`
+files are not redistributed: `cwru/fetch.py` downloads them and checks each
+against its recorded SHA-256.
 
 The other five are **generated** from a seed. Files that a generator already
 defines are normally a thing to avoid checking in, because two copies drift.

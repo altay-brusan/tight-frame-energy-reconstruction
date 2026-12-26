@@ -17,12 +17,15 @@ Output:  a per-reference verdict, and a non-zero exit status if anything fails.
 """
 import json
 import re
+import os
 import sys
 import time
 import urllib.error
 import urllib.request
 
-MAILTO = 'altay.brusan@bogazici.edu.tr'          # CrossRef polite pool
+# CrossRef's polite pool asks for a contact address. None is built in: set the
+# environment variable CROSSREF_MAILTO to send one, or leave it unset.
+MAILTO = os.environ.get('CROSSREF_MAILTO', '')
 
 
 def norm(s):
@@ -43,7 +46,8 @@ def similar(a, b):
 def crossref(doi):
     req = urllib.request.Request(
         'https://api.crossref.org/works/' + urllib.parse.quote(doi),
-        headers={'User-Agent': 'tight-frame-ref-check/1.0 (mailto:%s)' % MAILTO})
+        headers={'User-Agent': 'tight-frame-ref-check/1.0'
+                 + (' (mailto:%s)' % MAILTO if MAILTO else '')})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r)['message']
 

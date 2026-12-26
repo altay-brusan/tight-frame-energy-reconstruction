@@ -1,7 +1,12 @@
 # Reconstruction-free signal energy estimation from tight-frame telemetry
 
-Measurement and analysis artifact for the paper *Reconstruction-Free Signal
-Energy Estimation From Tight-Frame Telemetry Under Packet Erasures*.
+Measurement and analysis artifact for the manuscript *Decode-Free Energy
+Estimation From Erased Tight-Frame Coefficients: A Count-Only Error Law Under
+Nonuniform Packet Loss* by Altay Brusan and Cengizhan Öztürk, of which an
+earlier version was titled *Reconstruction-Free Signal Energy Estimation From
+Tight-Frame Telemetry Under Packet Erasures*. Released under the MIT licence
+(`LICENSE`); third-party data are fetched from their sources and keep their own
+terms.
 
 A sensor node expands each 16-sample block into 32 equal-norm tight-frame
 coefficients, bundles them into eight packets and publishes them **without
@@ -57,7 +62,7 @@ library/      the codec in C and Python — the one copy, imported by both sides
 preregistration/  the protocol and loss schedules for the deferred crossover study,
                   declared in advance and not yet run
 data/         the ten signal families the error law is tested against
-  cwru/         five recorded bearing conditions (third-party, checksummed)
+  cwru/         five recorded bearing conditions (third-party, fetched and checksummed)
   gaussian/ white/ smooth/ step/ ar1/   five synthetic, generated + checkable
   generate.py   rewrites the synthetic five; --check fails on drift
 ```
@@ -209,8 +214,9 @@ write PNGs for the manuscript.
 
 Ten recordings from the Case Western Reserve University Bearing Data Center, the
 public benchmark the estimator is validated against alongside synthetic signals.
-Third-party data, included so the validation runs without a download. Source,
-citation, per-file checksums and re-fetch commands: `data/cwru/README.md`.
+Third-party data with no stated licence, so the files are not redistributed:
+`py -3 data/cwru/fetch.py` downloads them and checks their checksums. Source,
+citation and per-file details: `data/cwru/README.md`.
 
 ### `report/build/` — manuscript production
 
@@ -241,7 +247,8 @@ py -3 library/host/tests/run_all.py
 # 2. the estimator, against the shipped result JSON, bit for bit
 py -3 results/estimator-validation/claim3_parseval_validation.py
 
-# 3. the same law on recorded bearing vibration
+# 3. the same law on recorded bearing vibration (fetches about 30 MB once)
+py -3 data/cwru/fetch.py
 py -3 results/estimator-validation/claim3_parseval_validation.py --signals cwru --family normal
 ```
 
