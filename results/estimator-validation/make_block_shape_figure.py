@@ -1,24 +1,38 @@
-"""What decides a signal energy reading under packet loss: one figure.
+"""The two opening figures: what the channel does, and what the two codes do.
 
-Four panels in one column.
+block_shape_and_loss.png, three panels in one column.
 
 (a) A smooth block of 16 samples: block 0 of the low-pass family, the same
     pool concentration_rule.py evaluates.
 (b) A block with a peak: a unit spike in white noise at a spike-to-noise
     energy ratio of 15 dB, drawn with the seed below.
-(c) The share of the signal energy of block (b) that each of the eight
-    packets carries, for the repetition code and for the frame. Both layouts
-    are those of concentration_rule.py: the frame table and stride packet
-    map of the library, and the repetition layout that puts the two copies of
-    a sample three packets apart. The shares of either code sum to one, and
-    the dotted rule marks the equal share of one eighth.
-(d) Three examples of a loss pattern over three consecutive blocks of eight
+(c) Three examples of a loss pattern over three consecutive blocks of eight
     packets: independent loss, loss in bursts, and loss fixed in position.
     The patterns are illustrations drawn with the seed below, not records.
 
-Output:  block_shape_and_loss.png, into the paper figures directory when the
-         artifact sits inside the author's project tree, otherwise into
-         report/figures-out/.
+code_mechanisms.png, three panels in one column.
+
+(a) A block of two samples, with a peak in the first, under a repetition
+    code. The code is drawn as what it is, a frame whose four vectors are
+    the two sample axes, each taken twice: every transmitted number is the
+    projection of the block on one axis. The four boxes give the share of
+    the signal energy each number carries.
+(b) The same block under a tight frame of four unit vectors, 45 degrees
+    apart and turned 22.5 degrees from the sample axes. Every transmitted
+    number is the projection of the block on one frame vector.
+(c) The share of the signal energy of block (b) of the first figure that
+    each of the eight packets carries, for the repetition code and for the
+    frame. Both layouts are those of concentration_rule.py: the frame table
+    and stride packet map of the library, and the repetition layout that
+    puts the two copies of a sample three packets apart. The shares of
+    either code sum to one, and the dotted rule marks the equal share.
+
+The two-sample panels are a diagram of the mechanism at the same redundancy
+of two; their numbers are computed here from the vectors drawn. Panel (c) is
+the geometry the study evaluates.
+
+Output:  both files, into the paper figures directory when the artifact sits
+         inside the author's project tree, otherwise into report/figures-out/.
 Invoke:  py -3 make_block_shape_figure.py
 """
 import math
@@ -102,10 +116,6 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7,
                      "figure.facecolor": SURF})
 W = 3.5                                        # IEEE single-column width, inches
 
-fig = plt.figure(figsize=(W, 3.6))
-gs = fig.add_gridspec(3, 2, height_ratios=[1.0, 1.15, 0.8], hspace=0.62, wspace=0.28,
-                      left=0.12, right=0.985, top=0.955, bottom=0.0)
-
 
 def tidy(ax):
     ax.tick_params(colors=MUTED, length=2.5, width=0.6)
@@ -113,14 +123,18 @@ def tidy(ax):
         ax.spines[s].set_visible(False)
 
 
+# ------------------------------------------------ block shape and loss ----
+fig = plt.figure(figsize=(W, 2.3))
+gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 0.8], hspace=0.75, wspace=0.28,
+                      left=0.12, right=0.985, top=0.93, bottom=0.0)
 for col, (x, tag) in enumerate(((smooth, "(a) smooth block"), (peak, "(b) block with a peak"))):
     ax = fig.add_subplot(gs[0, col])
     ax.bar(np.arange(1, n + 1), x / np.max(np.abs(x)), width=0.7, color=MUTED)
     ax.axhline(0, color=INK, linewidth=0.5)
-    ax.set_ylim(-1.1, 1.1)
+    ax.set_ylim(-0.3, 1.1)
     ax.set_xlim(0.2, n + 0.8)
     ax.set_xticks([1, 8, 16])
-    ax.set_yticks([-1, 0, 1])
+    ax.set_yticks([0, 1])
     ax.set_xlabel("Sample", color=INK, labelpad=1)
     if col == 0:
         ax.set_ylabel("Amplitude", color=INK)
@@ -128,25 +142,6 @@ for col, (x, tag) in enumerate(((smooth, "(a) smooth block"), (peak, "(b) block 
     tidy(ax)
 
 ax = fig.add_subplot(gs[1, :])
-ax.set_axisbelow(True)
-ax.grid(True, axis="y", color=GRID, linewidth=0.5)
-pk = np.arange(1, P + 1)
-ax.bar(pk - 0.19, 100 * rep_share, width=0.36, color=AMBER, label="repetition code")
-ax.bar(pk + 0.19, 100 * frm_share, width=0.36, color=BLUE, label="tight frame")
-ax.axhline(100 / P, color=LAW, linewidth=0.8, linestyle=(0, (1, 1.5)))
-ax.text(5.5, 100 / P + 1.0, "equal share", color=MUTED, ha="center", va="bottom", fontsize=6.3)
-ax.set_xticks(pk)
-ax.set_xlim(0.4, P + 0.6)
-ax.set_ylim(0, 62)
-ax.set_xlabel("Packet", color=INK, labelpad=1)
-ax.set_ylabel("Energy share (%)", color=INK)
-ax.set_title("(c) signal energy of block (b) in each packet", fontsize=7, color=INK,
-             loc="left", pad=3)
-ax.legend(loc="upper right", frameon=False, fontsize=6.3, ncol=2, handlelength=1.2,
-          columnspacing=1.0, borderpad=0.1)
-tidy(ax)
-
-ax = fig.add_subplot(gs[2, :])
 rows = (("independent", independent), ("bursty", bursty), ("fixed position", fixed))
 for r, (name, pat) in enumerate(rows):
     y = len(rows) - 1 - r
@@ -161,12 +156,99 @@ ax.set_ylim(-0.6, len(rows))
 for b in range(LOSS_BLOCKS):
     ax.text(b * (P + 0.35) + P / 2, -0.1, f"block {b + 1}", ha="center", va="top",
             color=MUTED, fontsize=6.3)
-ax.set_title("(d) loss patterns: filled = received, open = lost", fontsize=7, color=INK,
+ax.set_title("(c) loss patterns: filled = received, open = lost", fontsize=7, color=INK,
              loc="left", pad=3)
 ax.axis("off")
-ax.title.set_visible(True)
-
 dst = OUT / "block_shape_and_loss.png"
+fig.savefig(dst, dpi=600)
+plt.close(fig)
+print("wrote", dst)
+
+# ------------------------------------------------------ code mechanisms ----
+toy = np.array([1.0, 0.25])                     # two samples, a peak in the first
+ang_rep = np.radians([0.0, 90.0, 0.0, 90.0])
+ang_frm = np.radians([22.5, 67.5, 112.5, 157.5])
+
+
+def toy_code(angles):
+    V = np.stack([np.cos(angles), np.sin(angles)])          # 2 x 4, unit columns
+    assert np.allclose(V @ V.T, 2 * np.eye(2))              # tight, A = 2
+    y = V.T @ toy
+    return V, y, y ** 2 / (2 * float(toy @ toy))
+
+
+fig = plt.figure(figsize=(W, 3.35))
+gs = fig.add_gridspec(3, 2, height_ratios=[0.86, 0.2, 1.15], hspace=0.3, wspace=0.1,
+                      left=0.12, right=0.985, top=0.945, bottom=0.095)
+for col, (angles, colour, tag, names, places) in enumerate((
+        (ang_rep, AMBER, "(a) repetition code", ("$f_1 = f_3$", "$f_2 = f_4$", None, None),
+         ((0.5, -0.17), (0.09, 0.75), None, None)),
+        (ang_frm, BLUE, "(b) tight frame", ("$f_1$", "$f_2$", "$f_3$", "$f_4$"), None))):
+    V, y, share = toy_code(angles)
+    ax = fig.add_subplot(gs[0, col])
+    ax.set_aspect("equal")
+    ax.plot([-1.2, 1.2], [0, 0], color=GRID, linewidth=0.6, zorder=1)
+    ax.plot([0, 0], [-0.2, 1.2], color=GRID, linewidth=0.6, zorder=1)
+    for j in range(4):
+        v = V[:, j]
+        if names[j] is None:
+            continue
+        ax.annotate("", xy=v, xytext=(0, 0), zorder=3,
+                    arrowprops=dict(arrowstyle="-|>", color=colour, linewidth=1.0,
+                                    mutation_scale=6, shrinkA=0, shrinkB=0))
+        lx, ly = places[j] if places else 1.17 * v
+        ax.text(lx, ly, names[j], color=colour, fontsize=6.3,
+                ha="left" if places and j == 1 else "center", va="center")
+        foot = y[j] * v
+        if y[j] < 0:
+            ax.plot([0, foot[0]], [0, foot[1]], color=colour, linewidth=0.5, alpha=0.45, zorder=2)
+        ax.plot([toy[0], foot[0]], [toy[1], foot[1]], color=MUTED, linewidth=0.6,
+                linestyle=(0, (2, 1.5)), zorder=4)
+        ax.plot(*foot, marker="o", markersize=2.2, color=colour, zorder=5)
+    ax.annotate("", xy=toy, xytext=(0, 0), zorder=6,
+                arrowprops=dict(arrowstyle="-|>", color=INK, linewidth=1.3,
+                                mutation_scale=7, shrinkA=0, shrinkB=0))
+    ax.text(toy[0] + 0.07, toy[1] - 0.05, "$x$", color=INK, fontsize=7,
+            ha="left", va="center")
+    ax.set_xlim(-1.3, 1.3)
+    ax.set_ylim(-0.42, 1.25)
+    ax.set_title(tag, fontsize=7, color=INK, loc="left", pad=2)
+    ax.axis("off")
+    ax.text(-1.2, 0.04, "sample 1", color=MUTED, fontsize=5.6, ha="left", va="bottom")
+    ax.text(-0.05, 1.2, "sample 2", color=MUTED, fontsize=5.6, ha="right", va="top", rotation=90)
+
+    bx = fig.add_subplot(gs[1, col])
+    for j in range(4):
+        shade = 0.12 + 0.88 * share[j] / 0.5
+        bx.add_patch(plt.Rectangle((j + 0.06, 0.0), 0.88, 1.0, facecolor=colour,
+                                   alpha=min(shade, 1.0), edgecolor=colour, linewidth=0.6))
+        bx.text(j + 0.5, 0.5, f"{100 * share[j]:.0f}%", ha="center", va="center",
+                color=SURF if share[j] > 0.2 else INK, fontsize=6.3)
+        bx.text(j + 0.5, 1.12, f"$y_{j + 1}$", ha="center", va="bottom", color=MUTED, fontsize=6.3)
+    bx.set_xlim(0, 4)
+    bx.set_ylim(0, 1.6)
+    bx.axis("off")
+    print(tag, "coefficients", np.round(y, 3), "shares (%)", np.round(100 * share, 1))
+
+ax = fig.add_subplot(gs[2, :])
+ax.set_axisbelow(True)
+ax.grid(True, axis="y", color=GRID, linewidth=0.5)
+pk = np.arange(1, P + 1)
+ax.bar(pk - 0.19, 100 * rep_share, width=0.36, color=AMBER, label="repetition code")
+ax.bar(pk + 0.19, 100 * frm_share, width=0.36, color=BLUE, label="tight frame")
+ax.axhline(100 / P, color=LAW, linewidth=0.8, linestyle=(0, (1, 1.5)))
+ax.text(5.5, 100 / P + 1.0, "equal share", color=MUTED, ha="center", va="bottom", fontsize=6.3)
+ax.set_xticks(pk)
+ax.set_xlim(0.4, P + 0.6)
+ax.set_ylim(0, 62)
+ax.set_xlabel("Packet", color=INK, labelpad=1)
+ax.set_ylabel("Energy share (%)", color=INK)
+ax.set_title("(c) block with a peak, 16 samples in eight packets", fontsize=7, color=INK,
+             loc="left", pad=3)
+ax.legend(loc="upper right", frameon=False, fontsize=6.3, ncol=2, handlelength=1.2,
+          columnspacing=1.0, borderpad=0.1)
+tidy(ax)
+dst = OUT / "code_mechanisms.png"
 fig.savefig(dst, dpi=600)
 print("wrote", dst)
 print("repetition shares (%):", np.round(100 * rep_share, 1))
