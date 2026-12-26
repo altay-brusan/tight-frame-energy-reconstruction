@@ -1,4 +1,4 @@
-"""The two opening figures: what the channel does, and what the two codes do.
+"""The three opening figures: what the channel does, and what the two codes do.
 
 block_shape_and_loss.png, three panels in one column.
 
@@ -10,27 +10,31 @@ block_shape_and_loss.png, three panels in one column.
     packets: independent loss, loss in bursts, and loss fixed in position.
     The patterns are illustrations drawn with the seed below, not records.
 
-code_mechanisms.png, three panels in one column.
+code_mechanisms.png, two panels side by side.
 
-(a) A block of two samples, with a peak in the first, under a repetition
+(a) A block of two samples, with a peak in the second, under a repetition
     code: the block is drawn once as it is and twice as it is sent, so the
     four transmitted numbers are the two samples, each twice. The four boxes
     give the share of the signal energy each number carries.
 (b) The same block under a tight frame of four unit vectors, 45 degrees
     apart and turned 22.5 degrees from the sample axes. Every transmitted
-    number is the projection of the block on one frame vector.
-(c) The share of the signal energy of block (b) of the first figure that
-    each of the eight packets carries, for the repetition code and for the
-    frame. Both layouts are those of concentration_rule.py: the frame table
-    and stride packet map of the library, and the repetition layout that
-    puts the two copies of a sample three packets apart. The shares of
-    either code sum to one, and the dotted rule marks the equal share.
+    number is the projection of the block on one frame vector; the dashed
+    lines meet the vectors at a right angle, which the script asserts.
+
+code_packet_shares.png, one panel.
+
+The share of the signal energy of block (b) of the first figure that each of
+the eight packets carries, for the repetition code and for the frame. Both
+layouts are those of concentration_rule.py: the frame table and stride packet
+map of the library, and the repetition layout that puts the two copies of a
+sample three packets apart. The shares of either code sum to one, and the
+dotted rule marks the equal share.
 
 The two-sample panels are a diagram of the mechanism at the same redundancy
-of two; their numbers are computed here from the vectors drawn. Panel (c) is
-the geometry the study evaluates.
+of two; their numbers are computed here from the vectors drawn. The packet
+shares are computed in the geometry the study evaluates.
 
-Output:  both files, into the paper figures directory when the artifact sits
+Output:  the three files, into the paper figures directory when the artifact sits
          inside the author's project tree, otherwise into report/figures-out/.
 Invoke:  py -3 make_block_shape_figure.py
 """
@@ -166,7 +170,9 @@ plt.close(fig)
 print("wrote", dst)
 
 # ------------------------------------------------------ code mechanisms ----
-toy = np.array([1.0, 0.25])                     # two samples, a peak in the first
+# two samples with a peak in the second; shorter than the unit frame vectors,
+# and on the side of them all, so that every projection falls on its arrow
+toy = 0.85 * np.array([0.25, 1.0]) / np.hypot(0.25, 1.0)
 ang_rep = np.radians([0.0, 90.0, 0.0, 90.0])
 ang_frm = np.radians([22.5, 67.5, 112.5, 157.5])
 
@@ -178,9 +184,9 @@ def toy_code(angles):
     return V, y, y ** 2 / (2 * float(toy @ toy))
 
 
-fig = plt.figure(figsize=(W, 3.35))
-gs = fig.add_gridspec(3, 2, height_ratios=[0.86, 0.2, 1.15], hspace=0.3, wspace=0.1,
-                      left=0.12, right=0.985, top=0.945, bottom=0.095)
+fig = plt.figure(figsize=(W, 1.72))
+gs = fig.add_gridspec(2, 2, height_ratios=[0.86, 0.2], hspace=0.12, wspace=0.1,
+                      left=0.03, right=0.985, top=0.9, bottom=0.02)
 for col, (angles, colour, tag, sent) in enumerate((
         (ang_rep, AMBER, "(a) repetition code", ("$x_1$", "$x_2$", "$x_1$", "$x_2$")),
         (ang_frm, BLUE, "(b) tight frame", ("$y_1$", "$y_2$", "$y_3$", "$y_4$")))):
@@ -188,7 +194,7 @@ for col, (angles, colour, tag, sent) in enumerate((
     ax = fig.add_subplot(gs[0, col])
     ax.set_aspect("equal")
     ax.set_xlim(-1.3, 1.3)
-    ax.set_ylim(-0.42, 1.25)
+    ax.set_ylim(-0.42, 1.2)
     ax.set_title(tag, fontsize=7, color=INK, loc="left", pad=2)
     ax.axis("off")
     if col == 0:
@@ -198,7 +204,7 @@ for col, (angles, colour, tag, sent) in enumerate((
             ax.plot([x0 - 0.08, x0 + 0.5], [0, 0], color=MUTED, linewidth=0.5)
             for k in range(2):
                 xb = x0 + 0.3 * k
-                ax.add_patch(plt.Rectangle((xb, 0), 0.2, 0.95 * toy[k], facecolor=c, edgecolor="none"))
+                ax.add_patch(plt.Rectangle((xb, 0), 0.2, toy[k] / toy.max(), facecolor=c, edgecolor="none"))
                 ax.text(xb + 0.1, -0.06, f"$x_{k + 1}$", color=c, fontsize=6.3, ha="center", va="top")
             ax.text(x0 + 0.25, -0.26, name, color=c, fontsize=6.3, ha="center", va="top")
         ax.annotate("", xy=(-0.1, 0.45), xytext=(-0.48, 0.45),
@@ -206,7 +212,7 @@ for col, (angles, colour, tag, sent) in enumerate((
                                     mutation_scale=8, shrinkA=0, shrinkB=0))
     else:
         ax.plot([-1.2, 1.2], [0, 0], color=GRID, linewidth=0.6, zorder=1)
-        ax.plot([0, 0], [-0.2, 1.2], color=GRID, linewidth=0.6, zorder=1)
+        ax.plot([0, 0], [-0.2, 1.15], color=GRID, linewidth=0.6, zorder=1)
         for j in range(4):
             v = V[:, j]
             ax.annotate("", xy=v, xytext=(0, 0), zorder=3,
@@ -215,17 +221,21 @@ for col, (angles, colour, tag, sent) in enumerate((
             ax.text(1.17 * v[0], 1.17 * v[1], f"$f_{j + 1}$", color=colour, fontsize=6.3,
                     ha="center", va="center")
             foot = y[j] * v
-            if y[j] < 0:
-                ax.plot([0, foot[0]], [0, foot[1]], color=colour, linewidth=0.5, alpha=0.45, zorder=2)
             ax.plot([toy[0], foot[0]], [toy[1], foot[1]], color=MUTED, linewidth=0.6,
                     linestyle=(0, (2, 1.5)), zorder=4)
             ax.plot(*foot, marker="o", markersize=2.2, color=colour, zorder=5)
+            # the right angle between the dashed line and the frame vector
+            w = (toy - foot) / np.linalg.norm(toy - foot)
+            c0, c1, c2 = foot - 0.07 * v, foot - 0.07 * v + 0.07 * w, foot + 0.07 * w
+            ax.plot([c0[0], c1[0], c2[0]], [c0[1], c1[1], c2[1]], color=MUTED,
+                    linewidth=0.5, zorder=4)
+            assert abs(float((toy - foot) @ v)) < 1e-12 and 0 < y[j] < 1
         ax.annotate("", xy=toy, xytext=(0, 0), zorder=6,
                     arrowprops=dict(arrowstyle="-|>", color=INK, linewidth=1.3,
                                     mutation_scale=7, shrinkA=0, shrinkB=0))
-        ax.text(toy[0] + 0.07, toy[1] - 0.05, "$x$", color=INK, fontsize=7, ha="left", va="center")
+        ax.text(toy[0] - 0.02, toy[1] + 0.05, "$x$", color=INK, fontsize=7, ha="center", va="bottom")
         ax.text(-1.2, 0.04, "sample 1", color=MUTED, fontsize=5.6, ha="left", va="bottom")
-        ax.text(-0.05, 1.2, "sample 2", color=MUTED, fontsize=5.6, ha="right", va="top", rotation=90)
+        ax.text(0.05, -0.08, "sample 2", color=MUTED, fontsize=5.6, ha="left", va="top")
 
     bx = fig.add_subplot(gs[1, col])
     for j in range(4):
@@ -240,7 +250,14 @@ for col, (angles, colour, tag, sent) in enumerate((
     bx.axis("off")
     print(tag, "coefficients", np.round(y, 3), "shares (%)", np.round(100 * share, 1))
 
-ax = fig.add_subplot(gs[2, :])
+dst = OUT / "code_mechanisms.png"
+fig.savefig(dst, dpi=600)
+plt.close(fig)
+print("wrote", dst)
+
+# ------------------------------------------------------- packet shares ----
+fig, ax = plt.subplots(figsize=(W, 1.75))
+fig.subplots_adjust(left=0.12, right=0.985, top=0.97, bottom=0.2)
 ax.set_axisbelow(True)
 ax.grid(True, axis="y", color=GRID, linewidth=0.5)
 pk = np.arange(1, P + 1)
@@ -253,12 +270,10 @@ ax.set_xlim(0.4, P + 0.6)
 ax.set_ylim(0, 62)
 ax.set_xlabel("Packet", color=INK, labelpad=1)
 ax.set_ylabel("Energy share (%)", color=INK)
-ax.set_title("(c) block with a peak, 16 samples in eight packets", fontsize=7, color=INK,
-             loc="left", pad=3)
 ax.legend(loc="upper right", frameon=False, fontsize=6.3, ncol=2, handlelength=1.2,
           columnspacing=1.0, borderpad=0.1)
 tidy(ax)
-dst = OUT / "code_mechanisms.png"
+dst = OUT / "code_packet_shares.png"
 fig.savefig(dst, dpi=600)
 print("wrote", dst)
 print("repetition shares (%):", np.round(100 * rep_share, 1))

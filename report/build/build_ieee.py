@@ -90,6 +90,7 @@ FIGMAP = {
     # rendered by results/estimator-validation/make_block_shape_figure.py
     11: [conf.FIGURES / 'block_shape_and_loss.png'],
     12: [conf.FIGURES / 'code_mechanisms.png'],
+    13: [conf.FIGURES / 'code_packet_shares.png'],
 }
 
 # The IEEE venue carries a hard 8-page limit and no supplement of its own, so it
@@ -108,12 +109,13 @@ FIGMAP_VENUE = {
         1: [conf.FIGURES / 'block_shape_and_loss.png'],
         # how the two codes distribute a block with a peak; same script
         2: [conf.FIGURES / 'code_mechanisms.png'],
-        3: [conf.FIGURES / 'error_vs_survivors.png'],
+        3: [conf.FIGURES / 'code_packet_shares.png'],
+        4: [conf.FIGURES / 'error_vs_survivors.png'],
         # the synthetic-family panel left this venue on 24 Dec 2026 to make
         # room for the kurtosis figure inside ten pages; its numbers stay in
         # the text and the other venue still prints it
-        4: [conf.FIGURES / 'error_vs_survivors_bearing.png'],
-        5: [conf.FIGURES / 'error_vs_kurtosis.png'],
+        5: [conf.FIGURES / 'error_vs_survivors_bearing.png'],
+        6: [conf.FIGURES / 'error_vs_kurtosis.png'],
     },
 }
 
