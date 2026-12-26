@@ -110,6 +110,8 @@ fixed = np.tile(np.array([1, 0, 1, 1, 0, 1, 0, 1], dtype=bool), LOSS_BLOCKS)
 INK, MUTED = "#202124", "#5f6368"
 BLUE, AMBER = "#1a56db", "#b26000"
 GRID, SURF, LAW = "#dcdfe3", "#ffffff", "#8e949c"
+# the first figure concerns neither code, so it keeps off their two colours
+TEAL, RED = "#0f766e", "#c62828"
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7,
                      "axes.linewidth": 0.7, "savefig.facecolor": SURF,
@@ -129,7 +131,7 @@ gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 0.8], hspace=0.75, wspace=0.28,
                       left=0.12, right=0.985, top=0.93, bottom=0.0)
 for col, (x, tag) in enumerate(((smooth, "(a) smooth block"), (peak, "(b) block with a peak"))):
     ax = fig.add_subplot(gs[0, col])
-    ax.bar(np.arange(1, n + 1), x / np.max(np.abs(x)), width=0.7, color=MUTED)
+    ax.bar(np.arange(1, n + 1), x / np.max(np.abs(x)), width=0.7, color=TEAL)
     ax.axhline(0, color=INK, linewidth=0.5)
     ax.set_ylim(-0.3, 1.1)
     ax.set_xlim(0.2, n + 0.8)
@@ -148,8 +150,8 @@ for r, (name, pat) in enumerate(rows):
     for i, ok in enumerate(pat):
         x0 = i + 0.35 * (i // P)
         ax.add_patch(plt.Rectangle((x0 + 0.08, y + 0.14), 0.84, 0.72,
-                                   facecolor=MUTED if ok else SURF,
-                                   edgecolor=MUTED, linewidth=0.6))
+                                   facecolor=TEAL if ok else SURF,
+                                   edgecolor=TEAL if ok else RED, linewidth=0.6))
     ax.text(-0.5, y + 0.5, name, ha="right", va="center", color=INK, fontsize=6.3)
 ax.set_xlim(-6.6, slots + 0.35 * (LOSS_BLOCKS - 1) + 0.1)
 ax.set_ylim(-0.6, len(rows))
