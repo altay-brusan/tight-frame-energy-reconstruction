@@ -21,7 +21,8 @@ code_mechanisms.png, two panels side by side.
     number is the projection of the block on one frame vector; the dashed
     lines meet the vectors at a right angle, which the script asserts.
 
-code_packet_shares.png, one panel.
+code_packet_shares.png, two panels side by side on one scale: (a) the
+repetition code, (b) the frame.
 
 The share of the signal energy of block (b) of the first figure that each of
 the eight packets carries, for the repetition code and for the frame. Both
@@ -256,23 +257,24 @@ plt.close(fig)
 print("wrote", dst)
 
 # ------------------------------------------------------- packet shares ----
-fig, ax = plt.subplots(figsize=(W, 1.75))
-fig.subplots_adjust(left=0.12, right=0.985, top=0.97, bottom=0.2)
-ax.set_axisbelow(True)
-ax.grid(True, axis="y", color=GRID, linewidth=0.5)
+fig, axes = plt.subplots(1, 2, figsize=(W, 1.6), sharey=True)
+fig.subplots_adjust(left=0.12, right=0.985, top=0.88, bottom=0.21, wspace=0.1)
 pk = np.arange(1, P + 1)
-ax.bar(pk - 0.19, 100 * rep_share, width=0.36, color=AMBER, label="repetition code")
-ax.bar(pk + 0.19, 100 * frm_share, width=0.36, color=BLUE, label="tight frame")
-ax.axhline(100 / P, color=LAW, linewidth=0.8, linestyle=(0, (1, 1.5)))
-ax.text(5.5, 100 / P + 1.0, "equal share", color=MUTED, ha="center", va="bottom", fontsize=6.3)
-ax.set_xticks(pk)
-ax.set_xlim(0.4, P + 0.6)
-ax.set_ylim(0, 62)
-ax.set_xlabel("Packet", color=INK, labelpad=1)
-ax.set_ylabel("Energy share (%)", color=INK)
-ax.legend(loc="upper right", frameon=False, fontsize=6.3, ncol=2, handlelength=1.2,
-          columnspacing=1.0, borderpad=0.1)
-tidy(ax)
+for ax, share, colour, tag in ((axes[0], rep_share, AMBER, "(a) repetition code"),
+                               (axes[1], frm_share, BLUE, "(b) tight frame")):
+    ax.set_axisbelow(True)
+    ax.grid(True, axis="y", color=GRID, linewidth=0.5)
+    ax.bar(pk, 100 * share, width=0.7, color=colour)
+    ax.axhline(100 / P, color=LAW, linewidth=0.8, linestyle=(0, (1, 1.5)))
+    ax.set_xticks(pk)
+    ax.set_xlim(0.4, P + 0.6)
+    ax.set_ylim(0, 55)
+    ax.set_xlabel("Packet", color=INK, labelpad=1)
+    ax.set_title(tag, fontsize=7, color=INK, loc="left", pad=3)
+    tidy(ax)
+axes[0].set_ylabel("Energy share (%)", color=INK)
+axes[0].text(4.5, 100 / P + 1.5, "equal share", color=MUTED, ha="center", va="bottom",
+             fontsize=6.3)
 dst = OUT / "code_packet_shares.png"
 fig.savefig(dst, dpi=600)
 print("wrote", dst)
