@@ -8,6 +8,8 @@ Tight-Frame Telemetry Under Packet Erasures*. Released under the MIT licence
 (`LICENSE`); third-party data are fetched from their sources and keep their own
 terms.
 
+Archived release 1.0.0: <https://doi.org/10.5281/zenodo.25657083>.
+
 A sensor node expands each 16-sample block into 32 equal-norm tight-frame
 coefficients, bundles them into eight packets and publishes them **without
 waiting for an acknowledgement**. The gateway adds the squares of whichever

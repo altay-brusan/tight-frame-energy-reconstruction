@@ -5,6 +5,7 @@ type: software
 version: 1.0.0
 date-released: 2026-12-26
 license: MIT
+doi: 10.5281/zenodo.25657083
 authors:
   - family-names: Brusan
     given-names: Altay
